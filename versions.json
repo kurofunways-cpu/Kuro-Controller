@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V86",
+      "channel": "test",
+      "ref": "15f56b2e9f14fc682b278ba73154242411f8983d",
+      "note": "Universal: prioridade temporaria de colheita de trigo, replantio experimental e retorno a ARVORES"
+    },
+    {
       "id": "V85",
       "channel": "test",
       "ref": "18a1f2e83f4dfe5e43d726baa4f8d63a8dad55f9",
