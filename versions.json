@@ -49,6 +49,12 @@
       "channel": "test",
       "ref": "532641eb6d7e6a7d10bda23e96e2c4fd13ccd5f2",
       "note": "Universal: TP final curto junto ao tronco e proximo alvo sem pausa"
+    },
+    {
+      "id": "V52",
+      "channel": "test",
+      "ref": "074fb18e027c8ac93b68dfd127cd82b13c0650bf",
+      "note": "Universal: primeira pessoa automatica durante corte; restaura modo de camera ao sair"
     }
   ],
   "hudTheme": {
