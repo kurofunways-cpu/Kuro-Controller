@@ -5521,8 +5521,10 @@ local function initializeDelivery()
                 return a.d<b.d
             end)
             local seen={}
+            local recorded=0
             local function record(node)
-                if seen[node] then return end
+                if seen[node] or recorded>=300 then return end
+                recorded+=1
                 seen[node]=true
                 if not ids[node] then serial+=1;ids[node]=serial end
                 local row={path=node:GetFullName(),class=node.ClassName,props={}}
@@ -5562,7 +5564,7 @@ local function initializeDelivery()
                     if child:IsA("BasePart") or child:IsA("SpecialMesh") or child:IsA("Decal") or child:IsA("Texture")
                         or child:IsA("SurfaceAppearance") or child:IsA("ValueBase") or child:IsA("ProximityPrompt")
                         or child:IsA("BillboardGui") or child:IsA("TextLabel") then record(child) end
-                    if #child.Name>0 and serial>100000 then break end
+                    if recorded>=300 then break end
                 end
             end
             if root and root:IsDescendantOf(World) then
@@ -5683,7 +5685,7 @@ local function initializeDelivery()
         local function togglePin()
             if category~="inspect" then return end
             if pinned then
-                pinned=false;baseline=nil;previous=nil;center=nil;showDiff=false;changes={};cachedParts={}
+                pinned=false;baseline=nil;previous=nil;center=nil;showDiff=false;changes={};cachedParts={};nextScan=0
                 beforeButton.Text="ANTES / GRAVAR";diffButton.Text="DEPOIS / DIFF"
             elseif valid(hovered) then pinned=true end
             pin.Text=pinned and "SOLTAR (L)" or "FIXAR (L)"
