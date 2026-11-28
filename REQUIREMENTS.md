@@ -1,6 +1,6 @@
 # REQUIREMENTS — Kuro-Controller
 
-Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base V179 experimental e Loader V8. Este documento descreve o comportamento **desejado**, não certifica que o código atual o cumpre. Use exclusivamente em experiências autorizadas.
+Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base V180 experimental e Loader V9. Este documento descreve o comportamento **desejado**, não certifica que o código atual o cumpre. Use exclusivamente em experiências autorizadas.
 
 ## 1. Continuidade entre chats e versões
 
@@ -39,10 +39,10 @@ Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base 
 - Aba independente, múltiplos tipos e ferramenta exata; ordenar por quantidade, preservar seleção. ATUALIZAR inicia uma varredura manual parcelada, sem varredura automática periódica ou ao abrir. Revalidar alvos do cache antes de agir.
 - Preservar índice entre versões compatíveis na mesma sessão (PlaceId, JobId, UserId e schema); não serializar instâncias em JSON. Nova sessão requer nova coleta.
 - Fixar alvo durante a quebra, confirmar raio e destruição/HP, recuperar falhas e manter ON até comando de parada. Preservar acesso inferior/retorno com validações existentes, sem ampliar TP ou colisões indevidamente.
-- Bloquear troca automática de versão enquanto BLOCOS estiver ativo; não retomar BLOCOS automaticamente depois de reload. P/X e troca de categoria cancelam.
+- Permitir troca automática e manual de versão mesmo enquanto BLOCOS estiver ativo. Em reload na mesma sessão, retomar BLOCOS se índice, seleção e ferramenta forem válidos; não iniciar em sessão nova. Preservar apoio temporário durante a troca quando necessário. P/X e troca de categoria cancelam.
 
 - **BLO-01 — Descida rápida e segura:** acelerar plataforma em descidas profundas, com redução de velocidade se o personagem perder contato. Não soltar apoio para piso distante nem descer abaixo da margem segura; não contornar respawn.
-- **BLO-02 — Apoios protegidos:** não quebrar o bloco que sustenta o personagem nem os blocos identificados como coluna de acesso/descida. Revalidar apoio antes e durante ataque; manter seleção e contagens do HUD. Proteção geométrica é conservadora e pode excluir blocos válidos; não presumir autoria sem metadados.
+- **BLO-02 — Apoios protegidos:** não quebrar o bloco que sustenta o personagem nem os blocos efetivamente identificados como apoios da descida. Revalidar apoio antes e durante ataque; manter seleção e contagens do HUD. Proteção por peças observadas é conservadora e pode excluir blocos válidos; não presumir autoria sem metadados.
 
 ### Limite de profundidade observado
 
@@ -70,25 +70,25 @@ Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base 
 
 ## 8. Loader e publicação
 
-- Loader V8: cinco maiores versões numéricas, Auto Update consulta a cada 5s (sem promessa de propagação), Auto Reload ON segue maior ID inclusive test; seleção manual fixa até nova ID, canal estável desliga reload. Manter proteção durante BLOCOS.
+- Loader V9: cinco maiores versões numéricas, Auto Update consulta a cada 5s (sem promessa de propagação), Auto Reload ON segue maior ID inclusive test; seleção manual fixa até nova ID, canal estável desliga reload. Não bloquear atualizações durante BLOCOS; preservar apoio durante a transição.
 - Preservar hooks KuroKeyControllerStop, KuroUniversalGetState/ApplyState e preferências (Kuro_Universal_Trees_Settings.json, configurações do loader e legado separados); transferir estado de categorias compatíveis e HUD em memória, nunca iniciar modo ativo de arquivo.
 - Preservar versões publicadas, criar novo versions/Vn.lua, registrar SHA completo no manifesto, canal test, atualizar README, CHANGELOG e este arquivo quando necessário; verificar conteúdo no GitHub antes de anunciar. V40 continua stable até aprovação.
 - Revisar alterações antes de Auto Reload; código remoto requer confiança no manifesto. Mudanças executáveis no loader exigem reexecução; edição de comentários/documentação não exige.
 
-## 9. Pendências conhecidas — V179 (não confirmadas como corrigidas)
+## 9. Pendências conhecidas — V180 (não confirmadas como corrigidas)
 
 - Relato atual: personagem voltou a ficar parado esperando minérios. A função de patrulha da V177 é igual à V176; ainda existe caminho de parada quando nenhum trecho seguro é localizado, e planejamento local interrompe movimento. PED-01 e PED-02 exigem revisão; causa exata em jogo não confirmada.
 - Relato do usuário na V177: terceira pessoa ativada, porém a câmera não se orientava diretamente para o minério. V178 tenta corrigir com controle temporário Scriptable, foco e orientação no alvo. Teste em jogo pendente; a seleção inicial ainda testa visada da cabeça. Verificar PED-03/04/05, liberação de câmera e desempenho.
 - Revisão estática anterior: possível acesso inválido a path.railGraph em Path nativo; cooldown de 30–300s por falhas de recurso; alteração de tamanho não renova prazo geral de ataque; possível interação entre SPEED e mineração; comandos do loader podem ser ignorados enquanto ocupado. Investigar, não tratar hipóteses como bugs confirmados em execução.
 - Relato na V178 em BLOCOS: descida lenta, tentativa de quebrar blocos usados como apoio e aparente contato com void. V179 aplica descida nominal até 24 studs/s, guarda de apoios e limite conservador da plataforma em -90; confirmar em jogo. Como o PlaceId específico não foi registrado, a margem vale provisoriamente para BLOCOS em todos os mapas até identificação confiável.
-- V178 e V179 não foram validadas integralmente no Delta. O relato de V177 confirma terceira pessoa, não alinhamento da câmera. Não afirmar que testes em jogo foram feitos. Registre novas evidências e marque pendências resolvidas somente com indicação clara da verificação realizada.
+- V178 e V179 não foram validadas integralmente no Delta. Usuário relata V179 sem movimento, V178 ainda caminha mas apresenta problema de void. V180 restaura ajuste de piso da V178 e restringe proteção aos apoios físicos observados, removendo bloqueio de colunas inteiras. Confirmar movimento, descida e reload no jogo; causa exata da regressão não comprovada. O relato de V177 confirma terceira pessoa, não alinhamento da câmera. Não afirmar que testes em jogo foram feitos. Registre novas evidências e marque pendências resolvidas somente com indicação clara da verificação realizada.
 
 ## 10. Checklist antes de publicar (obrigatório)
 
 - [ ] Ler requisitos, histórico relevante, manifesto e base completa; verificar conflitos entre versões.
 - [ ] Comparar diff: nenhuma regressão não solicitada; preservar hooks, categorias, preferências e versões arquivadas.
 - [ ] PEDRAS: com zero recursos disponíveis, continua patrulhando quando há caminho seguro; recurso nasce durante caminhada e é considerado; minério próximo/elevado; terceira pessoa no ataque com câmera realmente alinhada e acompanhando o minério; retorno ao controle normal; alcance a partir do personagem; ON/OFF, blacklist e MAIS PERTO.
-- [ ] Testar ou revisar cancelamento P/X, respawn, troca de aba, Auto Reload, proteção BLOCOS e limpeza de input/câmera/plataforma. Conferir descida rápida, apoio atual/coluna protegidos e limite de profundidade.
+- [ ] Testar ou revisar cancelamento P/X, respawn, troca de aba, Auto Reload, troca durante BLOCOS com retomada e apoio temporário, e limpeza de input/câmera/plataforma. Conferir descida rápida, apoio atual/coluna protegidos e limite de profundidade.
 - [ ] Revisar fluxos de árvores, trigo/replantio, Berry, Pet, blocos, entrega, SPEED e inspetor que possam ser afetados.
 - [ ] Verificar sintaxe/compilação Luau se ferramenta disponível; separar verificação estática de teste em Roblox/Delta. Declarar o que não foi possível testar.
 - [ ] Atualizar documentação e pendências, conferir SHA/manifesto e manter canal test até aprovação.
