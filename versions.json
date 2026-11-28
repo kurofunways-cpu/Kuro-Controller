@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V166",
+      "channel": "test",
+      "ref": "67f402426cb8c30491a1ad84b0e81663f26eea40",
+      "note": "Universal: mira dinâmica das pedras conforme tamanho e fase de dano"
+    },
+    {
       "id": "V165",
       "channel": "test",
       "ref": "0373f251e02b2c27bfc0fb85c8167157b4598c8a",
