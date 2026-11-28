@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V155",
+      "channel": "test",
+      "ref": "cdbd257311e0f8b9fb224818bc83fe8c620062c0",
+      "note": "Universal: recupera replantio pendente, valida solo vazio e ilha carregada"
+    },
+    {
       "id": "V154",
       "channel": "test",
       "ref": "5c604097ab2bd5ed5cff5dbb35c3952dc98157bd",
