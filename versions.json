@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V95",
+      "channel": "test",
+      "ref": "1316653f8e8812fbb918edb328bc9248925d723d",
+      "note": "Universal: monitor independente de colheita, prioridade sobre corte e diagnostico de bloqueios"
+    },
+    {
       "id": "V94",
       "channel": "test",
       "ref": "5d5615b91bb4266035dfbcb278f173c2ea8aef91",
