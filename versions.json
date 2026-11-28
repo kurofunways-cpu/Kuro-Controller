@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V167",
+      "channel": "test",
+      "ref": "3443457e2792a8689a44690037f30ddd71472833",
+      "note": "Universal: corrige mira vermelha de pedras e validação excessiva de Targettable"
+    },
+    {
       "id": "V166",
       "channel": "test",
       "ref": "67f402426cb8c30491a1ad84b0e81663f26eea40",
