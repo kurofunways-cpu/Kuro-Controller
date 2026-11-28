@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V107",
+      "channel": "test",
+      "ref": "2917f0c92eca0ba07e1d78646d308aab07539103",
+      "note": "Universal: aba BLOCOS com tipos carregados, multisselecao e ferramenta escolhida"
+    },
+    {
       "id": "V106",
       "channel": "test",
       "ref": "4563a463866f6c039c9009ecd748d0c2c98c77da",
