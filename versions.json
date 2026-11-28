@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V69",
+      "channel": "test",
+      "ref": "6cf2d6ccf6df480314d84677066a62d746764e9a",
+      "note": "Universal: recuperacao rapida de WalkSpeed durante inversoes de direcao apos valor confirmado"
+    },
+    {
       "id": "V68",
       "channel": "test",
       "ref": "d289b0810644914170e7ac946bdae1df18d87755",
