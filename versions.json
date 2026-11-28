@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V150",
+      "channel": "test",
+      "ref": "c2b7bcd6dd4d91f6f68f9fee0d827bc0a7beef2c",
+      "note": "Universal: inspetor de vizinhos e comparação antes/depois"
+    },
+    {
       "id": "V149",
       "channel": "test",
       "ref": "19ce4718150347287fb008750b89995d1ad1ffcd",
