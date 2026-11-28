@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V77",
+      "channel": "test",
+      "ref": "807703d11091abc53a37ab457f787f0340658458",
+      "note": "Universal: tres metodos de clique e TOOL fixo selecionaveis no HUD, sem fallback automatico"
+    },
+    {
       "id": "V76",
       "channel": "test",
       "ref": "5829d181e47381f41e5c94ae8589ac327457d843",
