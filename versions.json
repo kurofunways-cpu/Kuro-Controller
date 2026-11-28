@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V149",
+      "channel": "test",
+      "ref": "19ce4718150347287fb008750b89995d1ad1ffcd",
+      "note": "Universal: aba OBJETO com destaque e inspeção em tempo real"
+    },
+    {
       "id": "V148",
       "channel": "test",
       "ref": "ff1081fa6ae1bb2fe4b25342e45202521f610d46",
