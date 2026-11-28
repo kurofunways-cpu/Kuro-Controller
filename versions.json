@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V54",
+      "channel": "test",
+      "ref": "f6e7d994ca23de0b8993ab8ddcd65688c6cd6a3b",
+      "note": "Universal: tecla P cancela automacao e libera camera em terceira pessoa"
+    },
+    {
       "id": "V53",
       "channel": "test",
       "ref": "f16e6a94f69fa6b3869d1688392bd36069c28e21",
