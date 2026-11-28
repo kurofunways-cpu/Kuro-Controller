@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V63",
+      "channel": "test",
+      "ref": "0422c20bb8b6d1f8ab303e32815d17ba87881d34",
+      "note": "Universal: diagnostico WalkSpeed pedido/ajuste/propriedade/real, calibracao separada de sprint"
+    },
+    {
       "id": "V62",
       "channel": "test",
       "ref": "30bd4e942ad5f47b9819c58c6767e2064b19b5fd",
