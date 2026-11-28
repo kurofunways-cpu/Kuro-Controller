@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V180",
+      "channel": "test",
+      "ref": "26e076b80469995fdda49e71c6527925fc125601",
+      "note": "BLOCOS: recupera movimento e retoma após atualização; Loader V9"
+    },
+    {
       "id": "V179",
       "channel": "test",
       "ref": "aa718db2cafd5b570d7dd30a04d8b7e47dc5517c",
