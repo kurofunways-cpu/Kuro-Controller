@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V131",
+      "channel": "test",
+      "ref": "6c92a2488b6cb1aad982f14e0c8586ea974d5ec5",
+      "note": "Universal: conserva modos ON em falhas e tenta recuperacao sem desligar"
+    },
+    {
       "id": "V130",
       "channel": "test",
       "ref": "17d2d77ad7c45cd5b72f85d1d27fe0900a5938b1",
