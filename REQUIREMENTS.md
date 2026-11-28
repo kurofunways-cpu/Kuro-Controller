@@ -41,6 +41,10 @@ Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base 
 - Fixar alvo durante a quebra, confirmar raio e destruição/HP, recuperar falhas e manter ON até comando de parada. Preservar acesso inferior/retorno com validações existentes, sem ampliar TP ou colisões indevidamente.
 - Bloquear troca automática de versão enquanto BLOCOS estiver ativo; não retomar BLOCOS automaticamente depois de reload. P/X e troca de categoria cancelam.
 
+### Limite de profundidade observado
+
+- Teste independente de profundidade V10 (28/11/2026): captura do HUD mostra Y atual do personagem = -97,3, menor Y registrado = -91,1 (contador aparentemente não atualizado durante pausa), menor bloco Y = -90,0 e FallenPartsDestroyHeight = -500. Usuário relata retorno ao spawn ao descer um pouco mais. Portanto, o limite prático observado do mapa é próximo de Y=-100, não -500; valor exato e mecanismo não confirmados. Para rotas inferiores e plataforma, adotar provisoriamente margem conservadora com Y do personagem >= -90 neste mapa, verificar também altura dos pés/plataforma e interromper descida antes de ultrapassar o limite; não tratar esse valor como universal. Não tentar contornar o retorno ao spawn.
+
 ## 5. ENTREGA
 
 - Seleção persistente de destinatário e item exato; confirmar ferramenta/slot. Buscar posição frontal a 6 studs, sem alterar câmera; manter ponto e direção fixos durante entrega, sem seguir destinatário, ancorar ou teleportar. Pausar se o ponto for deslocado ou destinatário sair do alcance.
