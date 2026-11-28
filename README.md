@@ -150,3 +150,7 @@ Usuario confirmou melhora da V69, mas relatou atraso apos dano ou salto. V70 pau
 ## V71 TESTE — WalkSpeed durante salto
 
 Usuario relatou perda temporaria de velocidade no ar e atraso ao aterrissar. V71 preserva ajuste durante salto normal e permite uma tentativa de restauracao da propriedade por salto em Jumping/Freefall, sem alterar impulso vertical. Permite uma tentativa separada ao aterrissar, sem esperar intervalo de 1,5s de recuperacao de dano. Mantem pausas durante incapacitacao, sprint, dano recente no ar e travessia, e nao calibra velocidade usando deslocamento aereo. Nao garante velocidade horizontal no ar, que depende da fisica da experiencia. Sem teste no Delta. V70 preservada.
+
+## V72 TESTE — Tool:Activate
+
+Usuario relatou que modo TOOL:ACTIVATE nao funciona. V72 verifica ferramenta equipada, Enabled, Handle quando exigido e alinhamento da mira apos RenderStepped; observa evento Tool.Activated, mantem ativacao por ate 180ms e libera com Deactivate. Diferencia chamada enviada, evento confirmado e dano observado. Se tres tentativas sem evento, ou ao menos tres tentativas e 3s sem queda de HP observavel, usa clique alternativo em golpes posteriores quando disponivel e ManualActivationOnly falso. Fallback por alvo/ferramenta, sem alterar preferencia TOOL salva; nao combina os dois metodos no mesmo golpe. Sem HP observavel, evento confirmado nao garante dano. Nao modifica Enabled, Handle, cooldowns ou scripts da experiencia. Mantem WalkSpeed V71. Sem teste no Delta; V71 preservada.
