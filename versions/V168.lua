@@ -4833,7 +4833,7 @@ local function recoverTreeStand(token,c,h,r,obj,part,alternate)
         local route={harvest=true,valid=valid,owns=function() return current(token) and me.Character==c end}
         local dest=points[#points].Position
         route.arrived=function()
-            return valid() and (r.Position-dest-Vector3.new(0,-floorOffset(c,h,r),0)).Magnitude<=2.5 and mining.visibleFrom(c,obj,part,r.Position)
+            return valid() and (r.Position-(dest+Vector3.new(0,floorOffset(c,h,r),0))).Magnitude<=2.5 and mining.visibleFrom(c,obj,part,r.Position)
         end
         local reached=walkPath(token,c,h,r,obj,part,path,points,route)
         if route.owns() then stopWalk() end
