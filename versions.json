@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V126",
+      "channel": "test",
+      "ref": "6078656c6151485cd6ac0efa6dcaa6a6bf5a22f7",
+      "note": "Universal: ENTREGA aguarda desaparecimento de cada drop antes do próximo Q"
+    },
+    {
       "id": "V125",
       "channel": "test",
       "ref": "37996db9f3ec358a5601f4d0f2db1d602a71e776",
