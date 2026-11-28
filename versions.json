@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V115",
+      "channel": "test",
+      "ref": "326c4a710ba14cf86330e6eaba19d7ba163e99ff",
+      "note": "Universal: colheita em terceira pessoa com sementes equipadas, protecao HUD e fallback V105"
+    },
+    {
       "id": "V114",
       "channel": "test",
       "ref": "61cb03491250cc997cf3b6bfae4ae67053522801",
