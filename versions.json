@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V121",
+      "channel": "test",
+      "ref": "25142472fa934f7a8986e788eda59db62e1ad3f0",
+      "note": "Universal: recuperação contínua de mineração e detecção local sem atualizar HUD"
+    },
+    {
       "id": "V120",
       "channel": "test",
       "ref": "6971a7cea3246cd5d961d9c094c1dd43f835923c",
