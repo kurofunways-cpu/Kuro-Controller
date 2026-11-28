@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V169",
+      "channel": "test",
+      "ref": "b0446ea1cce3c2542c3dae7894b39f9e7b0849e2",
+      "note": "Universal: reavalia árvores e pedras mais vantajosas durante a caminhada"
+    },
+    {
       "id": "V168",
       "channel": "test",
       "ref": "33c1a6fd4b0c008aca9e8cd582974769326b1431",
