@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V70",
+      "channel": "test",
+      "ref": "e8fa7d2057728239dbad1c7cbc8dc1b5b953d43c",
+      "note": "Universal: recuperacao de WalkSpeed apos aterrissar e dano, preservando ajuste durante salto"
+    },
+    {
       "id": "V69",
       "channel": "test",
       "ref": "6cf2d6ccf6df480314d84677066a62d746764e9a",
