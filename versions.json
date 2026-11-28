@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V173",
+      "channel": "test",
+      "ref": "dd728960b43819bda25fd7e2b7e77540d8531e28",
+      "note": "Universal: mapeamento automático dos corredores da mina pelos trilhos"
+    },
+    {
       "id": "V172",
       "channel": "test",
       "ref": "de6f95bd48b6da7c2686047f66a2b457cde8f66f",
