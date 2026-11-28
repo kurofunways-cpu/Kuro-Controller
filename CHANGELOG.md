@@ -35,3 +35,7 @@ HUD escuro roxo, borda, indicadores ON/OFF, versao selecionada destacada e cores
 ## V48 TESTE - Universal
 
 Primeira funcao ARVORES: deteccao heuristica por nomes/tags/atributos, navega a pe com PathfindingService e Humanoid:Move, tenta cortar com ferramenta ja equipada via Tool:Activate, ignora alvos sem resultado apos 12s de corte por 30s. Sprint opcional (Shift/Ctrl), sem alterar WalkSpeed. Plataforma local de 8x8 sob os pes enquanto ativa, com altura conservada no vazio; nao garante colisao no servidor. Configuracoes separadas, X encerra tudo. Sem dependencia do Pilgrammed, nao inclui os comandos dos controladores antigos. V40 permanece estavel. V48 registrada como teste, nao instalada automaticamente pelo canal estavel. Nao testada no Delta.
+
+## V49 TESTE — Corte universal
+
+Usuario confirmou que V48 chegou a arvore, mas nao cortou. V49 prioriza troncos, calcula alcance ate a superficie, vira o personagem sem mudar a posicao e oferece CORTE: CLIQUE NO TRONCO (padrao) ou TOOL:ACTIVATE, sem combinar os dois no mesmo golpe. Exibe ferramenta, golpes enviados e HP quando replicado; envio de input nao confirma dano. Mantem sprint opcional, plataforma local e inventario manual. Preferencia method salva no mesmo JSON universal. Clique depende do executor, camera e controles do jogo; pode exigir mover HUD para nao cobrir alvo. Nao testada no Delta. V48 preservada, V49 experimental.
