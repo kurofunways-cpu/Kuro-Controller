@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V58",
+      "channel": "test",
+      "ref": "7b0c7bb1879c9e9c5b5cfb1dea46c832e12e5051",
+      "note": "Universal: HUD limitado a tela, posicao salva e continuidade de ARVORES em troca de versao"
+    },
+    {
       "id": "V57",
       "channel": "test",
       "ref": "aac6e515357cc9564af1d27db6e719bc4f4ff244",
