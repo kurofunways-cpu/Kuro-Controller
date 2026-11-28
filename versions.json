@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V168",
+      "channel": "test",
+      "ref": "33c1a6fd4b0c008aca9e8cd582974769326b1431",
+      "note": "Universal: mineração a 10 studs, pedras no chão e paredes"
+    },
+    {
       "id": "V167",
       "channel": "test",
       "ref": "3443457e2792a8689a44690037f30ddd71472833",
