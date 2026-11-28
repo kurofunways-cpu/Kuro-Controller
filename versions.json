@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V104",
+      "channel": "test",
+      "ref": "b06cbe5c783cca6f512526a4dcfaee0f41ced7c3",
+      "note": "Universal: solo fisico com camada nao colidivel e retomada de replantio pendente"
+    },
+    {
       "id": "V103",
       "channel": "test",
       "ref": "596d2a79f62cf114a4489a6d10321229fc8bdd7f",
