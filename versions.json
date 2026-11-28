@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V143",
+      "channel": "test",
+      "ref": "cbaf36b0c6f5554c58f673d353a92e6607906a89",
+      "note": "Universal: salva e reutiliza slots 1–9 confirmados de ferramentas"
+    },
+    {
       "id": "V142",
       "channel": "test",
       "ref": "6ce77026c2eb839ecff9c7b4f73d655d1b450b00",
