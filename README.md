@@ -146,3 +146,7 @@ Video da V68 mostrou ajuste 100 preservado, mas WalkSpeed alternando entre 100 e
 ## V70 TESTE — Recuperacao apos salto e dano
 
 Usuario confirmou melhora da V69, mas relatou atraso apos dano ou salto. V70 pausa calibracao durante salto e dano recente, preserva ajuste e tenta restaurar ao detectar aterrissagem ou fim da reacao ao dano. Janela de recuperacao apos sair de estado de incapacitacao reduzida de 0,8s para 0,25s; tentativa adicional apos evento recente respeita intervalo de 1,5s, solo, sprint e restricoes detectadas. HUD indica SALTO, DANO, ATERRISSOU ou POS-DANO. Nao cancela ragdoll/stun nem altera velocidade durante incapacitacao detectada. Mantem V69 e limites de adaptacao. Sem teste no Delta; V69 preservada.
+
+## V71 TESTE — WalkSpeed durante salto
+
+Usuario relatou perda temporaria de velocidade no ar e atraso ao aterrissar. V71 preserva ajuste durante salto normal e permite uma tentativa de restauracao da propriedade por salto em Jumping/Freefall, sem alterar impulso vertical. Permite uma tentativa separada ao aterrissar, sem esperar intervalo de 1,5s de recuperacao de dano. Mantem pausas durante incapacitacao, sprint, dano recente no ar e travessia, e nao calibra velocidade usando deslocamento aereo. Nao garante velocidade horizontal no ar, que depende da fisica da experiencia. Sem teste no Delta. V70 preservada.
