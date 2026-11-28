@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V118",
+      "channel": "test",
+      "ref": "71f3fe6eb0a150f531d924d2abc7a4ec26881ffe",
+      "note": "Universal: colheita rapida em primeira pessoa, pulsos F/clique e sementes mantidas"
+    },
+    {
       "id": "V117",
       "channel": "test",
       "ref": "c906e8c15b1f573f1d6afb07ae8d32b43dff2066",
