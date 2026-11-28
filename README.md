@@ -62,3 +62,7 @@ Base V49 preservada. Durante corte, camera olha continuamente para a superficie 
 ## V51 TESTE — Aproximacao final e troca imediata
 
 Base V50 preservada. Caminha ate ficar a 5,5 studs da superficie do tronco; tenta TP final para 1,6 studs da superficie horizontal, limitado a 7 studs de deslocamento e 3 de altura. Verifica solo, obstaculos e espaco do personagem; se nao houver posicao segura detectada, permanece no local. Reposiciona plataforma junto ao TP. Camera e cliques continuos mantidos. Ao detectar alvo removido/esgotado, libera mira e procura a proxima arvore sem pausa artificial; alvos sem progresso continuam com limite de 15s. Deteccao depende de estado replicado, TP pode ser recusado pelo jogo. Sem teste no Delta. V51 experimental; V40 continua estavel.
+
+## V52 TESTE — Primeira pessoa durante corte
+
+Base V51 preservada. Ao chegar ao alvo e concluir a aproximacao final, ativa Player.CameraMode LockFirstPerson antes do primeiro clique, mantendo mira continua no tronco. Ao liberar alvo, desativar, morrer ou fechar, restaura CameraMode anterior; nao modifica CameraType, CameraSubject nem limites de zoom. Jogos com camera personalizada podem ignorar o modo; zoom anterior exato nao garantido. Caminhada, sprint, TP final, cliques continuos, plataforma e troca imediata de alvo mantidos. V52 experimental, sem teste no Delta.
