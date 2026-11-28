@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V119",
+      "channel": "test",
+      "ref": "e39d8af376468b377b5b4d76d92822a753dd50cc",
+      "note": "Universal: descida pelo void com apoio compacto e prioridade de pedras expostas"
+    },
+    {
       "id": "V118",
       "channel": "test",
       "ref": "71f3fe6eb0a150f531d924d2abc7a4ec26881ffe",
