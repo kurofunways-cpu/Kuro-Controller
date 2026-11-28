@@ -483,3 +483,7 @@ Base V154 preservada. Registra recuperação após F incerto e evita saída prem
 ## V156 TESTE — Anti-AFK automático
 
 Base V155 preservada. Anti-AFK pelo evento Idled, sem botão, opção ou alteração de layout no HUD. Conexão encerrada pelo X e na troca de versão. Depende da disponibilidade de VirtualUser no cliente; não testado no Delta. V40 permanece stable.
+
+## V157 TESTE — Vaca (Leite)
+
+Base V156 preservada, inclusive anti-AFK. Nova tarefa Vaca (Leite) na lista de prioridades, ON por padrão e inserida antes de Árvores em configurações antigas. Detecta modelos cow em Entities com EntityUUID, HumanoidRootPart e AnimalProductReady. Valor positivo é hipótese experimental; o relatório fornecido só mostra zero. Recalcula caminho ao mover o alvo e acompanha a cabeça com a câmera; exige F de coleta visível e raio no animal. Envia um único F por UUID até observar AnimalProductReady=0, sem interagir com menu nem alimentar o animal. Se o estado não mudar, mantém bloqueio na sessão; a coleta não é garantida. Sem teste em Delta. V40 permanece stable.
