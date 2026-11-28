@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V67",
+      "channel": "test",
+      "ref": "62ce38428c8840659922b94a160a64a73f6bf656",
+      "note": "Universal: reaplicacao imediata de WalkSpeed ao iniciar movimento e monitor de 50ms"
+    },
+    {
       "id": "V66",
       "channel": "test",
       "ref": "e3ba853d6bfe26f0293b0e39f797b4be8b95edf6",
