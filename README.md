@@ -490,3 +490,7 @@ Reaplica a orientação de câmera em prioridade tardia e diretamente após os f
 ## V154 TESTE — Mira direta nas partes selecionáveis do trigo
 
 Relatório do inspetor confirma a existência de wheat.CollisionBoxes.Part.Targettable, stage, secondsInStage e stage-3.Harvestable, mas não informa os valores de Targettable/Harvestable. Consulta esses BoolValue durante a execução. Prioriza até 18 pontos internos das hitboxes com Targettable=true e CanQuery=true, e depois mantém a varredura 360° da V153, priorizando a malha da fase atual. F continua condicionado à confirmação da interação no alvo; verifica a maturidade explícita antes de F e de pulsos adicionais. A fase atual é consultada por stage, sem autorizar colheita por Harvestable de uma fase diferente. Mantém o lote integral, retomada das plantas autorizadas, replantio, prioridades e Berry V151. Não modifica hitboxes nem propriedades do jogo. Verificação léxica aprovada; sem compilação/teste Delta. V153 preservada; V40 estável.
+
+## V155 TESTE — Recuperação de replantio do trigo
+
+Base V154 preservada. Registra recuperação após F incerto e evita saída prematura por falha inicial da câmera. Valida presença do solo e do grupo original, verifica culturas no mesmo ponto e prioriza stage inicial como evidência. Após clique incerto, permite até duas recuperações adicionais apenas com solo original observado vazio continuamente por 0,6s, sem repetir F. Se o solo ou ilha descarregar, permanece pendente. Não garante replicação completa nem plantio no servidor; sem teste no Delta. Canal test; V40 permanece stable.
