@@ -419,3 +419,7 @@ Cada tarefa (Plantação/Trigo, Red Berry Bush, Cortar árvores) recebe um botã
 ## V141 TESTE — Descoberta direta BerryBrush e diagnóstico
 
 Busca nomes internos de berrybrush/berrybush e variantes em todos os descendentes replicados do Workspace, inclusive nomes de malhas e valores StringValue, resolvendo partes/modelos físicos. Complementa o registro anterior e isola erros de registro por objeto. Com somente Red Berry ON, o HUD mostra nomes encontrados, alvos registrados, partes físicas, alvos elegíveis e último resultado ou erro. Mantém a exigência de F Harvest e as prioridades V140. Não foi possível verificar o tipo, caminho ou estrutura real de berrybrush no jogo nem executar no Delta; a correção é experimental. V140 preservada; V40 estável.
+
+## Loader V7 — Atualização automática do catálogo
+
+O manifesto contém V140 e V141 válidas. Para reduzir atrasos de cache, o loader consulta RAW/REFS com cabeçalhos sem cache quando o executor disponibiliza request, e usa GitHub Contents API (base64) como fonte alternativa ao CDN; conserva fallback por commit e orçamento de API. Mantém consulta de 5s, cinco versões recentes, preferências e proteção de BLOCOS. O cliente precisa reexecutar o loader uma vez para obter V7. Não há garantia de atualização instantânea em caso de cache/rede/limite de API. Sem teste Delta; V40 estável e versões de controlador preservadas.
