@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V75",
+      "channel": "test",
+      "ref": "6498a929992c6b6e30951e4cfdde051b00c452f6",
+      "note": "Universal: TOOL Activate fixo, sem fallback de clique nem memoria de compatibilidade aplicada ao modo TOOL"
+    },
+    {
       "id": "V74",
       "channel": "test",
       "ref": "0b77b6289f3b713538ec0421528dbb047b145687",
