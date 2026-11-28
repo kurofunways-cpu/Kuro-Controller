@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V132",
+      "channel": "test",
+      "ref": "141a634c1f4c3c676b32dfcebf29231ce4a1573a",
+      "note": "Universal: ARVORES procura e equipa Axe automaticamente"
+    },
+    {
       "id": "V131",
       "channel": "test",
       "ref": "6c92a2488b6cb1aad982f14e0c8586ea974d5ec5",
