@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V57",
+      "channel": "test",
+      "ref": "aac6e515357cc9564af1d27db6e719bc4f4ff244",
+      "note": "Universal: destrava golpes, mira menos restritiva, clique central sem mover mouse em primeira pessoa"
+    },
+    {
       "id": "V56",
       "channel": "test",
       "ref": "231b7d351ec50f80db18680e264c96da4bb8d787",
