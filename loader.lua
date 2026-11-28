@@ -14,6 +14,53 @@
 -- .delete do controlador encerra tambem este gerenciador (ver watchdog).
 -- Teste no ambiente autorizado antes de promover uma versao a stable.
 
+-- ========================================================================
+-- CONTEXTO DE CONTINUIDADE DO PROJETO (para manutencao em um novo chat)
+-- Repositorio oficial: https://github.com/kurofunways-cpu/Kuro-Controller
+-- Loader: https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/main/loader.lua
+-- Leia README.md, CHANGELOG.md e versions.json atuais antes de editar.
+-- O loader e apenas o gerenciador; a logica das funcoes fica em versions/Vn.lua.
+-- Consulte o maior ID numerico no manifesto para localizar a versao mais nova.
+-- Leia o arquivo dessa versao e o historico dos testes antes de alterar.
+--
+-- OBJETIVO ATUAL (registrado em 2026-11-28, V54 experimental):
+-- Kuro Universal para Roblox/Luau, ambiente Delta, independente de Pilgrammed.
+-- V40-V47 pertencem a linha antiga especifica de Pilgrammed; V48+ a linha universal.
+-- Primeira categoria do HUD: ARVORES. Novas categorias podem ser acrescentadas.
+-- Requisitos acumulados da linha universal:
+--   Detectar arvores por nomes/tags/atributos; caminhar ate a mais proxima.
+--   Sprint opcional Shift/Ctrl, sem modificar WalkSpeed.
+--   Plataforma anti-void local 8x8 durante ARVORES; remover ao parar.
+--   Aproximacao final por TP curto, somente se houver solo/espaco detectado.
+--   Primeira pessoa somente durante corte; terceira pessoa durante percurso.
+--   Mira central; verde quando raio atinge alvo, vermelho fora do alvo.
+--   Clique automatico no centro (~6/s), Tool:Activate como alternativa.
+--   Ao detectar destruicao/esgotamento, ir imediatamente para a proxima arvore.
+--   P: desbloqueio de emergencia da camera, cancela automacao e libera cursor.
+--   X: encerra tudo, inclusive conexoes, movimento, input e plataforma.
+--   Ferramenta de corte equipada manualmente; modo inicia desligado.
+-- Preferencias universais: Kuro_Universal_Trees_Settings.json (separado do legado).
+-- Evidencias: usuario confirmou que V48 chegou a arvore, mas nao cortou.
+-- Usuario relatou mira desviada e camera presa em primeira pessoa nas iteracoes
+-- seguintes. V53/V54 tentam corrigir esses pontos; sucesso nao confirmado.
+-- Nao afirmar que as versoes novas foram testadas no Delta sem relato/evidencia.
+-- Detecao/corte/camera/TP/plataforma dependem do jogo; universal nao e garantia.
+--
+-- FLUXO DE PUBLICACAO:
+-- 1. Preservar arquivo antigo; criar versions/V<proximo numero>.lua.
+-- 2. Manter hook getgenv().KuroKeyControllerStop e preferencias existentes.
+-- 3. Publicar arquivo; registrar SHA completo do commit em versions.json, canal test.
+-- 4. Atualizar README.md e CHANGELOG.md com mudancas, testes e limitacoes.
+-- 5. Confirmar arquivos e manifesto no GitHub antes de informar publicacao.
+-- V40 e stable historica; nao promover versao experimental sem teste/aprovacao.
+-- HUD mostra as 5 versoes mais recentes, maior ID no topo; antigas ficam arquivadas.
+-- Auto Update consulta a cada 5s; cache/rede podem atrasar. Auto Reload acompanha
+-- apenas stable; uma versao selecionada manualmente fica fixada no ID e commit.
+-- Alteracoes no proprio loader exigem reexecucao; novos cores entram pelo manifesto.
+-- Cores do HUD podem mudar via hudTheme; nao apagar configuracoes do usuario.
+-- Este resumo e um ponto de partida, nao substitui os arquivos atuais do repo.
+-- ========================================================================
+
 local Players = game:GetService("Players")
 local Http = game:GetService("HttpService")
 local UIS = game:GetService("UserInputService")
