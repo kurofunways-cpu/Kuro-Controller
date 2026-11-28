@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V108",
+      "channel": "test",
+      "ref": "9604365becb13af9a549c3005e66a48973250c3b",
+      "note": "Universal: colheita e camera V105 restauradas com BLOCOS V107"
+    },
+    {
       "id": "V107",
       "channel": "test",
       "ref": "2917f0c92eca0ba07e1d78646d308aab07539103",
