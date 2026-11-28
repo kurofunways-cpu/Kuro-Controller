@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V159",
+      "channel": "test",
+      "ref": "d65891040baa3ce1f897798e30f645a09b26c9e7",
+      "note": "Universal: inspetor isolado com VIZINHOS OFF e histórico LastPet"
+    },
+    {
       "id": "V158",
       "channel": "test",
       "ref": "3a2a9ad5a10b0a53ad893a5a4dfd8da6ed058599",
