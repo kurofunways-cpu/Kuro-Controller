@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V130",
+      "channel": "test",
+      "ref": "17d2d77ad7c45cd5b72f85d1d27fe0900a5938b1",
+      "note": "Universal: ENTREGA mantém até três drops e repõe um por coleta"
+    },
+    {
       "id": "V129",
       "channel": "test",
       "ref": "8f518bc0fac3fd67054f83413bb1a045c111abdd",
