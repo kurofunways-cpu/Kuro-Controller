@@ -1,9 +1,9 @@
--- Kuro Controller | Version Manager v5 - auto reload da ultima versao e continuidade
+-- Kuro Controller | Version Manager v6 - auto reload protegido durante BLOCOS
 -- HUD lista automaticamente apenas as cinco maiores versoes numericas, em ordem decrescente.
 -- Arquivos antigos e canal estavel continuam disponiveis para recuperacao no GitHub.
 -- Consulta ao manifesto usa identificador de tempo para tentar evitar cache; nao garante 5s de propagacao.
 -- Cores em versions.json (hudTheme) sao aplicadas ao consultar o manifesto.
--- Execute o loader V5 uma vez para substituir o V4; novos cores exigem hooks de continuidade.
+-- Execute o loader V6 uma vez em local seguro para substituir o V5; cores anteriores permanecem intactos.
 -- DOCUMENTACAO: README.md, CHANGELOG.md, versions.json no repositorio.
 -- Este HUD e independente do HUD de diagnostico das versoes antigas.
 -- As versoes originais ficam intactas, cada uma fixada a um commit Git.
@@ -549,11 +549,37 @@ local function transfer(state)
     if not ok then warn("[Kuro V5] continuidade:",err) end
     return ok
 end
+-- V107-V118 retornam active=false em BLOCOS no hook de estado.
+-- Le o botao do core, inclusive quando esta dentro de HudBounds.
+local function blocksBusy()
+    if type(env.KuroKeyControllerStop)~="function" then return false end
+    local state=captureCore()
+    if state and state.blockActive==true then return true end
+    for _,root in ipairs(parent:GetChildren()) do
+        if root:IsA("ScreenGui") and root.Name:match("^KuroUniversalV%d+$") then
+            for _,node in ipairs(root:GetDescendants()) do
+                if node:IsA("TextButton") and node.Text=="QUEBRAR: ON" and node.Visible then
+                    return true
+                end
+            end
+        end
+    end
+    -- Protege tambem a janela de inicio antes de o texto do HUD mudar.
+    if state and state.category=="blocks" then
+        local platform=game:GetService("Workspace"):FindFirstChild("KuroUniversalSafetyPlatform")
+        if platform then return true end
+    end
+    return false
+end
 local function switch(v, pin)
     if busy or not running or not valid(v) then return end
     if same(active,v) and type(env.KuroKeyControllerStop) == "function" then
         remember(v,pin)
         showPrefs(); say("Atual: " .. v.id)
+        return
+    end
+    if blocksBusy() then
+        say("Pendente: "..v.id.." | BLOCOS ativo")
         return
     end
     busy = true
@@ -566,6 +592,13 @@ local function switch(v, pin)
         say("Erro " .. v.id .. ": " .. tostring(fn))
         blocked[v.ref] = true
         busy = false; return
+    end
+    -- O jogador pode ligar BLOCOS enquanto a nova versao e baixada.
+    -- Revalida imediatamente antes de encerrar o core/plataforma.
+    if blocksBusy() then
+        busy=false
+        say("Pendente: "..v.id.." | BLOCOS ativo")
+        return
     end
     local old, oldSource = active, activeSource
     local continuity=captureCore() or initialState
@@ -665,7 +698,13 @@ local function refresh(manual, initial, follow)
         desired=pref.pin
     end
     if not active or (pref.autoReload and not same(active,desired)) then
-        if not blocked[desired.ref] then switch(desired,pinValid and same(desired,pref.pin)) end
+        if not blocked[desired.ref] then
+            if blocksBusy() then
+                say("Pendente: "..desired.id.." | BLOCOS ativo")
+            else
+                switch(desired,pinValid and same(desired,pref.pin))
+            end
+        end
     elseif same(active,desired) then
         say("Atual: "..active.id .. (pref.autoReload and " | AUTO RELOAD ON" or " | MANUAL"))
     else
