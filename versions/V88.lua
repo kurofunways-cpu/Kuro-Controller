@@ -1700,6 +1700,15 @@ local function createHarvest()
     end
     local function register(instance)
         if (instance:IsA("Model") or instance:IsA("BasePart")) and wheatName(instance.Name) then
+            -- Usa a cultura inteira, nao cada peca de trigo do mesmo modelo.
+            local parent=instance.Parent
+            while parent and parent~=World do
+                if parent:IsA("Model") and wheatName(parent.Name) then
+                    registered[parent]=true
+                    return
+                end
+                parent=parent.Parent
+            end
             registered[instance]=true
         end
     end
@@ -1729,7 +1738,7 @@ local function createHarvest()
             elseif desc:IsA("BillboardGui") and desc.Enabled and guiSaysHarvest(desc) then ready=true end
         end
         table.sort(pieces)
-        return ready and not growing,growing,prompt,table.concat(pieces,"|")
+        return ready and not growing,growing,prompt,#pieces>0 and table.concat(pieces,"|") or nil
     end
     local function cropAvailable(obj,part)
         return obj and part and obj:IsDescendantOf(World) and part:IsDescendantOf(World)
@@ -1754,14 +1763,14 @@ local function createHarvest()
                         -- Depois de colher/plantar, somente estado positivo que
                         -- mudou ou geometria madura previamente confirmada libera.
                         if growing or not ready then state.sawNotReady=true end
-                        if shape~=state.shape then state.sawChangedShape=true end
+                        if shape and state.shape and shape~=state.shape then state.sawChangedShape=true end
                         if state.kind=="replanted" then
                             local transitioned=ready and state.sawNotReady
                             local regrown=state.matureShape and state.sawChangedShape and shape==state.matureShape
                             eligible=eligible and (transitioned or regrown)
                         else
                             -- Visita sem F: nao repete enquanto os sinais e a forma forem iguais.
-                            eligible=eligible and ((ready and not state.wasReady) or shape~=state.shape)
+                            eligible=eligible and ((ready and not state.wasReady) or (shape and state.shape and shape~=state.shape))
                         end
                     end
                     if eligible and (ignoredCrops[obj] or 0)<=os.clock()
@@ -1990,8 +1999,8 @@ local function createHarvest()
             if not alive(token,c) then return "Cancelado." end
             stopWalk()
             if not reached then
-                ignoredCrops[entry.obj]=os.clock()+20
-                ignoredPlots[entry.key or plotKey(entry.part.Position)]=os.clock()+20
+                ignoredCrops[entry.obj]=os.clock()+60
+                ignoredPlots[entry.key or plotKey(entry.part.Position)]=os.clock()+60
                 return "Sem rota ate Wheat."
             end
             return harvestOne(token,c,h,r,entry,original)
