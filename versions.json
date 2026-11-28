@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V178",
+      "channel": "test",
+      "ref": "9694e2075dfccaceaf59e26e1c1dab3330777620",
+      "note": "Universal: câmera de PEDRAS controlada e focada no minério"
+    },
+    {
       "id": "V177",
       "channel": "test",
       "ref": "2c933efac54d3de26e3f92765fd03dd16a38af3f",
