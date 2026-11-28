@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V135",
+      "channel": "test",
+      "ref": "a010ed223a17a17c3071b35f1465016bb949289f",
+      "note": "Universal: COLHEITA recupera movimento e continua plantas elegíveis do lote"
+    },
+    {
       "id": "V134",
       "channel": "test",
       "ref": "0fdd9f70e04e4b26f8acde4d787697131c7bbdeb",
