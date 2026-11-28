@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V105",
+      "channel": "test",
+      "ref": "eca2b91c331ff988e758dd98dae714b5c3a90c6e",
+      "note": "Universal: acelera equipagem, mira conhecida e confirmacao de plantio com consumo comprovado"
+    },
+    {
       "id": "V104",
       "channel": "test",
       "ref": "b06cbe5c783cca6f512526a4dcfaee0f41ced7c3",
