@@ -423,3 +423,7 @@ Busca nomes internos de berrybrush/berrybush e variantes em todos os descendente
 ## Loader V7 — Atualização automática do catálogo
 
 O manifesto contém V140 e V141 válidas. Para reduzir atrasos de cache, o loader consulta RAW/REFS com cabeçalhos sem cache quando o executor disponibiliza request, e usa GitHub Contents API (base64) como fonte alternativa ao CDN; conserva fallback por commit e orçamento de API. Mantém consulta de 5s, cinco versões recentes, preferências e proteção de BLOCOS. O cliente precisa reexecutar o loader uma vez para obter V7. Não há garantia de atualização instantânea em caso de cache/rede/limite de API. Sem teste Delta; V40 estável e versões de controlador preservadas.
+
+## V142 TESTE — Correção de sintaxe V141
+
+Corrige aspas abertas indevidamente no retorno de api.summary (linha 2043 da V141), que causavam `Malformed string` no Delta. Verificação léxica de strings e delimitadores do arquivo completo passou; não é compilação Luau nem teste de execução. Mantém descoberta BerryBrush e demais rotinas V141. V141 preservada como histórico; V40 estável.
