@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V127",
+      "channel": "test",
+      "ref": "33a9dcb66bf680cb353c0f6df887ba6d6b997bb9",
+      "note": "Universal: ENTREGA mantém posição e direção fixas durante o lote"
+    },
+    {
       "id": "V126",
       "channel": "test",
       "ref": "6078656c6151485cd6ac0efa6dcaa6a6bf5a22f7",
