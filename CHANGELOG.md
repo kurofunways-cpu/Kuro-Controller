@@ -575,3 +575,9 @@ Usuário relatou que a primeira pessoa dificulta mirar minérios elevados. PEDRA
 ## V178 TESTE — Câmera de PEDRAS acompanha diretamente o alvo
 
 Usuário confirmou que V177 entra em terceira pessoa, mas relatou que a câmera não se orienta diretamente ao minério. V178 mantém CameraMode Classic e assume temporariamente CameraType Scriptable no ataque, calcula posições externas ao avatar ao redor da direção do recurso, verifica obstáculos no corredor da câmera, orienta CFrame e Focus ao ponto visível e revalida o raio central. Sem visada válida, não autoriza golpe. Ao sair da mira, restaura o tipo de câmera e o estado de cursor anteriores. Alcance nominal de 10 studs e raio de busca de 45 studs mantidos; nenhuma mudança no planejador/patrulha, demais categorias ou preferências. A patrulha contínua permanece pendência registrada. A causa de sobrescrita pela câmera nativa é hipótese; seleção inicial continua pela visada da cabeça, espaço apertado e custo de raycasts podem limitar o resultado. Revisão estática, sem compilação ou teste Delta. V177 preservada; V178 experimental.
+
+## Evidência de teste independente — profundidade V10
+
+Teste independente de profundidade V10 (28/11/2026): captura do HUD mostra Y atual do personagem = -97,3, menor Y registrado = -91,1 (contador aparentemente não atualizado durante pausa), menor bloco Y = -90,0 e FallenPartsDestroyHeight = -500. Usuário relata retorno ao spawn ao descer um pouco mais. Portanto, o limite prático observado do mapa é próximo de Y=-100, não -500; valor exato e mecanismo não confirmados. Para rotas inferiores e plataforma, adotar provisoriamente margem conservadora com Y do personagem >= -90 neste mapa, verificar também altura dos pés/plataforma e interromper descida antes de ultrapassar o limite; não tratar esse valor como universal. Não tentar contornar o retorno ao spawn.
+
+Somente documentação; controlador V178 e manifesto inalterados.
