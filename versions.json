@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V78",
+      "channel": "test",
+      "ref": "c44a3ab5eb82c7a793117ea7647eaf96201c6b6f",
+      "note": "Universal: Virtual Input padrao, descidas assistidas por piso real e recalculo mais rapido de rota"
+    },
+    {
       "id": "V77",
       "channel": "test",
       "ref": "807703d11091abc53a37ab457f787f0340658458",
