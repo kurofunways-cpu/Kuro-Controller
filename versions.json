@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V80",
+      "channel": "test",
+      "ref": "e59178f8c0625348f56e10a21fe0e101ccabd0be",
+      "note": "Universal: abas separadas, listas de jogadores e itens, cancelamento automatico ao trocar de categoria"
+    },
+    {
       "id": "V79",
       "channel": "test",
       "ref": "edaf3e2306e037972815e9ecbe8374ef75be5ef0",
