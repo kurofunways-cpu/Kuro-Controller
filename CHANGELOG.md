@@ -155,3 +155,7 @@ Solicitado manter TOOL sem alternar para clique. Modo TOOL:ACTIVATE FIXO executa
 ## V76 TESTE — Ativacao prolongada e diagnostico de animacao
 
 Usuario relata evento de ativacao sem golpe real. TOOL fixo mantem Activate por ate 600ms, observa por mais ate 150ms apos Deactivate e usa intervalo de 300ms entre tentativas; preserva cancelamento por alvo removido, personagem, ferramenta ou encerramento. HUD distingue envios/eventos, tentativas com nova animacao de prioridade Action ou superior e reducoes de HP observadas. Animacao pode nao corresponder ao machado e nao confirma dano; HP pode nao ser replicado. Mudanca de tempo e experimental, nao garante compatibilidade. Sem fallback TOOL para clique, sem invocar remotes privados ou alterar scripts da experiencia. Modo CLIQUE e demais funcoes preservados. Revisao estatica, sem teste Delta; V75 preservada, V40 estavel.
+
+## V77 TESTE — Quatro metodos de corte manuais
+
+O botao CORTE alterna VIRTUAL INPUT (metodo anterior), MOUSE1CLICK, MOUSE1 PRESS / RELEASE e TOOL:ACTIVATE FIXO. Nenhum modo usa fallback automatico. As duas novas opcoes dependem de funcoes disponiveis no executor; ausencia ou erro e informado no HUD. Pressionamento separado usa o mesmo intervalo de clique anterior, com liberacao ao cancelar, trocar modo ou encerrar. Preferencia salva e transferida pelos hooks do loader. Mantem navegacao, WalkSpeed e demais funcoes. Envio nao confirma dano; sem teste no Delta. V76 preservada, V40 estavel.
