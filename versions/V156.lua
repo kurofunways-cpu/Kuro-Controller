@@ -100,7 +100,7 @@
 -- V153: varredura robusta sobre trigo e retomada exclusiva de plantas do lote autorizado.
 -- V154: trigo prioriza CollisionBoxes Targettable e malha da fase atual.
 -- V155: recupera solos pendentes, valida ilha carregada e limita novas tentativas.
--- V156: anti-AFK opcional via evento Idled, independente das categorias.
+-- V156: anti-AFK automatico pelo evento Idled; sem alterar o HUD.
 -- Plataforma local sob os pes enquanto modo ativo; servidor pode limitar colisao.
 -- Preferencias separadas; modo inicia desligado, exceto transferencia em atualizacao.
 -- V60: reconhecimento rapido de replantio e travessia a pe sobre plataforma local.
@@ -269,14 +269,13 @@ local function validBerryLearning(value)
     end
     return out
 end
-local preferences = {berryLearning=validBerryLearning(nil),hotbarCache=validHotbarCache(nil),taskEnabled=validTaskEnabled(nil),priority=validPriority(nil),blockSelection=validBlockSelection(nil),harvestStages=validatedHarvestStages(nil),deliverySelection=validDeliverySelection(nil),dropInterval=350,antiAFK=true,sprint=false,key="LeftShift",method="click",cutSchema=78,speedEnabled=false,speedValue=100,toolCompatibility={}}
+local preferences = {berryLearning=validBerryLearning(nil),hotbarCache=validHotbarCache(nil),taskEnabled=validTaskEnabled(nil),priority=validPriority(nil),blockSelection=validBlockSelection(nil),harvestStages=validatedHarvestStages(nil),deliverySelection=validDeliverySelection(nil),dropInterval=350,sprint=false,key="LeftShift",method="click",cutSchema=78,speedEnabled=false,speedValue=100,toolCompatibility={}}
 if type(readfile) == "function" then
     pcall(function()
         local d = Http:JSONDecode(readfile(PREF))
         if type(d)=="table" then
             if type(d.hudPosition)=="table" then preferences.hudPosition=d.hudPosition end
             preferences.sprint = d.sprint == true
-            if type(d.antiAFK)=="boolean" then preferences.antiAFK=d.antiAFK end
             if validDropInterval(d.dropInterval) then preferences.dropInterval=d.dropInterval end
             preferences.deliverySelection=validDeliverySelection(d.deliverySelection)
             preferences.blockSelection=validBlockSelection(d.blockSelection)
@@ -417,7 +416,7 @@ local function reticleColor(color)
     for _,line in ipairs(reticleLines) do line.BackgroundColor3=color end
 end
 local frame=Instance.new("Frame")
-frame.Size=UDim2.fromOffset(300,584)
+frame.Size=UDim2.fromOffset(300,414)
 frame.Position=UDim2.new(0,12,0.12,0)
 frame.BackgroundColor3=Color3.fromRGB(20,18,31)
 frame.BorderSizePixel=0
@@ -506,42 +505,10 @@ Instance.new("UICorner",status).CornerRadius=UDim.new(0,8)
 local footer=label("Plataforma: OFF  |  P: LIBERAR CÂMERA",12,384,276,24)
 footer.TextColor3=Color3.fromRGB(183,174,207)
 footer.TextSize=11
-local antiAFK={}
-do
-    local control=button("",12,548,276,30)
-    local service
-    pcall(function() service=game:GetService("VirtualUser") end)
-    local failed=false
-    local lastAt=-math.huge
-    function antiAFK.paint()
-        control.Text=not preferences.antiAFK and "ANTI-AFK: OFF" or ((not service or failed) and "ANTI-AFK: INDISPONÍVEL" or "ANTI-AFK: ON")
-        control.BackgroundColor3=preferences.antiAFK and service and not failed and Color3.fromRGB(42,120,91) or Color3.fromRGB(35,31,52)
-    end
-    connect(control.Activated,function()
-        preferences.antiAFK=not preferences.antiAFK
-        failed=false
-        save();antiAFK.paint()
-    end)
-    connect(me.Idled,function()
-        if not running or not preferences.antiAFK or not service or os.clock()-lastAt<30 then return end
-        -- Um clique direito isolado no cursor atual, sem mover personagem,
-        -- sem enviar F/Q e sem manter um botao pressionado.
-        lastAt=os.clock()
-        local cam=World.CurrentCamera
-        if not cam then return end
-        local ok,err=pcall(function()
-            service:ClickButton2(UIS:GetMouseLocation(),cam.CFrame)
-        end)
-        failed=not ok
-        if not ok then warn("[Kuro V156] anti-AFK:",err) end
-        antiAFK.paint()
-    end)
-end
 local function say(s)
     if running then status.Text=s end
 end
 local function paint()
-    antiAFK.paint()
     speedButton.Text=preferences.speedEnabled and ("WALKSPEED: ON | AJUSTE "..tostring(preferences.speedValue)) or "WALKSPEED: OFF (100)"
     speedButton.BackgroundColor3=preferences.speedEnabled and Color3.fromRGB(42,120,91) or Color3.fromRGB(35,31,52)
     reticleGui.Enabled=active
@@ -6099,7 +6066,7 @@ local function initializeDelivery()
         deliveryTab.BackgroundColor3=category=="delivery" and Color3.fromRGB(119,84,220) or Color3.fromRGB(35,31,52)
         sprint.Position=UDim2.fromOffset(12,treeMode and 138 or 88)
         key.Position=UDim2.fromOffset(152,treeMode and 138 or 88)
-        frame.Size=UDim2.fromOffset(300,584)
+        frame.Size=UDim2.fromOffset(300,treeMode and 548 or 548)
         status.Position=UDim2.fromOffset(12,treeMode and 440 or 440)
         footer.Position=UDim2.fromOffset(12,520)
         if treeMode and harvest.refreshPriority then harvest.refreshPriority() end
@@ -6896,7 +6863,7 @@ end
 env.KuroKeyControllerStop=stop
 -- Estado em memoria apenas para troca de versao. Nunca liga sozinho em uma nova sessao.
 env.KuroUniversalGetState=function()
-    return {berryLearning=validBerryLearning(preferences.berryLearning),hotbarCache=validHotbarCache(preferences.hotbarCache),taskEnabled=table.clone(preferences.taskEnabled),priority=table.clone(preferences.priority),active=active and category=="trees",blockActive=active and category=="blocks",category=category,blockSelection=validBlockSelection(preferences.blockSelection),harvestStages=validatedHarvestStages(preferences.harvestStages),deliverySelection=table.clone(preferences.deliverySelection),dropInterval=preferences.dropInterval,antiAFK=preferences.antiAFK,position=hudPosition(),sprint=preferences.sprint,key=preferences.key,method=preferences.method,cutSchema=78,speedEnabled=preferences.speedEnabled,speedValue=preferences.speedValue,toolCompatibility=preferences.toolCompatibility}
+    return {berryLearning=validBerryLearning(preferences.berryLearning),hotbarCache=validHotbarCache(preferences.hotbarCache),taskEnabled=table.clone(preferences.taskEnabled),priority=table.clone(preferences.priority),active=active and category=="trees",blockActive=active and category=="blocks",category=category,blockSelection=validBlockSelection(preferences.blockSelection),harvestStages=validatedHarvestStages(preferences.harvestStages),deliverySelection=table.clone(preferences.deliverySelection),dropInterval=preferences.dropInterval,position=hudPosition(),sprint=preferences.sprint,key=preferences.key,method=preferences.method,cutSchema=78,speedEnabled=preferences.speedEnabled,speedValue=preferences.speedValue,toolCompatibility=preferences.toolCompatibility}
 end
 env.KuroUniversalApplyState=function(state)
     if not running or type(state)~="table" then return end
@@ -6905,7 +6872,6 @@ env.KuroUniversalApplyState=function(state)
     if type(state.priority)=="table" then preferences.priority=validPriority(state.priority) end
     if type(state.taskEnabled)=="table" then preferences.taskEnabled=validTaskEnabled(state.taskEnabled);preferences.priority=table.clone(preferences.priority) end
     if type(state.sprint)=="boolean" then preferences.sprint=state.sprint end
-    if type(state.antiAFK)=="boolean" then preferences.antiAFK=state.antiAFK end
     if validDropInterval(state.dropInterval) then preferences.dropInterval=state.dropInterval end
     if type(state.deliverySelection)=="table" and state.deliverySelection.placeId==game.PlaceId then preferences.deliverySelection=validDeliverySelection(state.deliverySelection) end
     if type(state.blockSelection)=="table" and state.blockSelection.placeId==game.PlaceId then preferences.blockSelection=validBlockSelection(state.blockSelection) end
@@ -6925,4 +6891,24 @@ env.KuroUniversalApplyState=function(state)
     if type(state.active)=="boolean" and state.active~=active then toggle() else paint() end
 end
 connect(x.Activated,stop)
+-- Anti-AFK independente das categorias; conexao removida pelo stop.
+do
+    local service
+    pcall(function() service=game:GetService("VirtualUser") end)
+    local lastAt=-math.huge
+    if service then
+        connect(me.Idled,function()
+            if not running or os.clock()-lastAt<30 then return end
+            local cam=World.CurrentCamera
+            if not cam then return end
+            lastAt=os.clock()
+            local ok,err=pcall(function()
+                service:ClickButton2(UIS:GetMouseLocation(),cam.CFrame)
+            end)
+            if not ok then warn("[Kuro V156] anti-AFK:",err) end
+        end)
+    else
+        warn("[Kuro V156] anti-AFK indisponivel")
+    end
+end
 print("[Kuro Universal V156] ARVORES equipa Axe automaticamente. X encerra tudo.")
