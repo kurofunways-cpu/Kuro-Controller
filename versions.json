@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V158",
+      "channel": "test",
+      "ref": "3a2a9ad5a10b0a53ad893a5a4dfd8da6ed058599",
+      "note": "Universal: Vaca (Pet), somente carinho F confirmado por LastPet"
+    },
+    {
       "id": "V157",
       "channel": "test",
       "ref": "405bd93578dd2483123dfb8bd60907fef8d7519e",
