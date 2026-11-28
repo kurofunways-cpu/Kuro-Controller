@@ -1,9 +1,10 @@
--- Kuro Controller | Version Manager v7 - catalogo com fonte API Contents
+-- Kuro Controller | Version Manager v8 - minimizacao sincronizada dos HUDs
 -- HUD lista automaticamente apenas as cinco maiores versoes numericas, em ordem decrescente.
 -- Arquivos antigos e canal estavel continuam disponiveis para recuperacao no GitHub.
 -- Consulta ao manifesto usa identificador de tempo para tentar evitar cache; nao garante 5s de propagacao.
 -- Cores em versions.json (hudTheme) sao aplicadas ao consultar o manifesto.
--- Execute o loader V7 uma vez em local seguro para substituir o V6; cores anteriores permanecem intactos.
+-- Execute o loader V8 uma vez em local seguro para substituir o anterior; cores anteriores permanecem intactas.
+-- Minimizar oculta os HUDs Kuro do controlador sem pausar as tarefas.
 -- DOCUMENTACAO: README.md, CHANGELOG.md, versions.json no repositorio.
 -- Este HUD e independente do HUD de diagnostico das versoes antigas.
 -- As versoes originais ficam intactas, cada uma fixada a um commit Git.
@@ -334,7 +335,7 @@ local function connect(sig, callback)
     return c
 end
 connect(bounds:GetPropertyChangedSignal("AbsoluteSize"),function() clampHUD() end)
-local title = label("KURO  /  VERSOES V5", UDim2.fromOffset(12,0), UDim2.fromOffset(220,40))
+local title = label("KURO  /  VERSOES V8", UDim2.fromOffset(12,0), UDim2.fromOffset(220,40))
 title.Active = true
 title.Font = Enum.Font.GothamBold
 title.TextSize = 16
@@ -367,6 +368,55 @@ local layout = Instance.new("UIListLayout", list)
 layout.Padding = UDim.new(0,6)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 local collapsed = false
+-- Preserva a visibilidade original. A mira usa Visible no Frame para
+-- permitir que o controlador continue atualizando ScreenGui.Enabled.
+local coreHUDHidden=setmetatable({}, {__mode="k"})
+local function coreHUDKind(root)
+    if not root or not root:IsA("ScreenGui") then return nil end
+    if root.Name:match("^KuroUniversalV%d+Reticle$") then return "reticle" end
+    if root.Name:match("^KuroUniversalV%d+$") or root.Name=="KuroMountMonitor" then return "panel" end
+end
+local function conceal(object,property)
+    if not coreHUDHidden[object] then
+        coreHUDHidden[object]={property=property,value=object[property]}
+    end
+    if object[property] then object[property]=false end
+end
+local function syncCoreHUD()
+    if not running or not collapsed then return end
+    local function scan(container)
+        if not container then return end
+        for _,root in ipairs(container:GetChildren()) do
+            local kind=coreHUDKind(root)
+            if kind=="panel" then conceal(root,"Enabled")
+            elseif kind=="reticle" then
+                for _,child in ipairs(root:GetChildren()) do
+                    if child:IsA("GuiObject") then conceal(child,"Visible") end
+                end
+            end
+        end
+    end
+    scan(parent)
+    local pg=me:FindFirstChildOfClass("PlayerGui")
+    if pg~=parent then scan(pg) end
+end
+local function restoreCoreHUD()
+    for object,saved in pairs(coreHUDHidden) do
+        if object.Parent then pcall(function() object[saved.property]=saved.value end) end
+    end
+    table.clear(coreHUDHidden)
+end
+local function watchHUD(container)
+    if not container then return end
+    connect(container.DescendantAdded,function(node)
+        if running and collapsed and (coreHUDKind(node) or coreHUDKind(node.Parent)=="reticle") then
+            syncCoreHUD()
+        end
+    end)
+end
+watchHUD(parent)
+local pg=me:FindFirstChildOfClass("PlayerGui")
+if pg~=parent then watchHUD(pg) end
 local function say(t)
     if running then status.Text = tostring(t) end
     print("[Kuro Versions] " .. tostring(t))
@@ -404,6 +454,7 @@ connect(hide.Activated, function()
     clampHUD();saveHUD()
     hide.Text = collapsed and "+" or "-"
     for _, v in ipairs({status,update,reload,check,stable,diagnostic,caption,list}) do v.Visible = not collapsed end
+    if collapsed then syncCoreHUD() else restoreCoreHUD() end
 end)
 local drag, start, original
 connect(title.InputBegan, function(i)
@@ -692,6 +743,7 @@ local function switch(v, pin)
         say("Falha " .. v.id .. ": " .. tostring(problem or "sem hook de encerramento")
             .. (active and (" | Restaurada " .. active.id) or " | Sem versao ativa"))
     end
+    syncCoreHUD()
     busy = false
     showPrefs()
     if redraw then redraw() end
@@ -781,6 +833,7 @@ close = function()
     preserve()
     saveHUD()
     stopCore()
+    restoreCoreHUD()
     for _, c in ipairs(links) do pcall(function() c:Disconnect() end) end
     table.clear(links)
     gui:Destroy()
@@ -794,6 +847,7 @@ task.spawn(function()
     while running do
         task.wait(1)
         if not running then break end
+        syncCoreHUD()
         if active and not busy and type(env.KuroKeyControllerStop) ~= "function" then
             close() -- .delete / X do core nao deve relancar o script
             break
