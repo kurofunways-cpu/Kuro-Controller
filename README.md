@@ -442,3 +442,7 @@ O manifesto contém V140 e V141 válidas. Para reduzir atrasos de cache, o loade
 ## V142 TESTE — Correção de sintaxe V141
 
 Corrige aspas abertas indevidamente no retorno de api.summary (linha 2043 da V141), que causavam `Malformed string` no Delta. Verificação léxica de strings e delimitadores do arquivo completo passou; não é compilação Luau nem teste de execução. Mantém descoberta BerryBrush e demais rotinas V141. V141 preservada como histórico; V40 estável.
+
+## V143 TESTE — Memória persistente de slots
+
+Salva o índice 1–9 confirmado por instância da ferramenta equipada, identificado por nome e DisplayName, separado por PlaceId. Reutiliza o slot salvo na colheita, corte, BLOCOS e ENTREGA; se já equipado não troca. Se o slot não confirmar o item, invalida e procura nos demais slots, salvando a nova posição. Não repete o slot já testado na mesma busca. Preserva cache em arquivo de preferências e Auto Reload. Se o executor não suportar gravação, mantém memória apenas na sessão/transferência de estado. Ferramentas homônimas podem exigir nova busca; confirmação de instância continua obrigatória. Verificação léxica de strings e delimitadores aprovada, sem compilação ou teste Delta. V142 preservada; V40 estável.
