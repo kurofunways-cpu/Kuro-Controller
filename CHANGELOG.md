@@ -411,3 +411,7 @@ Lista com três tarefas ordenáveis por botões ↑/↓: Plantação (Trigo), Re
 ## V139 TESTE — Diagnóstico e aproximação BerryBrush
 
 Busca também ancestrais berrybrush das partes próximas. Seleciona a parte física visível mais próxima, com preferência por partes que não sejam hitbox ou detalhes pequenos. Arbustos deixam de depender de IsMature, Growing e CanHarvest usados no trigo; ainda exige F Harvest antes de enviar F e respeita Harvested/Depleted. Aproximação usa distância à superfície e linha de visão do ponto de chegada. HUD informa detecção, prioridade e último resultado da rota/coleta. Prioridades V138, trigo, BLOCOS e ENTREGA mantidos. Revisão estática sem teste Delta; causa exata ainda não confirmada por dados de execução. V138 preservada; V40 estável.
+
+## V140 TESTE — ON/OFF individual na lista de prioridades
+
+Cada tarefa (Plantação/Trigo, Red Berry Bush, Cortar árvores) recebe um botão ON/OFF independente, mantendo posição na lista e setas. Tarefas OFF não entram na seleção; todas podem ficar OFF sem desligar o modo principal. O estado é salvo nas preferências e transferido no Auto Reload. Desativar trigo impede novos F e novas recuperações de solo; um replantio já iniciado pode concluir. Desativar Berry impede novos F; desativar corte impede novos golpes. Trigo ainda pode equipar Axe quando o corte estiver OFF. Alterações aplicam-se na seleção e nos pontos de verificação, não necessariamente interrompem instantaneamente uma ação em andamento. BLOCOS e ENTREGA mantidos. Revisão estática, sem teste Delta. V139 preservada; V40 estável.
