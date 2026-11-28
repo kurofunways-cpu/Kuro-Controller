@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V129",
+      "channel": "test",
+      "ref": "8f518bc0fac3fd67054f83413bb1a045c111abdd",
+      "note": "Universal: ENTREGA em lotes de três, espera coleta de todos e ritmo adaptativo"
+    },
+    {
       "id": "V128",
       "channel": "test",
       "ref": "152df40a4c1486bdb89acb05bf793c506a4c7ce7",
