@@ -499,3 +499,7 @@ Corrige a finalidade da tarefa V157: somente carinho (Pet), não leite. Acompanh
 ## V159 TESTE — Inspetor isolado e diagnóstico Pet
 
 Corrige ANTES / GRAVAR que ligava VIZINHOS automaticamente e captura regional que ignorava OFF. OFF registra exclusivamente o alvo e descendentes; animais com EntityUUID e LastPet são selecionados como modelo completo, com centro atualizado. Capturas isoladas a cada 0,25s; mudanças de posição das peças omitidas do diff para reduzir ruído, posição do modelo antes/agora preservada. Resumo e histórico Pet priorizam LastPet, Happiness e AnimalStatus. Trocar escopo reinicia comparação; alvo descarregado preserva baseline e exige nova seleção se a instância não voltar. V158 Pet automático e seus intervalos não foram alterados. Sem teste em Delta.
+
+## V160 TESTE — Pet com espera antes da caminhada
+
+Relatório V159 confirmou LastPet de 1795871332 para 1795871992 (660 segundos), aumento de Happiness e AnimalProductReady inalterado. Usa 660s como intervalo conservador observado, não mínimo confirmado. Compara LastPet com relógio do servidor (fallback os.time) antes de selecionar e durante a rota. Após F confirmado aplica espera local de 660s; sem prompt ou F incerto, espera 180s. Continua exigindo Pet visível. Mostra próxima verificação no status quando somente Pet está ativo. Mantém demais tarefas e inspetor. Sem teste em Delta.
