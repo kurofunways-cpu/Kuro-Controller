@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V147",
+      "channel": "test",
+      "ref": "a4aac115b371da4a861e94f5020f1167c8395fa3",
+      "note": "Universal: aguarda trigo do canteiro inteiro e verifica F Harvest do Berry de perto"
+    },
+    {
       "id": "V146",
       "channel": "test",
       "ref": "6a9c47bc4f3fdc76c12b857b7c4d7d6644e99451",
