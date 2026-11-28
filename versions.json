@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V156",
+      "channel": "test",
+      "ref": "794bc14801a1b0e13072f248baa5984669cae249",
+      "note": "Universal: anti-AFK automático sem botão no HUD"
+    },
+    {
       "id": "V155",
       "channel": "test",
       "ref": "cdbd257311e0f8b9fb224818bc83fe8c620062c0",
