@@ -1901,7 +1901,7 @@ local function createHarvest()
                     if state then
                         -- Depois de colher/plantar, somente estado positivo que
                         -- mudou ou geometria madura previamente confirmada libera.
-                        if growing or not ready then state.sawNotReady=true end
+                        if growing or not knownMature then state.sawNotReady=true end
                         if shape and state.shape and shape~=state.shape then state.sawChangedShape=true end
                         if state.kind=="replant_pending" then
                             eligible=false;canProbe=false
@@ -2423,9 +2423,8 @@ local function createHarvest()
                 checked+=1
             end
             -- O grupo inteiro mostrou F Harvest nesta visita.
-            for _,item in ipairs(batch) do
-                learnMature(item)
-            end
+            -- Aprende nivel final somente apos F e colheita confirmada,
+            -- nao apenas pela aparicao do texto de interacao.
         end
         -- Congela o lote maduro no inicio; replantar o primeiro nao bloqueia
         -- a colheita dos demais que ja estavam prontos.
