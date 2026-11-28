@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V174",
+      "channel": "test",
+      "ref": "06c8b22ff321903e74f0c0c43b956e0f35a4b729",
+      "note": "Universal: modo MAIS PERTO e navegação de pedras com menos pausas"
+    },
+    {
       "id": "V173",
       "channel": "test",
       "ref": "dd728960b43819bda25fd7e2b7e77540d8531e28",
