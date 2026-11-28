@@ -487,3 +487,7 @@ Base V155 preservada. Anti-AFK pelo evento Idled, sem botão, opção ou altera�
 ## V157 TESTE — Vaca (Leite)
 
 Base V156 preservada, inclusive anti-AFK. Nova tarefa Vaca (Leite) na lista de prioridades, ON por padrão e inserida antes de Árvores em configurações antigas. Detecta modelos cow em Entities com EntityUUID, HumanoidRootPart e AnimalProductReady. Valor positivo é hipótese experimental; o relatório fornecido só mostra zero. Recalcula caminho ao mover o alvo e acompanha a cabeça com a câmera; exige F de coleta visível e raio no animal. Envia um único F por UUID até observar AnimalProductReady=0, sem interagir com menu nem alimentar o animal. Se o estado não mudar, mantém bloqueio na sessão; a coleta não é garantida. Sem teste em Delta. V40 permanece stable.
+
+## Loader V8 — Minimização sincronizada
+
+O botão − do gerenciador oculta também o HUD Universal, a mira e o KuroMountMonitor das versões antigas, preservando a visibilidade original para restaurar com +. As tarefas e Anti-AFK continuam; novos HUDs são ocultados durante Auto Reload. Não altera versões arquivadas nem o manifesto. Execute loader.lua novamente uma vez para substituir o loader anterior; o Auto Reload de controladores não atualiza o próprio loader. Sem teste em Delta.
