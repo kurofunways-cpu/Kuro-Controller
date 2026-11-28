@@ -546,3 +546,7 @@ Base V165 preservada. Recalcula CFrame e Size das partes atuais a cada frame de 
 ## V167 TESTE — Mira vermelha das pedras
 
 Corrige regressão possível da V166: Targettable falso reduz prioridade da peça, mas não invalida automaticamente um raio que atingiu a própria rocha. Busca dinâmica e mira central compartilham a validação de pertencimento e alcance; mantém ajuste proporcional ao tamanho e rejeita outras rochas e obstáculos. Remove bloqueio redundante por aimValid, ajusta orientação da câmera para ângulos verticais e mostra nome da peça atingida ou ausência de hit no status de falha. Causa exata ainda não confirmada no cliente. Demais categorias, prioridades e lista negra preservadas. Sem teste em Delta.
+
+## V168 TESTE — Alcance e rota das pedras
+
+Alcance de mineração de 10 studs informado pelo usuário, medido até a superfície 3D. Exige visada real e alvo correto; para de caminhar quando consegue mirar no recurso. Para pedras de chão e parede procura apoios transitáveis em diferentes alturas e distâncias, priorizando o menor deslocamento. Remove TP final na mineração; árvores preservam seus limites originais. Mira dinâmica, ativação individual e lista negra mantidas. Alcance real do servidor e eficácia em paredes ainda precisam de teste no Delta.
