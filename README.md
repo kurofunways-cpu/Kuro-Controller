@@ -358,3 +358,7 @@ Reduz espera de alvos falhos de 60s para 5s; corrige abandono após terceira rec
 ## V122 TESTE — Entrega de frente para o destinatário
 
 Aproximação usa a direção horizontal do HumanoidRootPart do jogador escolhido, com alternativas somente no setor frontal. Exige distância de até 5 studs, separação horizontal mínima de 2 studs e linha livre. Ao chegar, trava AutoRotate temporariamente e orienta o corpo para o destinatário, mantendo a orientação durante os Q. Se o destinatário virar ou se mover por perto, tenta reposicionamento antes de continuar; se afastar mais de 8 studs, pausa. Restaura AutoRotate no cancelamento. Sem TP novo. Preserva seleção e confirmação de ferramenta, intervalos e limites de Q; BLOCOS V121 e colheita V118 inalterados. A orientação depende da física e dos controles do jogo, sem garantia de alinhamento exato se o alvo se mover continuamente. Revisão estática sem teste Delta. V121 preservada; V40 estável.
+
+## V123 TESTE — Entrega de itens fora da hotbar
+
+Mantém a seleção por teclas 1–9 e confirmação da instância exata por 450ms. Se não localizar o item nos slots, tenta Humanoid:EquipTool na mochila; se o jogo reverter a equipagem, aguarda até 20s pela equipagem manual do item, sem enviar Q antes de confirmar. Reutiliza a mesma seleção se o item desequipar durante a entrega. Não assume a estrutura de inventários personalizados. Mantém alinhamento frontal, limites de drop, BLOCOS V121 e colheita V118. Revisão estática sem teste Delta; a equipagem direta pode ser rejeitada pelo jogo. V122 preservada; V40 estável.
