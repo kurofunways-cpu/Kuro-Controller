@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V134",
+      "channel": "test",
+      "ref": "0fdd9f70e04e4b26f8acde4d787697131c7bbdeb",
+      "note": "Universal: ARVORES inclui Red Berry Bush com F Harvest, sem replantio"
+    },
+    {
       "id": "V133",
       "channel": "test",
       "ref": "f1251adb5d673563d1fb5f6de620586584edd9b8",
