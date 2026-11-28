@@ -122,3 +122,7 @@ HUD WALKSPEED exibe pedido inicial 100, ajuste adaptativo salvo, propriedade Hum
 ## V64 TESTE — WalkSpeed apos ragdoll
 
 Usuario relatou perda do WalkSpeed ajustado apos receber golpe e recuperar de ragdoll. V64 detecta estados Humanoid de ragdoll, physics, falling down, getting up, platform standing, seated, alem de atributos/BoolValues comuns de stun/ragdoll e WalkSpeed zero. Pausa calibracao e preserva ajuste durante incapacitacao. Apos recuperacao estavel por 0,8s, no chao e fora da janela de sprint, reaplica o ajuste uma vez, mantendo a adaptacao anterior se jogo limitar. HUD indica ragdoll/stun, recuperando e reaplicado. Nao cancela stun nem forca velocidade durante incapacitacao; jogos com ragdoll personalizado sem sinais reconheciveis podem exigir adaptacao especifica. Mantem respawn, hooks e demais funcoes. Sem teste no Delta; V63 preservada.
+
+## V65 TESTE — WalkSpeed ao parar e retomar
+
+Usuario relatou que WalkSpeed 100 funcionava andando, mas voltava ao normal ao parar. V65 distingue parado/andando, preserva ajuste enquanto parado e na primeira janela de 1s de movimento, e tenta reaplicar uma vez por transicao quando detectar alteracao. Nao reduz ajuste por estar parado nem insiste continuamente contra controle da experiencia. HUD mostra REAPLICADO ou JOGO ALTEROU quando a experiencia volta a substituir o valor em repouso. Mantem recuperacao de ragdoll V64, respawn e calibracao em movimento livre. Sem teste no Delta; se a experiencia sobrescrever continuamente WalkSpeed, nao garante valor fixo. V64 preservada.
