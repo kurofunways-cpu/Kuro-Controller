@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V91",
+      "channel": "test",
+      "ref": "c308392d450b43b22da0ca2c0488bdea94063900",
+      "note": "Universal: confirma replantio, ate tres tentativas e pausa em falha sem abandonar local"
+    },
+    {
       "id": "V90",
       "channel": "test",
       "ref": "79657b3b5c56779751611c4ecea0836c3fb35d19",
