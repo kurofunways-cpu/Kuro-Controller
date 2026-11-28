@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V94",
+      "channel": "test",
+      "ref": "5d5615b91bb4266035dfbcb278f173c2ea8aef91",
+      "note": "Universal: verifica maturidade de todos os membros do grupo antes de colher, sem bloquear grupos desconhecidos"
+    },
+    {
       "id": "V93",
       "channel": "test",
       "ref": "5d6a5fbd6feb7d23d922e6b9e324185f2c605127",
