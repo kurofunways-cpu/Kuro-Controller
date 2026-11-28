@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V66",
+      "channel": "test",
+      "ref": "e3ba853d6bfe26f0293b0e39f797b4be8b95edf6",
+      "note": "Universal: recupera WalkSpeed guardado apos skills e alteracoes temporarias, tentativas limitadas"
+    },
+    {
       "id": "V65",
       "channel": "test",
       "ref": "b20fb51b0523ac72cd66c503096c348d7c2c80a4",
