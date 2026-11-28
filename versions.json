@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V72",
+      "channel": "test",
+      "ref": "e1c10dbeeb0c2a4e6e42b747ba27f9e994b92102",
+      "note": "Universal: confirma Tool.Activated, aumenta duracao e usa clique alternativo quando sem resposta observavel"
+    },
+    {
       "id": "V71",
       "channel": "test",
       "ref": "74ac527ec3d2898c6e5ee846878c1d0c709bf547",
