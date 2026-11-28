@@ -134,3 +134,7 @@ Usuario confirmou que uso de skill restaura velocidade normal e exige desligar/l
 ## V67 TESTE — Retomada rapida do WalkSpeed
 
 Usuario relatou pequeno atraso ao comecar a andar. V67 verifica a velocidade em intervalos de aproximadamente 50ms (antes 200ms) e permite a primeira tentativa de restauracao ao detectar a transicao para movimento, sem esperar os 0,8s da divergencia normal. Mantem verificacoes de solo, travessia, sprint, skill e ragdoll, limites de tentativas e calibracao V66. Nao garante resposta instantanea se a experiencia controlar velocidade ou a protecao temporaria estiver ativa. Sem teste no Delta; V66 preservada.
+
+## V68 TESTE — WalkSpeed e WASD rapido
+
+Usuario relatou retorno a velocidade normal ao alternar WASD rapidamente. V68 invalida amostras em cada pressionamento/soltura de WASD/setas e em mudancas de direcao. So permite reduzir o ajuste apos pelo menos 3s de direcao estavel e sem alteracao das teclas, e exige tres amostras de deslocamento lento em vez de duas. Toques rapidos nao reiniciam o orcamento de tentativas de restauracao; repouso de 0,6s permite nova tentativa ao voltar a andar. Mantem monitor de 50ms, pausas de skill/stun/sprint e persistencia. Nao garante velocidade fixa quando a experiencia a substitui; sem teste no Delta. V67 preservada.
