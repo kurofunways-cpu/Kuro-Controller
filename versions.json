@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V92",
+      "channel": "test",
+      "ref": "93c888c1a4ce3cc0457f622d313b1ddf2dd13707",
+      "note": "Universal: espera grupo de trigo amadurecer e colhe/replanta lote antes de voltar a ARVORES"
+    },
+    {
       "id": "V91",
       "channel": "test",
       "ref": "c308392d450b43b22da0ca2c0488bdea94063900",
