@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V87",
+      "channel": "test",
+      "ref": "71c404a1c01175eb25bf0869bbac4b9efdf29662",
+      "note": "Universal: detecta trigo a 50 studs e usa navegacao de ARVORES antes de colher e replantar"
+    },
+    {
       "id": "V86",
       "channel": "test",
       "ref": "15f56b2e9f14fc682b278ba73154242411f8983d",
