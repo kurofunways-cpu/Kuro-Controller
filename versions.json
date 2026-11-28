@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V74",
+      "channel": "test",
+      "ref": "0b77b6289f3b713538ec0421528dbb047b145687",
+      "note": "Universal: memoria de compatibilidade por ferramenta e experiencia, prioriza clique com progresso observado"
+    },
+    {
       "id": "V73",
       "channel": "test",
       "ref": "63ec22943a21a43c8b45c488ecf030ed9449a90a",
