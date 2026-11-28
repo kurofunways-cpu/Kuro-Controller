@@ -40,3 +40,9 @@ Leia o cabecalho do arquivo especifico antes de alterar comportamento. Consulte 
 ## Seguranca
 
 O auto reload executa codigo publicado por quem controla este repositorio. Um SHA fixa o conteudo de uma versao, mas nao substitui a confianca no manifesto. Ative 2FA, revise commits e mantenha a branch protegida. Desative Auto Reload para revisar atualizacoes manualmente. Nao distribua tokens e nao grave segredos no GitHub. O uso de scripts externos em jogos de terceiros pode violar regras da plataforma.
+
+## Tema do HUD (loader v2)
+
+O loader v2 usa tema escuro roxo. As cores de `hudTheme` em `versions.json` podem ser editadas sem publicar uma nova versao do controlador. Os valores aceitos sao cores hexadecimais #RRGGBB. O HUD aplica as cores na proxima consulta ao manifesto (normalmente 5s, sujeito a cache e rede), mesmo com uma versao fixada. O Auto Update deve estar ligado, ou use Verificar agora. O loader v1 precisa ser executado novamente uma vez para instalar o v2; alterar o arquivo loader.lua nao atualiza a copia ja executada. O tema nao altera comandos ou configuracoes do controlador. Ainda nao testado no Delta.
+
+Para continuar em outro chat, envie o link deste repositorio e peca para ler README.md, CHANGELOG.md e o codigo da versao relevante antes de fazer alteracoes.
