@@ -202,3 +202,7 @@ ENTREGA tem botoes -/+ para ajustar intervalo apos soltar Q (700, 350, 200, 100 
 ## V84 TESTE — Selecao persistente da entrega
 
 Salva automaticamente jogador selecionado por UserId e item pelo nome interno e nome exibido, no mesmo PlaceId. Restaura a selecao quando disponivel ao reabrir HUD, apos respawn ou atualizar versao. Se jogador estiver offline ou item ausente, mostra a escolha salva e aguarda que volte; nao troca para outro automaticamente. Se houver varias ferramentas indistinguiveis, exige selecao manual em vez de adivinhar. Mantem selecao da instancia exata durante a sessao quando possivel. Preferencias em disco dependem de readfile/writefile; estado tambem transferido pelo loader. Nao inicia entrega automaticamente, nem altera Q, velocidade, corrida ou ARVORES. Revisao estatica, sem teste no Delta. V83 preservada; V40 estavel.
+
+## V85 TESTE — Correção do limite de registradores Luau
+
+Usuario relatou erro de compilacao da V83: Out of local registers, exceeded limit 200, em deliveryWorker. A V85 deriva da V84 e encapsula a inicializacao da categoria ENTREGA em uma funcao propria, separando seus registradores locais dos registradores do chunk principal. Preserva selecao persistente, modos de entrega, velocidade, corrida, ARVORES e hooks do loader. Revisao estatica das alteracoes; compilador Luau e ambiente Delta nao disponiveis para teste. V84 preservada; V40 estavel.
