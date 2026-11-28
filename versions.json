@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V177",
+      "channel": "test",
+      "ref": "2c933efac54d3de26e3f92765fd03dd16a38af3f",
+      "note": "Universal: mira e cursor de minérios em terceira pessoa"
+    },
+    {
       "id": "V176",
       "channel": "test",
       "ref": "84348839dcfd33ee3a99151d60106e85a4054653",
