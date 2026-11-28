@@ -534,3 +534,7 @@ Base V162 preservada. Procura piso na altura da vaca, com múltiplas distâncias
 ## V164 TESTE — Pedras e lista negra
 
 Nova categoria PEDRAS, independente de ÁRVORES, com equipagem de Pickaxe/Mattock e reaproveitamento do caminho, mira, ataque, HP e recuperação das árvores. Permite mira inclinada para baixo nas pedras. Lista rolável com prioridades individuais, botão NEGRA/LIBERAR, tipos conhecidos da wiki comunitária https://robloxislands.fandom.com/wiki/Ore_Rock e descoberta de nomes rockIron, IronRock etc. Exige tag de bloco de rocha, Health/HP ou atributo de recurso; não minera blocos comuns de construção só por serem stone. Prioridades e lista negra salvas no arquivo de preferências quando writefile está disponível, transferidas no Auto Reload por hooks. Prioridade por tipo precede distância; categoria separada e não executa Pet, trigo ou árvores enquanto minera. Nomes internos e comportamento ainda precisam ser confirmados no Delta. V163 preservada.
+
+## V165 TESTE — Ativação individual de pedras
+
+Todos os tipos de pedra começam OFF, inclusive novas descobertas e migração da V164 sem estado de ativação. ON/OFF ao lado de NEGRA/LIBERAR; bloquear desativa, liberar mantém OFF até ativação manual. Prioridade, ativação e lista negra persistem nas preferências e nos hooks de Auto Reload. Outras categorias não alteradas. Sem teste em Delta.
