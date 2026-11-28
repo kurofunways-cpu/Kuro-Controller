@@ -2291,7 +2291,7 @@ local function createHarvest()
         -- Conserva o lote encontrado ate o worker assumir; nao perde a
         -- prioridade por uma nova leitura enquanto a arvore esta na mira.
         if pendingCrop and pendingCrop.token==token and cropAvailable(pendingCrop.obj,pendingCrop.part) then
-            return cropHasPriority(pendingCrop,c,r)
+            if os.clock()-lastScan<0.8 then return cropHasPriority(pendingCrop,c,r) end
         end
         pendingCrop=nil
         if os.clock()-lastScan>=0.8 then
