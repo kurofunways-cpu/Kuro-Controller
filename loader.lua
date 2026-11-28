@@ -1,9 +1,9 @@
--- Kuro Controller | Version Manager v6 - auto reload protegido durante BLOCOS
+-- Kuro Controller | Version Manager v7 - catalogo com fonte API Contents
 -- HUD lista automaticamente apenas as cinco maiores versoes numericas, em ordem decrescente.
 -- Arquivos antigos e canal estavel continuam disponiveis para recuperacao no GitHub.
 -- Consulta ao manifesto usa identificador de tempo para tentar evitar cache; nao garante 5s de propagacao.
 -- Cores em versions.json (hudTheme) sao aplicadas ao consultar o manifesto.
--- Execute o loader V6 uma vez em local seguro para substituir o V5; cores anteriores permanecem intactos.
+-- Execute o loader V7 uma vez em local seguro para substituir o V6; cores anteriores permanecem intactos.
 -- DOCUMENTACAO: README.md, CHANGELOG.md, versions.json no repositorio.
 -- Este HUD e independente do HUD de diagnostico das versoes antigas.
 -- As versoes originais ficam intactas, cada uma fixada a um commit Git.
@@ -77,13 +77,14 @@ assert(type(loadstring) == "function", "loadstring indisponivel")
 local ROOT = "https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/"
 local MANIFEST = ROOT .. "main/versions.json"
 local MANIFEST_ALT = ROOT .. "refs/heads/main/versions.json"
+local CONTENTS_API = "https://api.github.com/repos/kurofunways-cpu/Kuro-Controller/contents/versions.json?ref=main"
 local COMMITS_API = "https://api.github.com/repos/kurofunways-cpu/Kuro-Controller/commits?sha=main&path=versions.json&per_page=1"
 local PREF = "Kuro_Version_Manager_Settings.json"
 local CORE = "Kuro_Key_Controller_V7_Settings.json"
 local BACKUP = "Kuro_Version_Manager_CoreBackup.json"
 local CHECK_SECONDS = 5
 local MAX_VISIBLE_VERSIONS = 5
-local API_AUTO_SECONDS, API_MANUAL_SECONDS, API_HOURLY_BUDGET = 90, 15, 40
+local API_AUTO_SECONDS, API_MANUAL_SECONDS, API_HOURLY_BUDGET = 90, 10, 40
 local lastAPI, apiBackoffUntil = -math.huge, 0
 local apiCalls = {}
 local lastCommit, lastApiManifest
@@ -443,17 +444,54 @@ local function validateManifest(m)
     if not stableVersion then return nil end
     return {data=m, stable=stableVersion, latest=latest, count=#m.versions}
 end
-local function httpJSON(url)
+local function httpJSON(url,preferRequest)
+    if preferRequest then
+        local requestFn=(type(request)=="function" and request)
+            or (type(http_request)=="function" and http_request)
+            or (type(http)=="table" and type(http.request)=="function" and http.request)
+            or (type(syn)=="table" and type(syn.request)=="function" and syn.request)
+        if requestFn then
+            local ok,response=pcall(requestFn,{Url=url,Method="GET",Headers={
+                ["Cache-Control"]="no-cache, no-store, max-age=0",["Pragma"]="no-cache",
+                ["Accept"]="application/json",["User-Agent"]="Kuro-Version-Manager"}})
+            if ok and type(response)=="table" and tonumber(response.StatusCode or response.Status)==200 then
+                local parsed=decode(response.Body or response.body)
+                if parsed then return parsed end
+            end
+        end
+    end
     local ok, raw = pcall(function() return game:HttpGet(url, true) end)
     if not ok then return nil end
     return decode(raw)
+end
+local function decodeBase64(value)
+    if type(value)~="string" or #value>800000 then return nil end
+    local alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    local lookup={}
+    for i=1,#alphabet do lookup[alphabet:sub(i,i)]=i-1 end
+    local out,acc,bits={},0,0
+    for i=1,#value do
+        local ch=value:sub(i,i)
+        if ch=="=" then break end
+        local n=lookup[ch]
+        if n~=nil then
+            acc=acc*64+n;bits+=6
+            if bits>=8 then
+                bits-=8
+                local power=2^bits
+                out[#out+1]=string.char(math.floor(acc/power))
+                acc=acc%power
+            end
+        elseif not ch:match("%s") then return nil end
+    end
+    return table.concat(out)
 end
 local function fresh(url)
     local separator = url:find("?",1,true) and "&" or "?"
     return url .. separator .. "t=" .. tostring(DateTime.now().UnixTimestampMillis)
 end
-local function fetchRaw(url,source)
-    local result=validateManifest(httpJSON(fresh(url)))
+local function fetchRaw(url,source,preferRequest)
+    local result=validateManifest(httpJSON(fresh(url),preferRequest))
     if result then result.source=source end
     return result
 end
@@ -467,14 +505,27 @@ local function fetchAPI(manual)
     if not apiAllowed(manual) then return nil,"API intervalo/limite" end
     lastAPI=os.clock()
     table.insert(apiCalls,lastAPI)
-    local entries=httpJSON(fresh(COMMITS_API))
+    -- Contents le o proprio arquivo, sem depender do CDN raw.
+    local contents=httpJSON(fresh(CONTENTS_API),true)
+    if type(contents)=="table" and contents.encoding=="base64" then
+        local raw=decodeBase64(contents.content)
+        local result=raw and validateManifest(decode(raw))
+        if result then
+            result.source="API CONTENTS"
+            lastApiManifest=result
+            return result,"API Contents confirmada"
+        end
+    end
+    if #apiCalls>=API_HOURLY_BUDGET then return nil,"API limite" end
+    table.insert(apiCalls,os.clock())
+    local entries=httpJSON(fresh(COMMITS_API),true)
     local commit=type(entries)=="table" and type(entries[1])=="table" and entries[1].sha
     if type(commit)~="string" or #commit~=40 or not commit:match("^%x+$") then
         -- API sem autenticacao pode limitar chamadas ou nao estar acessivel no executor.
         apiBackoffUntil=os.clock()+120
         return nil,"API indisponivel"
     end
-    if commit==lastCommit and lastApiManifest then
+    if commit==lastCommit and lastApiManifest and lastApiManifest.commit==commit then
         return lastApiManifest,"API confirmada"
     end
     -- Endereco fixado no commit que alterou versions.json: nao depende do cache de main.
@@ -494,12 +545,12 @@ local function newestCandidate(a,b)
     if a.latest~=b.latest then return a.latest>b.latest and a or b end
     if a.count~=b.count then return a.count>b.count and a or b end
     -- No empate de versao/contagem, o commit verificado pela API tem prioridade.
-    if b.source=="API" then return b end
+    if b.source=="API" or b.source=="API CONTENTS" then return b end
     return a
 end
 local function fetchManifest(manual)
-    local raw=fetchRaw(MANIFEST,"RAW")
-    local alt=fetchRaw(MANIFEST_ALT,"REFS")
+    local raw=fetchRaw(MANIFEST,"RAW",true)
+    local alt=fetchRaw(MANIFEST_ALT,"REFS",true)
     local best=newestCandidate(raw,alt)
     if not best then
         best=validateManifest(httpJSON(MANIFEST))
@@ -509,6 +560,7 @@ local function fetchManifest(manual)
     best=newestCandidate(best,api)
     -- Uma resposta atrasada nunca deve fazer sumir uma versao ja encontrada.
     local previous=validateManifest(manifest)
+    if not api and lastApiManifest then best=newestCandidate(best,lastApiManifest) end
     if previous and (not best or previous.latest>best.latest
         or (previous.latest==best.latest and previous.count>best.count)) then
         previous.source="CACHE LOCAL"
