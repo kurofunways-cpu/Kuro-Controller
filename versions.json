@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V137",
+      "channel": "test",
+      "ref": "df602c227b74f64d477861f2a4810b8b84a4d491",
+      "note": "Universal: reconhece berrybrush como arbusto de colheita"
+    },
+    {
       "id": "V136",
       "channel": "test",
       "ref": "dfe1cbebad6b11445ee93873a16fd0faa8929821",
