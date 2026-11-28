@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V114",
+      "channel": "test",
+      "ref": "61cb03491250cc997cf3b6bfae4ae67053522801",
+      "note": "Universal: transicao imediata entre blocos proximos apos quebra confirmada"
+    },
+    {
       "id": "V113",
       "channel": "test",
       "ref": "e968b583e48454c51d6442f1430ecd220270fd0d",
