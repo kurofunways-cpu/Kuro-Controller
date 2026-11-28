@@ -118,3 +118,7 @@ Usuario relatou duas arvores renascidas na outra ilha sem deslocamento. V62 proc
 ## V63 TESTE — Diagnostico WalkSpeed
 
 HUD WALKSPEED exibe pedido inicial 100, ajuste adaptativo salvo, propriedade Humanoid.WalkSpeed e velocidade horizontal medida por deslocamento. Diagnostico tambem com modo OFF. Calibracao desconsidera Shift/Ctrl e sprint virtual, mais 1,2s apos soltar, salto, obstaculos e travessia; aceita propriedade menor apenas apos 0,8s estavel em caminhada livre. Nao interpreta 15/20 automaticamente como limites do servidor. Mantem valor salvo/respawn e hooks de continuidade; OFF/ON reinicia tentativa em 100. Medicao local aproximada; sem teste no Delta. V62 preservada.
+
+## V64 TESTE — WalkSpeed apos ragdoll
+
+Usuario relatou perda do WalkSpeed ajustado apos receber golpe e recuperar de ragdoll. V64 detecta estados Humanoid de ragdoll, physics, falling down, getting up, platform standing, seated, alem de atributos/BoolValues comuns de stun/ragdoll e WalkSpeed zero. Pausa calibracao e preserva ajuste durante incapacitacao. Apos recuperacao estavel por 0,8s, no chao e fora da janela de sprint, reaplica o ajuste uma vez, mantendo a adaptacao anterior se jogo limitar. HUD indica ragdoll/stun, recuperando e reaplicado. Nao cancela stun nem forca velocidade durante incapacitacao; jogos com ragdoll personalizado sem sinais reconheciveis podem exigir adaptacao especifica. Mantem respawn, hooks e demais funcoes. Sem teste no Delta; V63 preservada.
