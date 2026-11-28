@@ -1744,7 +1744,7 @@ local function createHarvest()
         -- que a cultura esteja perto e alinhada, sem adivinhar entre duas.
         local cam=World.CurrentCamera
         if not cam then return nil end
-        local chosen,score
+        local chosen,score,runnerUp
         local used={}
         for _,entry in ipairs(candidates) do
             if not used[entry.obj] then
@@ -1754,14 +1754,19 @@ local function createHarvest()
                 local alignment=delta.Magnitude>0.1 and delta.Unit:Dot(cam.CFrame.LookVector) or 0
                 if dist<=8 and alignment>=0.65 then
                     local value=dist+(1-alignment)*5
-                    if not score or value<score then chosen,score=entry,value end
+                    if not score or value<score then
+                        runnerUp=score;chosen,score=entry,value
+                    elseif not runnerUp or value<runnerUp then runnerUp=value end
                 end
             end
         end
+        if runnerUp and score and runnerUp-score<0.5 then return nil end
         return chosen
     end
     function api.pending(token,c,r)
         if not alive(token,c) then return false end
+        local tool=equipped(c)
+        if not tool or seedName(tool) then pendingCrop=nil;return false end
         if os.clock()-lastScan>=0.35 then
             lastScan=os.clock()
             local ok,value=pcall(scan,c,r)
@@ -1913,9 +1918,9 @@ local function createHarvest()
         if not original or seedName(original) then return false end
         stopWalk()
         local ok,result=pcall(harvestOne,token,c,h,r,entry,original)
-        api.cleanup()
-        releaseAttack(heldAttack)
         if alive(token,c) then
+            api.cleanup()
+            releaseAttack(heldAttack)
             if not selectTool(token,c,original) then
                 active=false;generation+=1
                 stopWalk();removePlatform();paint()
