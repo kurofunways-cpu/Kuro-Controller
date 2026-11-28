@@ -1,9 +1,9 @@
--- Kuro Controller | Version Manager v8 - minimizacao sincronizada dos HUDs
+-- Kuro Controller | Version Manager v9 - troca durante BLOCOS e apoio temporario
 -- HUD lista automaticamente apenas as cinco maiores versoes numericas, em ordem decrescente.
 -- Arquivos antigos e canal estavel continuam disponiveis para recuperacao no GitHub.
 -- Consulta ao manifesto usa identificador de tempo para tentar evitar cache; nao garante 5s de propagacao.
 -- Cores em versions.json (hudTheme) sao aplicadas ao consultar o manifesto.
--- Execute o loader V8 uma vez em local seguro para substituir o anterior; cores anteriores permanecem intactas.
+-- Execute o loader V9 uma vez em local seguro para substituir o anterior; cores anteriores permanecem intactas.
 -- Minimizar oculta os HUDs Kuro do controlador sem pausar as tarefas.
 -- DOCUMENTACAO: README.md, CHANGELOG.md, versions.json no repositorio.
 -- Este HUD e independente do HUD de diagnostico das versoes antigas.
@@ -223,6 +223,59 @@ local function captureCore()
     if ok and type(state)=="table" then return state end
 end
 local initialState=captureCore()
+local World=game:GetService("Workspace")
+local Run=game:GetService("RunService")
+local reloadBridge
+local function clearReloadBridge()
+    if reloadBridge then reloadBridge:Destroy();reloadBridge=nil end
+end
+local function holdReloadSupport(state)
+    if not state or not state.blockActive then return end
+    local old=World:FindFirstChild("KuroUniversalSafetyPlatform")
+    local char=me.Character
+    local root=char and char:FindFirstChild("HumanoidRootPart")
+    if not old or not old:IsA("BasePart") or not old.CanCollide or not root then return end
+    local localPos=old.CFrame:PointToObjectSpace(root.Position)
+    if math.abs(localPos.X)>old.Size.X/2+1 or math.abs(localPos.Z)>old.Size.Z/2+1
+        or localPos.Y<0 or localPos.Y>10 then return end
+    clearReloadBridge()
+    local bridge=Instance.new("Part")
+    bridge.Name="KuroVersionReloadSupport"
+    bridge.Size=old.Size;bridge.CFrame=old.CFrame
+    bridge.Anchored=true;bridge.CanCollide=true;bridge.CanTouch=false
+    bridge.Transparency=1
+    bridge.Parent=World
+    reloadBridge=bridge
+end
+local function releaseReloadSupportWhenSafe()
+    local bridge=reloadBridge
+    if not bridge then return end
+    task.spawn(function()
+        while running and reloadBridge==bridge do
+            local char=me.Character
+            local root=char and char:FindFirstChild("HumanoidRootPart")
+            if not root then clearReloadBridge();return end
+            local delta=bridge.CFrame:PointToObjectSpace(root.Position)
+            local replacement=World:FindFirstChild("KuroUniversalSafetyPlatform")
+            if (replacement and replacement:IsA("BasePart") and replacement.CanCollide
+                and math.abs(replacement.Position.Y-bridge.Position.Y)<0.8
+                and (Vector3.new(replacement.Position.X,0,replacement.Position.Z)-Vector3.new(root.Position.X,0,root.Position.Z)).Magnitude<1.5)
+                or math.abs(delta.X)>bridge.Size.X/2+2 or math.abs(delta.Z)>bridge.Size.Z/2+2
+                or delta.Y>12 or delta.Y< -4 then
+                clearReloadBridge();return
+            end
+            local p=RaycastParams.new()
+            p.FilterType=Enum.RaycastFilterType.Exclude
+            p.FilterDescendantsInstances={char,bridge}
+            p.RespectCanCollide=true
+            local hit=World:Raycast(root.Position,Vector3.new(0,-8,0),p)
+            if hit and hit.Instance~=replacement and hit.Position.Y>=bridge.Position.Y-0.5 then
+                clearReloadBridge();return
+            end
+            Run.Heartbeat:Wait()
+        end
+    end)
+end
 local oldGui=parent:FindFirstChild("KuroVersionManager")
 if oldGui then
     local oldPanel=oldGui:FindFirstChildWhichIsA("Frame")
@@ -234,6 +287,7 @@ if oldGui then
 end
 -- Captura estado ANTES de encerrar o loader anterior.
 if type(env.KuroVersionManagerStop) == "function" then
+    holdReloadSupport(initialState)
     pcall(env.KuroVersionManagerStop)
 end
 local gui = Instance.new("ScreenGui")
@@ -337,7 +391,7 @@ local function connect(sig, callback)
     return c
 end
 connect(bounds:GetPropertyChangedSignal("AbsoluteSize"),function() clampHUD() end)
-local title = label("KURO  /  VERSOES V8", UDim2.fromOffset(12,0), UDim2.fromOffset(220,40))
+local title = label("KURO  /  VERSOES V9", UDim2.fromOffset(12,0), UDim2.fromOffset(220,40))
 title.Active = true
 title.Font = Enum.Font.GothamBold
 title.TextSize = 16
@@ -654,28 +708,6 @@ local function transfer(state)
     if not ok then warn("[Kuro V5] continuidade:",err) end
     return ok
 end
--- V107-V118 retornam active=false em BLOCOS no hook de estado.
--- Le o botao do core, inclusive quando esta dentro de HudBounds.
-local function blocksBusy()
-    if type(env.KuroKeyControllerStop)~="function" then return false end
-    local state=captureCore()
-    if state and state.blockActive==true then return true end
-    for _,root in ipairs(parent:GetChildren()) do
-        if root:IsA("ScreenGui") and root.Name:match("^KuroUniversalV%d+$") then
-            for _,node in ipairs(root:GetDescendants()) do
-                if node:IsA("TextButton") and node.Text=="QUEBRAR: ON" and node.Visible then
-                    return true
-                end
-            end
-        end
-    end
-    -- Protege tambem a janela de inicio antes de o texto do HUD mudar.
-    if state and state.category=="blocks" then
-        local platform=game:GetService("Workspace"):FindFirstChild("KuroUniversalSafetyPlatform")
-        if platform then return true end
-    end
-    return false
-end
 local function switch(v, pin)
     if busy or not running or not valid(v) then return end
     if same(active,v) and type(env.KuroKeyControllerStop) == "function" then
@@ -683,11 +715,7 @@ local function switch(v, pin)
         showPrefs(); say("Atual: " .. v.id)
         return
     end
-    if blocksBusy() then
-        say("Pendente: "..v.id.." | BLOCOS ativo")
-        return
-    end
-    busy = true
+     busy = true
     serial += 1
     local ticket = serial
     say("Baixando " .. v.id .. "...")
@@ -698,19 +726,14 @@ local function switch(v, pin)
         blocked[v.ref] = true
         busy = false; return
     end
-    -- O jogador pode ligar BLOCOS enquanto a nova versao e baixada.
-    -- Revalida imediatamente antes de encerrar o core/plataforma.
-    if blocksBusy() then
-        busy=false
-        say("Pendente: "..v.id.." | BLOCOS ativo")
-        return
-    end
-    local old, oldSource = active, activeSource
+     local old, oldSource = active, activeSource
     local continuity=captureCore() or initialState
     local snapshot, archive = preserve()
+    holdReloadSupport(continuity)
     local stopped, err = stopCore()
     if not stopped then
         say("Nao foi possivel encerrar: " .. tostring(err))
+        releaseReloadSupportWhenSafe()
         busy = false; return
     end
     restore(snapshot, archive)
@@ -724,7 +747,7 @@ local function switch(v, pin)
         local resumed=transfer(continuity)
         initialState=nil
         remember(v,pin)
-        say("Atual: " .. v.id .. (pin and " | MANUAL" or " | AUTO") .. (continuity and continuity.active and (resumed and " | ARVORES ON" or " | SEM RETOMADA") or ""))
+        say("Atual: " .. v.id .. (pin and " | MANUAL" or " | AUTO") .. (continuity and (continuity.active or continuity.blockActive) and (resumed and " | ESTADO TRANSFERIDO" or " | SEM RETOMADA") or ""))
     else
         -- Rollback somente da inicializacao detectavel. Nao detecta
         -- automaticamente bugs de jogo apos o script iniciar.
@@ -746,6 +769,7 @@ local function switch(v, pin)
             .. (active and (" | Restaurada " .. active.id) or " | Sem versao ativa"))
     end
     syncCoreHUD()
+    releaseReloadSupportWhenSafe()
     busy = false
     showPrefs()
     if redraw then redraw() end
@@ -805,11 +829,7 @@ local function refresh(manual, initial, follow)
     end
     if not active or (pref.autoReload and not same(active,desired)) then
         if not blocked[desired.ref] then
-            if blocksBusy() then
-                say("Pendente: "..desired.id.." | BLOCOS ativo")
-            else
-                switch(desired,pinValid and same(desired,pref.pin))
-            end
+            switch(desired,pinValid and same(desired,pref.pin))
         end
     elseif same(active,desired) then
         say("Atual: "..active.id .. (pref.autoReload and " | AUTO RELOAD ON" or " | MANUAL"))
@@ -835,6 +855,7 @@ close = function()
     preserve()
     saveHUD()
     stopCore()
+    clearReloadBridge()
     restoreCoreHUD()
     for _, c in ipairs(links) do pcall(function() c:Disconnect() end) end
     table.clear(links)
