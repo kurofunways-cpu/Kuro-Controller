@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V60",
+      "channel": "test",
+      "ref": "79f315b77e0d449e04084562a5969dade007c942",
+      "note": "Universal: replantio sem espera fixa, reconhecimento rapido e travessia a pe pela plataforma entre ilhas"
+    },
+    {
       "id": "V59",
       "channel": "test",
       "ref": "cf55517e5f6ebc1625bf1ea33bbc26a184bbaa5f",
