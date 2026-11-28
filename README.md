@@ -550,3 +550,7 @@ Corrige regressão possível da V166: Targettable falso reduz prioridade da peç
 ## V168 TESTE — Alcance e rota das pedras
 
 Alcance de mineração de 10 studs informado pelo usuário, medido até a superfície 3D. Exige visada real e alvo correto; para de caminhar quando consegue mirar no recurso. Para pedras de chão e parede procura apoios transitáveis em diferentes alturas e distâncias, priorizando o menor deslocamento. Remove TP final na mineração; árvores preservam seus limites originais. Mira dinâmica, ativação individual e lista negra mantidas. Alcance real do servidor e eficácia em paredes ainda precisam de teste no Delta.
+
+## V169 TESTE — Redirecionamento de árvores e pedras
+
+Durante deslocamento, reavalia recursos elegíveis a cada 0,7s (varredura replicada e validação de visada/rota, que pode demorar mais). Troca de alvo se houver recurso acessível de mesma prioridade pelo menos 0,75 stud mais próximo, ou pedra de prioridade superior. Preserva ON/OFF, lista negra, precedência das tarefas e alcance da V168. Não penaliza alvo abandonado, não interrompe ataque em andamento e evita troca no ar ou travessia sem piso. Reavaliação não é instantânea; custo da varredura e comportamento de rota precisam ser testados em Delta. V168 preservada.
