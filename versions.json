@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V71",
+      "channel": "test",
+      "ref": "74ac527ec3d2898c6e5ee846878c1d0c709bf547",
+      "note": "Universal: preserva WalkSpeed durante salto normal e restaura ao aterrissar sem reduzir ajuste"
+    },
+    {
       "id": "V70",
       "channel": "test",
       "ref": "e8fa7d2057728239dbad1c7cbc8dc1b5b953d43c",
