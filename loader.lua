@@ -1,9 +1,9 @@
--- Kuro Controller | Version Manager v3 - 5 versoes mais recentes
+-- Kuro Controller | Version Manager v4 - consulta redundante e diagnostico
 -- HUD lista automaticamente apenas as cinco maiores versoes numericas, em ordem decrescente.
 -- Arquivos antigos e canal estavel continuam disponiveis para recuperacao no GitHub.
 -- Consulta ao manifesto usa identificador de tempo para tentar evitar cache; nao garante 5s de propagacao.
 -- Cores em versions.json (hudTheme) sao aplicadas ao consultar o manifesto.
--- O loader v1 precisa ser executado novamente uma vez para receber esta funcao.
+-- Execute o loader V4 uma vez para substituir o V3; comportamento dos cores preservado.
 -- DOCUMENTACAO: README.md, CHANGELOG.md, versions.json no repositorio.
 -- Este HUD e independente do HUD de diagnostico das versoes antigas.
 -- As versoes originais ficam intactas, cada uma fixada a um commit Git.
@@ -23,7 +23,7 @@
 -- Consulte o maior ID numerico no manifesto para localizar a versao mais nova.
 -- Leia o arquivo dessa versao e o historico dos testes antes de alterar.
 --
--- OBJETIVO ATUAL (registrado em 2026-11-28, V54 experimental):
+-- OBJETIVO ATUAL (registrado em 2026-11-28, V56 experimental):
 -- Kuro Universal para Roblox/Luau, ambiente Delta, independente de Pilgrammed.
 -- V40-V47 pertencem a linha antiga especifica de Pilgrammed; V48+ a linha universal.
 -- Primeira categoria do HUD: ARVORES. Novas categorias podem ser acrescentadas.
@@ -43,6 +43,8 @@
 -- Evidencias: usuario confirmou que V48 chegou a arvore, mas nao cortou.
 -- Usuario relatou mira desviada e camera presa em primeira pessoa nas iteracoes
 -- seguintes. V53/V54 tentam corrigir esses pontos; sucesso nao confirmado.
+-- V55 amplia deteccao e refaz rotas/saltos; V56 prioriza tronco horizontal e valida mira.
+-- V4 consulta manifesto raw/refs e API de commits com limite de requisicoes.
 -- Nao afirmar que as versoes novas foram testadas no Delta sem relato/evidencia.
 -- Detecao/corte/camera/TP/plataforma dependem do jogo; universal nao e garantia.
 --
@@ -71,11 +73,18 @@ assert(type(loadstring) == "function", "loadstring indisponivel")
 
 local ROOT = "https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/"
 local MANIFEST = ROOT .. "main/versions.json"
+local MANIFEST_ALT = ROOT .. "refs/heads/main/versions.json"
+local COMMITS_API = "https://api.github.com/repos/kurofunways-cpu/Kuro-Controller/commits?sha=main&path=versions.json&per_page=1"
 local PREF = "Kuro_Version_Manager_Settings.json"
 local CORE = "Kuro_Key_Controller_V7_Settings.json"
 local BACKUP = "Kuro_Version_Manager_CoreBackup.json"
 local CHECK_SECONDS = 5
 local MAX_VISIBLE_VERSIONS = 5
+local API_AUTO_SECONDS, API_MANUAL_SECONDS, API_HOURLY_BUDGET = 90, 15, 40
+local lastAPI, apiBackoffUntil = -math.huge, 0
+local apiCalls = {}
+local lastCommit, lastApiManifest
+local lastManifestSource = "-"
 local running, busy = true, false
 local active, activeSource, manifest
 local links = {}
@@ -208,7 +217,7 @@ local function readPalette(theme)
     palette = nextPalette
 end
 local panel = Instance.new("Frame")
-panel.Size = UDim2.fromOffset(320, 396)
+panel.Size = UDim2.fromOffset(320, 430)
 panel.Position = UDim2.new(0, 12, 0.25, 0)
 panel.BackgroundColor3 = palette.background
 panel.BorderSizePixel = 0
@@ -251,7 +260,7 @@ local function connect(sig, callback)
     table.insert(links, c)
     return c
 end
-local title = label("KURO  /  VERSOES", UDim2.fromOffset(12,0), UDim2.fromOffset(220,40))
+local title = label("KURO  /  VERSOES V4", UDim2.fromOffset(12,0), UDim2.fromOffset(220,40))
 title.Active = true
 title.Font = Enum.Font.GothamBold
 title.TextSize = 16
@@ -265,13 +274,15 @@ local update = button("", UDim2.fromOffset(12,110), UDim2.fromOffset(145,36))
 local reload = button("", UDim2.fromOffset(163,110), UDim2.fromOffset(145,36))
 local check = button("VERIFICAR AGORA", UDim2.fromOffset(12,154), UDim2.fromOffset(296,36))
 local stable = button("SEGUIR ESTAVEL", UDim2.fromOffset(12,196), UDim2.fromOffset(296,36))
-local caption = label("ULTIMAS " .. MAX_VISIBLE_VERSIONS .. " VERSOES  /  " .. CHECK_SECONDS .. "s", UDim2.fromOffset(12,237), UDim2.fromOffset(296,23))
+local diagnostic = label("Aguardando primeira consulta...", UDim2.fromOffset(12,234), UDim2.fromOffset(296,34))
+diagnostic.TextSize = 11
+local caption = label("ULTIMAS " .. MAX_VISIBLE_VERSIONS .. " VERSOES  /  " .. CHECK_SECONDS .. "s", UDim2.fromOffset(12,271), UDim2.fromOffset(296,23))
 caption.Font = Enum.Font.GothamBold
 caption.TextXAlignment = Enum.TextXAlignment.Left
 caption.TextSize = 11
 local list = Instance.new("ScrollingFrame")
 list.Size = UDim2.fromOffset(296,126)
-list.Position = UDim2.fromOffset(12,262)
+list.Position = UDim2.fromOffset(12,296)
 list.BorderSizePixel = 0
 list.BackgroundTransparency = 1
 list.ScrollBarThickness = 5
@@ -302,6 +313,7 @@ local function applyTheme(theme)
     status.TextColor3 = palette.text
     status.BackgroundColor3 = palette.surface
     caption.TextColor3 = palette.muted
+    diagnostic.TextColor3 = palette.muted
     hide.BackgroundColor3 = palette.surface
     x.BackgroundColor3 = palette.danger
     check.BackgroundColor3 = palette.accent
@@ -314,9 +326,9 @@ end
 applyTheme(nil)
 connect(hide.Activated, function()
     collapsed = not collapsed
-    panel.Size = UDim2.fromOffset(320, collapsed and 40 or 396)
+    panel.Size = UDim2.fromOffset(320, collapsed and 40 or 430)
     hide.Text = collapsed and "+" or "-"
-    for _, v in ipairs({status,update,reload,check,stable,caption,list}) do v.Visible = not collapsed end
+    for _, v in ipairs({status,update,reload,check,stable,diagnostic,caption,list}) do v.Visible = not collapsed end
 end)
 local drag, start, original
 connect(title.InputBegan, function(i)
@@ -345,25 +357,92 @@ end
 local function same(a,b)
     return a and b and a.id == b.id and a.ref == b.ref
 end
-local function fetchManifest()
-    local ok, raw = pcall(function()
-        return game:HttpGet(MANIFEST .. "?t=" .. tostring(DateTime.now().UnixTimestampMillis), true)
-    end)
-    if not ok or not decode(raw) then
-        ok, raw = pcall(function() return game:HttpGet(MANIFEST, true) end)
-    end
-    local m = ok and decode(raw)
-    if not m or m.schema ~= 1 or type(m.versions) ~= "table" then
-        return nil, "manifesto inacessivel/invalido"
-    end
-    local seen, stableVersion = {}, nil
+local function validateManifest(m)
+    if type(m) ~= "table" or m.schema ~= 1 or type(m.versions) ~= "table" then return nil end
+    local seen, stableVersion, latest = {}, nil, -1
     for _, v in ipairs(m.versions) do
-        if not valid(v) or seen[v.id] then return nil, "versao invalida/duplicada" end
+        if not valid(v) or seen[v.id] then return nil end
         seen[v.id] = true
+        latest = math.max(latest,tonumber(v.id:sub(2)))
         if v.id == m.stable and v.channel == "stable" then stableVersion = v end
     end
-    if not stableVersion then return nil, "canal estavel nao encontrado" end
-    return m, stableVersion
+    if not stableVersion then return nil end
+    return {data=m, stable=stableVersion, latest=latest, count=#m.versions}
+end
+local function httpJSON(url)
+    local ok, raw = pcall(function() return game:HttpGet(url, true) end)
+    if not ok then return nil end
+    return decode(raw)
+end
+local function fresh(url)
+    local separator = url:find("?",1,true) and "&" or "?"
+    return url .. separator .. "t=" .. tostring(DateTime.now().UnixTimestampMillis)
+end
+local function fetchRaw(url,source)
+    local result=validateManifest(httpJSON(fresh(url)))
+    if result then result.source=source end
+    return result
+end
+local function apiAllowed(manual)
+    local now=os.clock()
+    while #apiCalls>0 and now-apiCalls[1]>=3600 do table.remove(apiCalls,1) end
+    if now<apiBackoffUntil or #apiCalls>=API_HOURLY_BUDGET then return false end
+    return now-lastAPI >= (manual and API_MANUAL_SECONDS or API_AUTO_SECONDS)
+end
+local function fetchAPI(manual)
+    if not apiAllowed(manual) then return nil,"API intervalo/limite" end
+    lastAPI=os.clock()
+    table.insert(apiCalls,lastAPI)
+    local entries=httpJSON(fresh(COMMITS_API))
+    local commit=type(entries)=="table" and type(entries[1])=="table" and entries[1].sha
+    if type(commit)~="string" or #commit~=40 or not commit:match("^%x+$") then
+        -- API sem autenticacao pode limitar chamadas ou nao estar acessivel no executor.
+        apiBackoffUntil=os.clock()+120
+        return nil,"API indisponivel"
+    end
+    if commit==lastCommit and lastApiManifest then
+        return lastApiManifest,"API confirmada"
+    end
+    -- Endereco fixado no commit que alterou versions.json: nao depende do cache de main.
+    local result=fetchRaw(ROOT .. commit .. "/versions.json","API")
+    if not result then
+        result=validateManifest(httpJSON(ROOT .. commit .. "/versions.json"))
+        if result then result.source="API" end
+    end
+    if not result then return nil,"API: manifesto inacessivel" end
+    result.commit=commit
+    lastCommit,lastApiManifest=commit,result
+    return result,"API confirmada"
+end
+local function newestCandidate(a,b)
+    if not a then return b end
+    if not b then return a end
+    if a.latest~=b.latest then return a.latest>b.latest and a or b end
+    if a.count~=b.count then return a.count>b.count and a or b end
+    -- No empate de versao/contagem, o commit verificado pela API tem prioridade.
+    if b.source=="API" then return b end
+    return a
+end
+local function fetchManifest(manual)
+    local raw=fetchRaw(MANIFEST,"RAW")
+    local alt=fetchRaw(MANIFEST_ALT,"REFS")
+    local best=newestCandidate(raw,alt)
+    if not best then
+        best=validateManifest(httpJSON(MANIFEST))
+        if best then best.source="RAW fallback" end
+    end
+    local api,apiStatus=fetchAPI(manual)
+    best=newestCandidate(best,api)
+    -- Uma resposta atrasada nunca deve fazer sumir uma versao ja encontrada.
+    local previous=validateManifest(manifest)
+    if previous and (not best or previous.latest>best.latest
+        or (previous.latest==best.latest and previous.count>best.count)) then
+        previous.source="CACHE LOCAL"
+        best=previous
+    end
+    if not best then return nil,"manifesto inacessivel/invalido",apiStatus end
+    lastManifestSource=best.source or "-"
+    return best.data,best.stable,apiStatus,best.latest
 end
 local function fetchSource(v)
     local ok, code = pcall(function()
@@ -457,10 +536,17 @@ end
 local function refresh(manual, initial, follow)
     if not running or busy then return end
     busy = true
-    local m, s = fetchManifest()
+    local m, s, apiStatus, latest = fetchManifest(manual)
     busy = false
     if not running then return end
-    if not m then say(tostring(s)); return end
+    local clock=os.date("%H:%M:%S")
+    if not m then
+        diagnostic.Text=clock .. " | consulta falhou\n" .. tostring(apiStatus or "")
+        say(tostring(s)); return
+    end
+    diagnostic.Text=clock .. " | V" .. tostring(latest) .. " | " .. lastManifestSource
+        .. "\n" .. tostring(apiStatus or "")
+        .. (lastCommit and (" | " .. lastCommit:sub(1,7)) or "")
     manifest = m
     applyTheme(m.hudTheme)
     redraw()
