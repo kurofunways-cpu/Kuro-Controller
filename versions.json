@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V157",
+      "channel": "test",
+      "ref": "405bd93578dd2483123dfb8bd60907fef8d7519e",
+      "note": "Universal: vaca móvel, coleta F única por ciclo e prioridade editável"
+    },
+    {
       "id": "V156",
       "channel": "test",
       "ref": "794bc14801a1b0e13072f248baa5984669cae249",
