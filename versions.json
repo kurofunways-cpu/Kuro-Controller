@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V84",
+      "channel": "test",
+      "ref": "74c08eebd1fd7fda15969cd9c9b15190ce6d447a",
+      "note": "Universal: salva e restaura jogador e item selecionados na entrega, sem inicio automatico"
+    },
+    {
       "id": "V83",
       "channel": "test",
       "ref": "0a3c55e0a9145057584fcf09f440c33577be2dcc",
