@@ -1,12 +1,12 @@
 # REQUIREMENTS — Kuro-Controller
 
-Fonte central dos requisitos permanentes do projeto. Revisão inicial: 2026-11-28, base V177 experimental e Loader V8. Este documento descreve o comportamento **desejado**, não certifica que o código atual o cumpre. Use exclusivamente em experiências autorizadas.
+Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base V178 experimental e Loader V8. Este documento descreve o comportamento **desejado**, não certifica que o código atual o cumpre. Use exclusivamente em experiências autorizadas.
 
 ## 1. Continuidade entre chats e versões
 
 - Antes de analisar ou editar, leia este arquivo, README.md, CHANGELOG.md (incluindo entradas relevantes anteriores) e versions.json. Identifique a maior versão numérica e leia o código completo no SHA do manifesto. Não confunda o loader com o controlador.
 - Os requisitos são cumulativos. Uma correção pontual não autoriza remover, reduzir ou alterar outras funcionalidades, configurações ou regras de segurança. Uma exigência mais recente do usuário substitui a anterior conflitante; registre a mudança aqui e no histórico.
-- Toda nova exigência permanente deve ser acrescentada ou atualizada neste arquivo na mesma entrega. Registre também relatos de falha e testes em CHANGELOG.md. Não dependa da memória de um chat.
+- Toda nova exigência permanente relevante deve ser acrescentada ou atualizada neste arquivo na mesma entrega. Evite duplicar detalhes triviais ou registrar alterações sem impacto no comportamento. Registre também relatos de falha e testes em CHANGELOG.md. Não dependa da memória de um chat.
 - Antes de publicar, compare a versão com a base, analise efeitos indiretos entre módulos e execute as verificações possíveis da seção 10. Liste regressões, riscos, limitações e testes não realizados. Não declare uma correção confirmada sem evidência.
 - V40–V47: linha histórica Pilgrammed. V48+: linha universal. V40 é o canal estável histórico; não promova uma versão de teste sem aprovação.
 - Não introduza credenciais, remotes privados, nem alterações não solicitadas. A detecção depende de objetos replicados e das APIs disponíveis; universal não significa compatível com todo jogo.
@@ -16,7 +16,7 @@ Fonte central dos requisitos permanentes do projeto. Revisão inicial: 2026-11-2
 - **PED-01 — Movimento contínuo:** enquanto PEDRAS estiver ON, houver tipo habilitado e ferramenta adequada, e o personagem estiver em condições de andar, procurar recursos e patrulhar continuamente a mina quando não houver minério pronto/acessível, inclusive durante a espera de respawn. Não ficar imóvel apenas esperando spawn, cooldown de um alvo ou falta de candidato. Reavaliar rotas e alternativas seguras; interromper a marcha para atacar, cancelar, aguardar condição indispensável ou quando não houver movimento seguro possível. Nunca forçar caminhada cega contra paredes ou para o vazio.
 - **PED-02 — Busca durante o percurso:** procurar minérios enquanto patrulha e enquanto caminha até outro alvo, inclusive os que acabaram de nascer; não passar por um recurso próximo e acessível sem considerar a prioridade. Patrulha da V175 verifica candidatos aproximadamente a cada 0,4s; V176 usa raio local de 45 studs. Evitar que planejamento prolongado paralise a exploração desnecessariamente.
 - **PED-03 — Minérios elevados:** incluir recursos no chão, paredes e acima do personagem. Considerar distância 3D à superfície das partes do recurso inteiro e altura da cabeça, sem descartar só por elevação ou distância ao centro. Procurar acesso/apoio em alturas diferentes.
-- **PED-04 — Câmera:** permanecer em terceira pessoa (Classic) durante caminhada e mineração. Orientar a câmera vertical e horizontalmente ao recurso e posicionar o cursor sobre o material; validar o raio no alvo antes do clique. Não forçar LockFirstPerson em PEDRAS. Ajustar o raio da câmera sem ampliar o alcance de ataque.
+- **PED-04 — Câmera:** permanecer em terceira pessoa (Classic) durante caminhada e mineração. A câmera precisa efetivamente girar na horizontal e na vertical até centralizar o minério selecionado, acompanhar sua geometria e manter o foco; apenas trocar o modo para terceira pessoa não satisfaz o requisito. Reposicionar a câmera externamente ao personagem quando necessário, sem atravessar paredes; posicionar o cursor sobre o material e validar o raio antes do clique. Liberar controle da câmera ao terminar, parar, morrer, trocar categoria ou recarregar. Não forçar LockFirstPerson em PEDRAS. Ajustar o raio da câmera sem ampliar o alcance de ataque.
 - **PED-05 — Alcance:** 10 studs nominais, medidos do personagem à superfície do recurso, não da câmera. A hipótese raiz/cabeça da V176 precisa de validação no jogo. A distância de busca não é a distância de ataque.
 - **PED-06 — Seleção:** preservar tipos ON/OFF individuais, novos tipos OFF, lista negra (bloquear desativa, liberar mantém OFF), ordem editável e MAIS PERTO. MAIS PERTO ON ignora ordem dos tipos entre candidatos habilitados e acessíveis; OFF respeita ordem, com prioridade entre candidatos acessíveis. Não penalizar um alvo só porque foi abandonado em favor de outro melhor.
 - **PED-07 — Navegação:** aproveitar trilhos mapeados e caminhos terrestres, preferir caminhos sem salto; validar piso e espaço para o corpo, evitar escalada de parede, saltos inúteis, TP final e travessia artificial em PEDRAS. Plataforma normalmente não colidível na mina. Reavaliar falhas e tentar outros acessos em vez de repetir um trajeto inválido. Conservar a preferência global de SPEED, sem sprint automático nesse percurso.
@@ -68,18 +68,18 @@ Fonte central dos requisitos permanentes do projeto. Revisão inicial: 2026-11-2
 - Preservar versões publicadas, criar novo versions/Vn.lua, registrar SHA completo no manifesto, canal test, atualizar README, CHANGELOG e este arquivo quando necessário; verificar conteúdo no GitHub antes de anunciar. V40 continua stable até aprovação.
 - Revisar alterações antes de Auto Reload; código remoto requer confiança no manifesto. Mudanças executáveis no loader exigem reexecução; edição de comentários/documentação não exige.
 
-## 9. Pendências conhecidas — V177 (não confirmadas como corrigidas)
+## 9. Pendências conhecidas — V178 (não confirmadas como corrigidas)
 
 - Relato atual: personagem voltou a ficar parado esperando minérios. A função de patrulha da V177 é igual à V176; ainda existe caminho de parada quando nenhum trecho seguro é localizado, e planejamento local interrompe movimento. PED-01 e PED-02 exigem revisão; causa exata em jogo não confirmada.
-- Minérios elevados: V177 solicita terceira pessoa durante ataque, mas seleção inicial ainda testa visada da cabeça; cursor e validação real precisam de teste. Verificar PED-03/04/05.
+- Relato do usuário na V177: terceira pessoa ativada, porém a câmera não se orientava diretamente para o minério. V178 tenta corrigir com controle temporário Scriptable, foco e orientação no alvo. Teste em jogo pendente; a seleção inicial ainda testa visada da cabeça. Verificar PED-03/04/05, liberação de câmera e desempenho.
 - Revisão estática anterior: possível acesso inválido a path.railGraph em Path nativo; cooldown de 30–300s por falhas de recurso; alteração de tamanho não renova prazo geral de ataque; possível interação entre SPEED e mineração; comandos do loader podem ser ignorados enquanto ocupado. Investigar, não tratar hipóteses como bugs confirmados em execução.
-- V177 não foi validada no Delta. Não afirmar que testes em jogo foram feitos. Registre novas evidências e marque pendências resolvidas somente com indicação clara da verificação realizada.
+- V178 não foi validada no Delta. O relato de V177 confirma terceira pessoa, não alinhamento da câmera. Não afirmar que testes em jogo foram feitos. Registre novas evidências e marque pendências resolvidas somente com indicação clara da verificação realizada.
 
 ## 10. Checklist antes de publicar (obrigatório)
 
 - [ ] Ler requisitos, histórico relevante, manifesto e base completa; verificar conflitos entre versões.
 - [ ] Comparar diff: nenhuma regressão não solicitada; preservar hooks, categorias, preferências e versões arquivadas.
-- [ ] PEDRAS: com zero recursos disponíveis, continua patrulhando quando há caminho seguro; recurso nasce durante caminhada e é considerado; minério próximo/elevado; terceira pessoa no ataque; alcance a partir do personagem; ON/OFF, blacklist e MAIS PERTO.
+- [ ] PEDRAS: com zero recursos disponíveis, continua patrulhando quando há caminho seguro; recurso nasce durante caminhada e é considerado; minério próximo/elevado; terceira pessoa no ataque com câmera realmente alinhada e acompanhando o minério; retorno ao controle normal; alcance a partir do personagem; ON/OFF, blacklist e MAIS PERTO.
 - [ ] Testar ou revisar cancelamento P/X, respawn, troca de aba, Auto Reload, proteção BLOCOS e limpeza de input/câmera/plataforma.
 - [ ] Revisar fluxos de árvores, trigo/replantio, Berry, Pet, blocos, entrega, SPEED e inspetor que possam ser afetados.
 - [ ] Verificar sintaxe/compilação Luau se ferramenta disponível; separar verificação estática de teste em Roblox/Delta. Declarar o que não foi possível testar.
