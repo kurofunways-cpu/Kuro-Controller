@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V161",
+      "channel": "test",
+      "ref": "ce35eefe6e1969543dd2f55ead1d644fffd932fa",
+      "note": "Universal: Pet por sinal direto, sem cooldown presumido; diagnóstico HUD"
+    },
+    {
       "id": "V160",
       "channel": "test",
       "ref": "1a2fa001553d23b126414fb09ffee9df961927b5",
