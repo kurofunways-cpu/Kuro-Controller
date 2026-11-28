@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V154",
+      "channel": "test",
+      "ref": "5c604097ab2bd5ed5cff5dbb35c3952dc98157bd",
+      "note": "Universal: trigo prioriza CollisionBoxes Targettable e fase atual"
+    },
+    {
       "id": "V153",
       "channel": "test",
       "ref": "15a4700eb7356a0390847e53be25235ff11adab5",
