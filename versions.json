@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V136",
+      "channel": "test",
+      "ref": "dfe1cbebad6b11445ee93873a16fd0faa8929821",
+      "note": "Universal: Red Berry Bush com deteccao ampliada e rota dedicada"
+    },
+    {
       "id": "V135",
       "channel": "test",
       "ref": "a010ed223a17a17c3071b35f1465016bb949289f",
