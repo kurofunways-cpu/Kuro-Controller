@@ -25,6 +25,12 @@
       "channel": "test",
       "ref": "0490bf0736f36a1602aced0d92e32f8dfbdcf937",
       "note": "Animacao de caminhada automatica no orbit"
+    },
+    {
+      "id": "V48",
+      "channel": "test",
+      "ref": "022291bad0649b821ea9a451f17cf1f1fe4c8def",
+      "note": "Universal independente: arvores, caminhada, sprint opcional e plataforma local"
     }
   ],
   "hudTheme": {
