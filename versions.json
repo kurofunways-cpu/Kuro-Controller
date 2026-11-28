@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V117",
+      "channel": "test",
+      "ref": "c906e8c15b1f573f1d6afb07ae8d32b43dff2066",
+      "note": "Universal: sondagem rápida de borda e caminhada direta rumo ao void"
+    },
+    {
       "id": "V116",
       "channel": "test",
       "ref": "e4d8cb987efd79b1323941e0bd5855cb22d37a36",
