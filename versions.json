@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V142",
+      "channel": "test",
+      "ref": "6ce77026c2eb839ecff9c7b4f73d655d1b450b00",
+      "note": "Universal: corrige erro Malformed string da V141"
+    },
+    {
       "id": "V141",
       "channel": "test",
       "ref": "054f0f7e7320a5894dea0d4fa467f911f827b22a",
