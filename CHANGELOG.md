@@ -1,0 +1,29 @@
+# Historico e contexto de manutencao
+
+## Versoes arquivadas
+
+| Versao | Canal | Estado |
+| --- | --- | --- |
+| V40 | stable | Usuario relatou que a reinvocacao funcionou, sem erros encontrados naquele teste. |
+| V45 | test | Verifica modelo de montaria e posicao antes de ativar; HUD de diagnostico. |
+| V46 | test | .mount usa slot 9; spin experimental com velocidade configuravel e status. |
+| V47 | test | Caminhada automatica durante orbit; sem comandos walk. Ainda nao validada pelo usuario. |
+| Loader v1 | test | Selecao por HUD, consulta 120s, fixacao de commits, persistencia e tentativa de rollback. Nao testado no Delta. |
+
+## Comandos e compatibilidade
+
+- .1 inicia orbit; .1 200 define velocidade; .140 define raio 40; .1stop interrompe orbit.
+- .x procura NPCs; .x1 restringe a area; .x1 15 ajusta distancia ao alvo; .xoff volta ao controlador. Alvo novo precisa de 10+ HP, alvo atual permanece valido ate morrer, respeitando troca por alvo mais proximo. Fora da area, tolerancia de 5s quando nao ha outro alvo valido.
+- .keys click,q configura repeticao durante alvo ativo; .keysstop limpa.
+- .key1 etc. guardam tecla de hotbar; .keyoff limpa. Respawn espera 2s e verifica/repite com limite. Nao altere a ordem da Backpack nem combine equipagem direta e tecla.
+- .no, .nolist, .noclear: lista negra. .predauto, .pred N, .predoff: previsao. .status: diagnostico.
+- give(nome), .block, .unblock: delegacao temporaria, bloqueada por padrao; administrador permanente preserva preferencias. .tp retorna ao administrador, interrompe acoes e preserva .key. .reset reinicia personagem. .delete encerra sem apagar configuracoes.
+- V40/V45: .mount7/.mount8/.mount9; V46/V47: .mount (slot 9). Mount manual, sem repetir no respawn. Formacao em X com jogadores olhando para fora. Retorna ao slot .key.
+- V46/V47: .spin invoca e tenta sentar no motorista antes do giro; .spin100, .spin 200 alteram velocidade; .spinoff interrompe; .spinstatus mostra estado e velocidade. Experimental.
+- V47: animacao de caminhada automatica nos modos de orbit, pausada no mount/spin, recriada no respawn.
+
+## Evidencias e restricoes
+
+Logs enviados pelo usuario: Rat Flute ativada e modelo Workspace.Mounts.11908692852_Mount apareceu cerca de 0,24-0,43s depois em tentativas bem-sucedidas. VehicleSeat observado. Formato UserId_Mount e uma hipotese de identificacao, nao uma API oficial garantida. Intervalo observado entre ativacoes para reinvocar: pelo menos 2s (V40 usa 2,1s). Obstaculo pode impedir invocacao. Em V44, primeira tentativa nao confirmou modelo; as seguintes reinvocaram com intervalos de cerca de 2,24s. Usuario atribuiu primeira falha a ativacao antes da chegada. V45 tentou corrigir isso. V40 ficou como referencia estavel.
+
+Evite presumir que Tool:Activate confirma invocacao, ou que a ordem de Backpack coincide com a hotbar. Nao introduza repeticoes cegas que alternem a montaria ou a arma. Nao alegue que um script foi testado no jogo sem evidencia. Preservar V40, e testar novas funcoes em versoes separadas. Identificadores de versoes e notas nao garantem compatibilidade com atualizacoes do jogo.
