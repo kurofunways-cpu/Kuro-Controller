@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V112",
+      "channel": "test",
+      "ref": "5a295d1bc465013d999929680775e63c3afea8d7",
+      "note": "Universal: alvo de bloco fixo, mira multiponto e recuperacao antes de trocar"
+    },
+    {
       "id": "V111",
       "channel": "test",
       "ref": "8956fcaff7ac4985f8fd6827f9410fbc8afce1f5",
