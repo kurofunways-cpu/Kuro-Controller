@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V68",
+      "channel": "test",
+      "ref": "d289b0810644914170e7ac946bdae1df18d87755",
+      "note": "Universal: protege WalkSpeed durante WASD rapido; calibracao apenas com direcao estavel"
+    },
+    {
       "id": "V67",
       "channel": "test",
       "ref": "62ce38428c8840659922b94a160a64a73f6bf656",
