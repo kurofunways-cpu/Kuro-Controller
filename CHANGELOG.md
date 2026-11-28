@@ -435,3 +435,7 @@ Salva o índice 1–9 confirmado por instância da ferramenta equipada, identifi
 ## V144 TESTE — Berry somente quando pronto
 
 Exige sinal positivo de colheita antes de selecionar um arbusto: atributos/BoolValue de maturidade ou frutos, prompt F ativo, Billboard Harvest ou partes de fruto nomeadas e visíveis. Sinais negativos explícitos e frutos nomeados ocultos bloqueiam. Revalida a cada 0,4s durante a rota e antes de F; se indisponível, cancela e permite a próxima tarefa habilitada. Arbustos sem sinal de maturidade replicado ficam em espera, mesmo que tenham fruto no servidor. Preserva prioridades e cache de slots. Verificação léxica aprovada; sinais internos reais do jogo e execução Delta não validados. V143 preservada, V40 estável.
+
+## V145 TESTE — Reconhecimento de frutos vermelhos
+
+Detecta partes vermelhas visíveis do BerryBrush mesmo com nomes genéricos, grupos de frutos nomeados, contadores positivos e sinais de F Harvest associados ao alvo. Frutos ocultos sem evidência positiva permanecem em espera. A aparência é uma heurística de aproximação; F Harvest continua obrigatório antes da coleta. HUD informa o motivo da maturidade/espera. A textura de uma malha única pode não expor a cor dos frutos como BasePart.Color, e os sinais reais do jogo não foram inspecionados. Verificação léxica aprovada; sem teste Delta. V144 preservada; V40 estável.
