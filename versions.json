@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V151",
+      "channel": "test",
+      "ref": "4572c211ddbd4e6e66d455b1f4a635cf6cfc09d4",
+      "note": "Universal: BerryBush usa stage e Harvestable da fase atual"
+    },
+    {
       "id": "V150",
       "channel": "test",
       "ref": "c2b7bcd6dd4d91f6f68f9fee0d827bc0a7beef2c",
