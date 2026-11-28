@@ -430,3 +430,7 @@ Busca também ancestrais berrybrush das partes próximas. Seleciona a parte fís
 ## V140 TESTE — ON/OFF individual na lista de prioridades
 
 Cada tarefa (Plantação/Trigo, Red Berry Bush, Cortar árvores) recebe um botão ON/OFF independente, mantendo posição na lista e setas. Tarefas OFF não entram na seleção; todas podem ficar OFF sem desligar o modo principal. O estado é salvo nas preferências e transferido no Auto Reload. Desativar trigo impede novos F e novas recuperações de solo; um replantio já iniciado pode concluir. Desativar Berry impede novos F; desativar corte impede novos golpes. Trigo ainda pode equipar Axe quando o corte estiver OFF. Alterações aplicam-se na seleção e nos pontos de verificação, não necessariamente interrompem instantaneamente uma ação em andamento. BLOCOS e ENTREGA mantidos. Revisão estática, sem teste Delta. V139 preservada; V40 estável.
+
+## V141 TESTE — Descoberta direta BerryBrush e diagnóstico
+
+Busca nomes internos de berrybrush/berrybush e variantes em todos os descendentes replicados do Workspace, inclusive nomes de malhas e valores StringValue, resolvendo partes/modelos físicos. Complementa o registro anterior e isola erros de registro por objeto. Com somente Red Berry ON, o HUD mostra nomes encontrados, alvos registrados, partes físicas, alvos elegíveis e último resultado ou erro. Mantém a exigência de F Harvest e as prioridades V140. Não foi possível verificar o tipo, caminho ou estrutura real de berrybrush no jogo nem executar no Delta; a correção é experimental. V140 preservada; V40 estável.
