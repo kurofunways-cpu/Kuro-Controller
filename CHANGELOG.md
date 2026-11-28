@@ -123,3 +123,7 @@ Usuario relatou pequeno atraso ao comecar a andar. V67 verifica a velocidade em 
 ## V68 TESTE — WalkSpeed e WASD rapido
 
 Usuario relatou retorno a velocidade normal ao alternar WASD rapidamente. V68 invalida amostras em cada pressionamento/soltura de WASD/setas e em mudancas de direcao. So permite reduzir o ajuste apos pelo menos 3s de direcao estavel e sem alteracao das teclas, e exige tres amostras de deslocamento lento em vez de duas. Toques rapidos nao reiniciam o orcamento de tentativas de restauracao; repouso de 0,6s permite nova tentativa ao voltar a andar. Mantem monitor de 50ms, pausas de skill/stun/sprint e persistencia. Nao garante velocidade fixa quando a experiencia a substitui; sem teste no Delta. V67 preservada.
+
+## V69 TESTE — Recuperacao na inversao de direcao
+
+Video da V68 mostrou ajuste 100 preservado, mas WalkSpeed alternando entre 100 e 16 durante S/W. V69 adiciona tentativa rapida se o valor ajustado esteve presente por pelo menos 0,10s e a divergencia surgiu junto a troca recente de tecla/direcao. Uma tentativa por divergencia, intervalo minimo de 0,15s e maximo de cinco por janela de 2s. Mantem limites de recuperacao normal, pausas de skills/stun/sprint, calibracao em direcao estavel e persistencia. Evita gravar novamente configuracao se valor nao mudou. HUD indica TROCA DE DIRECAO. Nao garante eliminar oscilacao se o jogo sobrescrever velocidade continuamente; sem teste no Delta. V68 preservada.
