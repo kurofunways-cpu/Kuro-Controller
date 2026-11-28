@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V123",
+      "channel": "test",
+      "ref": "e8703252b9921cb8b617e3ddf882feb9bc83ff99",
+      "note": "Universal: ENTREGA de itens fora da hotbar com confirmação de equipagem"
+    },
+    {
       "id": "V122",
       "channel": "test",
       "ref": "3f979fa79fb5128ccf7b83b41027e30c7e2f06eb",
