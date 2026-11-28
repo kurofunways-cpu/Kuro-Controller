@@ -431,3 +431,7 @@ Corrige aspas abertas indevidamente no retorno de api.summary (linha 2043 da V14
 ## V143 TESTE — Memória persistente de slots
 
 Salva o índice 1–9 confirmado por instância da ferramenta equipada, identificado por nome e DisplayName, separado por PlaceId. Reutiliza o slot salvo na colheita, corte, BLOCOS e ENTREGA; se já equipado não troca. Se o slot não confirmar o item, invalida e procura nos demais slots, salvando a nova posição. Não repete o slot já testado na mesma busca. Preserva cache em arquivo de preferências e Auto Reload. Se o executor não suportar gravação, mantém memória apenas na sessão/transferência de estado. Ferramentas homônimas podem exigir nova busca; confirmação de instância continua obrigatória. Verificação léxica de strings e delimitadores aprovada, sem compilação ou teste Delta. V142 preservada; V40 estável.
+
+## V144 TESTE — Berry somente quando pronto
+
+Exige sinal positivo de colheita antes de selecionar um arbusto: atributos/BoolValue de maturidade ou frutos, prompt F ativo, Billboard Harvest ou partes de fruto nomeadas e visíveis. Sinais negativos explícitos e frutos nomeados ocultos bloqueiam. Revalida a cada 0,4s durante a rota e antes de F; se indisponível, cancela e permite a próxima tarefa habilitada. Arbustos sem sinal de maturidade replicado ficam em espera, mesmo que tenham fruto no servidor. Preserva prioridades e cache de slots. Verificação léxica aprovada; sinais internos reais do jogo e execução Delta não validados. V143 preservada, V40 estável.
