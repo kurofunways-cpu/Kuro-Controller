@@ -1,0 +1,4566 @@
+-- KURO UNIVERSAL V118 TESTE
+-- Primeira categoria: ARVORES. Independente do Pilgrammed e dos controladores V40-V47.
+-- Use somente em experiencias que autorizam automacao.
+-- Detecao heuristica: nomes/tags/atributos replicados. Nao existe API universal de corte.
+-- Caminhada normal via PathfindingService e Humanoid:Move; TP curto somente na chegada.
+-- Equipar ferramenta manualmente: nao altera Backpack, hotbar ou inventario.
+-- Sprint opcional via tecla configuravel; SPEED adaptativo e independente.
+-- V61: SPEED inicia em 100, reduz quando rejeitado, guarda valor e reaplica no respawn.
+-- V62: travessia ate borda de ilha, seguida de rota normal; diagnostico de alvos.
+-- V63: diagnostico WalkSpeed solicitado, ajustado, observado e deslocamento real; ignora sprint na calibracao.
+-- V64: pausa calibracao durante ragdoll/stun e reaplica ajuste uma vez apos recuperacao.
+-- V65: preserva ajuste ao parar e retomar caminhada.
+-- V66: recupera ajuste apos alteracoes temporarias de skill.
+-- V67: primeira tentativa rapida ao retomar caminhada.
+-- V68: protege ajuste contra WASD rapido; calibracao so em movimento estavel.
+-- V69: recuperacao rapida por troca de direcao.
+-- V70: recuperacao apos dano e aterrissagem.
+-- V71: conserva WalkSpeed durante salto normal; nao calibra no ar.
+-- V72: confirma evento Tool.Activated e oferece fallback de clique separado.
+-- V73: distingue ativacao de dano e testa clique mesmo quando HP nao e replicado.
+-- V74: memoria de compatibilidade por experiencia e ferramenta (historico).
+-- V75: TOOL estrito, sem fallback de clique e sem consultar memoria de compatibilidade.
+-- V76: TOOL mantido por 0.60s, intervalo de 0.30s e observacao de animacoes de acao.
+-- V77: quatro modos manuais independentes; nenhum fallback automatico.
+-- V78: VIRTUAL INPUT padrao na migracao; descidas e recuperacao de rota mais rapidas.
+-- V79: entrega experimental por jogador/slot, ate 10 teclas Q por inicio manual.
+-- V80: abas exclusivas, selecao de jogadores e ferramentas por lista.
+-- V81: ENTREGA reutiliza a navegacao de ARVORES, com destino ao redor do jogador.
+-- V82: corrida configuravel na entrega e equipagem por teclas da hotbar com confirmacao.
+-- V83: intervalo Q ajustavel e entrega continua do item selecionado, com parada manual.
+-- V84: salva jogador e item selecionados, restaura quando disponiveis sem iniciar entrega.
+-- V85: inicializacao de ENTREGA em funcao separada, reduz registradores do escopo principal.
+-- V86: prioridade temporaria de colheita de trigo e replantio experimental.
+-- V87: procura trigo em raio de 50 studs e caminha ate ele antes de colher.
+-- V88: registro de trigo carregado e bloqueio de replantio ate evidencia de crescimento.
+-- V89: registro forte, busca espacial complementar e diagnostico de culturas.
+-- V90: colheita mais rapida por cache de hotbar e confirmacoes sem pausas fixas.
+-- V91: replantio confirmado por evidencia, tentativas limitadas e parada em falha.
+-- V92: espera grupos de trigo proximos amadurecerem e colhe o lote completo.
+-- V93: reposicionamento a pe em desníveis quando a aproximacao final falha.
+-- V94: verifica lotes de maturidade desconhecida antes de colher qualquer planta.
+-- V95: prioridade independente do foco de arvores e verifica prompts indisponiveis a distancia.
+-- V96: verifica alvo de F, confirma colheita e replantio por local, nao abandona lote incompleto.
+-- V97: reconhece Colheita/Trigo em portugues, mira em varios pontos e revisita falhas do lote.
+-- V98: distingue niveis de crescimento e maturidade; aprende nivel final por F confirmado.
+-- V99: camera de primeira pessoa compartilhada entre corte, colheita e replantio.
+-- V100: verificacao inicial imediata e memoria persistente de formas maduras.
+-- V101: recalcula solo e muda apoio para recuperar replantio bloqueado.
+-- V102: mantem sementes equipadas ate confirmar plantio real, sem sucesso antes do clique.
+-- V103: valida regiao do solo, busca varios pontos de mira e preserva verificacao inicial.
+-- V104: solo fisico com camada nao colidivel; retoma replantio pendente antes de cortar.
+-- V105: acelera ciclos confirmados de trigo sem remover evidencia de plantio.
+-- V106: preserva primeira pessoa entre plantas proximas e evita esperas redundantes.
+-- V107: categoria BLOCOS com descoberta por metadados/nome e ferramenta selecionada.
+-- V108: restaura colheita, replantio e camera da V105; conserva BLOCOS da V107.
+-- V109: indexacao de blocos em fatias, cache de HUD e busca linear de alvo.
+-- V110: amplia descoberta de pedra por nomes normalizados, metadados e material.
+-- V111: rota inferior de BLOCOS por borda livre e plataforma descendente.
+-- V112: fixa alvo de BLOCOS, recupera mira e rota antes de trocar.
+-- V113: procura borda por distancia ao jogador, reutiliza acesso e salva selecoes de BLOCOS.
+-- V114: transicao imediata entre blocos proximos apos quebra confirmada.
+-- V115: colheita em terceira pessoa com sementes equipadas e protecao de HUD; fallback V105.
+-- V116: indice de BLOCOS atualizado somente por clique manual.
+-- V117: sondagem rapida de borda, rota direta em piso livre e inicio prioritario para pedra.
+-- V118: lote de trigo com sementes equipadas, primeira pessoa e pulsos rapidos F/clique.
+-- Plataforma local sob os pes enquanto modo ativo; servidor pode limitar colisao.
+-- Preferencias separadas; modo inicia desligado, exceto transferencia em atualizacao.
+-- V60: reconhecimento rapido de replantio e travessia a pe sobre plataforma local.
+-- Arvores ordenadas por distancia 3D ate a superficie real do tronco.
+-- Testa a rota mais proxima primeiro, incluindo outras ilhas carregadas.
+-- V58+: posicao do HUD salva, escala responsiva e hooks de continuidade do loader V5.
+-- Hook KuroKeyControllerStop: necessario ao loader para trocar versoes e fechar tudo.
+-- V57: corrige bloqueio de golpes por cursor virtual e partes de tronco com nomes genericos.
+-- Prioridade por distancia horizontal ao tronco, sem agrupar modelos de arvores.
+-- Mira em altura dos olhos/centro do tronco, rejeita chao e partes genericas.
+-- Cliques somente com raio central confirmado; verifica novamente apos mover mouse.
+-- Mantem busca ampliada, rotas recalculadas e salto adaptativo.
+-- P cancela a automacao e força terceira pessoa de emergencia.
+-- Mira central em coordenadas de viewport, sem usar WorldToScreenPoint.
+-- Clique automatico exclusivamente no centro; raycast verifica a arvore antes de clicar.
+-- Primeira pessoa somente em alcance de corte; terceira pessoa durante busca/caminhada.
+-- Guarda modo e limites de zoom da sessao e restaura ao desligar.
+-- A mira nao captura toques do HUD nem remapeia cliques manuais do sistema.
+-- Camera personalizada pelo jogo pode ignorar LockFirstPerson.
+-- TP final curto para 1.6 studs da superficie, com solo e espaco verificados.
+-- Caminha ate perto primeiro; TP maximo 7 studs, sem atravessar obstaculos detectados.
+-- Alvo esgotado: libera camera/input e procura proxima arvore sem pausa artificial.
+-- Mantem camera e cliques continuos da V50.
+-- Clique: 0.07s pressionado + 0.10s de intervalo (~6/s, depende do cliente).
+-- Abandona alvo apos 15s sem progresso observavel; HP reduzido renova prazo.
+-- Solta input e libera camera ao trocar alvo, desligar, morrer ou fechar.
+-- Modo TOOL executa apenas Activate/Deactivate; nao troca automaticamente para clique.
+-- A ativacao enviada nao confirma dano. Nao combina clique e Activate no mesmo golpe.
+-- Nao acessa remotes privados; inventario continua manual.
+-- README.md / CHANGELOG.md documentam o projeto e as limitacoes.
+local Players = game:GetService("Players")
+local Run = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local Pathfinding = game:GetService("PathfindingService")
+local Collection = game:GetService("CollectionService")
+local Http = game:GetService("HttpService")
+local World = game:GetService("Workspace")
+local me = Players.LocalPlayer
+local env = type(getgenv) == "function" and getgenv() or _G
+if type(env.KuroKeyControllerStop) == "function" then
+    pcall(env.KuroKeyControllerStop)
+end
+
+local PREF = "Kuro_Universal_Trees_Settings.json"
+local function validatedCompatibility(data)
+    local result,count={},0
+    if type(data)=="table" then
+        for k,v in pairs(data) do
+            if type(k)=="string" and #k<=240 and v=="click" and count<128 then
+                result[k]=v;count+=1
+            end
+        end
+    end
+    return result
+end
+local methodLabels={click="VIRTUAL INPUT",mouseclick="MOUSE1CLICK",mousehold="MOUSE1 PRESS / RELEASE",tool="TOOL:ACTIVATE FIXO"}
+local methodNext={click="mouseclick",mouseclick="mousehold",mousehold="tool",tool="click"}
+local dropIntervals={700,350,200,100,50}
+local function validDropInterval(value)
+    return type(value)=="number" and table.find(dropIntervals,value)~=nil
+end
+local function validDeliverySelection(value)
+    local result={placeId=game.PlaceId}
+    if type(value)~="table" or value.placeId~=game.PlaceId then return result end
+    if type(value.playerId)=="number" and value.playerId>0 and value.playerId%1==0 then
+        result.playerId=value.playerId
+        if type(value.playerName)=="string" and #value.playerName<=100 then result.playerName=value.playerName end
+    end
+    if type(value.itemName)=="string" and #value.itemName>0 and #value.itemName<=256
+        and type(value.itemLabel)=="string" and #value.itemLabel<=512 then
+        result.itemName=value.itemName
+        result.itemLabel=value.itemLabel
+    end
+    return result
+end
+local function validBlockSelection(value)
+    local result={placeId=game.PlaceId,types={}}
+    if type(value)~="table" or value.placeId~=game.PlaceId then return result end
+    if type(value.types)=="table" then
+        local count=0
+        for name,selected in pairs(value.types) do
+            if type(name)=="string" and #name>0 and #name<=80 and selected==true and count<128 then
+                result.types[name]=true;count+=1
+            end
+        end
+    end
+    if type(value.itemName)=="string" and #value.itemName>0 and #value.itemName<=256
+        and type(value.itemLabel)=="string" and #value.itemLabel<=512 then
+        result.itemName=value.itemName;result.itemLabel=value.itemLabel
+    end
+    return result
+end
+local function validatedHarvestStages(value)
+    local result={placeId=game.PlaceId,levels={},shapes={}}
+    if type(value)=="table" and value.placeId==game.PlaceId then
+        if type(value.levels)=="table" then
+            for _,key in ipairs({"growthlevel","growthstage","stage","level","namelevel","namestage"}) do
+                local n=value.levels[key]
+                if type(n)=="number" and n%1==0 and n>=0 and n<=10000 then result.levels[key]=n end
+            end
+        end
+        if type(value.shapes)=="table" then
+            local count=0
+            for shape,confirmed in pairs(value.shapes) do
+                if type(shape)=="string" and #shape>0 and #shape<=8192 and confirmed==true then
+                    result.shapes[shape]=true
+                    count+=1
+                    if count>=32 then break end
+                end
+            end
+        end
+    end
+    return result
+end
+local preferences = {blockSelection=validBlockSelection(nil),harvestStages=validatedHarvestStages(nil),deliverySelection=validDeliverySelection(nil),dropInterval=350,sprint=false,key="LeftShift",method="click",cutSchema=78,speedEnabled=false,speedValue=100,toolCompatibility={}}
+if type(readfile) == "function" then
+    pcall(function()
+        local d = Http:JSONDecode(readfile(PREF))
+        if type(d)=="table" then
+            if type(d.hudPosition)=="table" then preferences.hudPosition=d.hudPosition end
+            preferences.sprint = d.sprint == true
+            if validDropInterval(d.dropInterval) then preferences.dropInterval=d.dropInterval end
+            preferences.deliverySelection=validDeliverySelection(d.deliverySelection)
+            preferences.blockSelection=validBlockSelection(d.blockSelection)
+            preferences.harvestStages=validatedHarvestStages(d.harvestStages)
+            preferences.toolCompatibility=validatedCompatibility(d.toolCompatibility)
+            preferences.speedEnabled=d.speedEnabled==true
+            if type(d.speedValue)=="number" and d.speedValue>=1 and d.speedValue<=100 then preferences.speedValue=d.speedValue end
+            if d.cutSchema==78 and methodLabels[d.method] then preferences.method=d.method end
+            if d.key == "LeftShift" or d.key == "LeftControl" then
+                preferences.key = d.key
+            end
+        end
+    end)
+end
+local function save()
+    if type(writefile)=="function" then
+        pcall(function() writefile(PREF,Http:JSONEncode(preferences)) end)
+    end
+end
+local running, active = true, false
+local delivering=false
+local deliveryWalking=false
+local cancelDelivery
+local category,selectCategory="trees",nil
+local generation = 0
+local platform, supportY, platformCharacter
+local goal, goalCharacter
+local routeDescending=false
+local crossing=false
+local heldKey
+local connections = {}
+local ignored = setmetatable({}, {__mode="k"})
+local bindName = "KuroUniversalV118Walk_" .. tostring(me.UserId)
+local aimBindName = "KuroUniversalV118Aim_" .. tostring(me.UserId)
+local aimLock, heldAttack
+local cameraSession
+local CLICK_HOLD, CLICK_GAP, NO_PROGRESS = 0.07, 0.10, 15
+local TOOL_HOLD, TOOL_GAP = 0.60, 0.30
+local stopAim
+local harvest
+local stop
+local function connect(sig,fn)
+    local c=sig:Connect(fn)
+    table.insert(connections,c)
+    return c
+end
+local function character()
+    local c = me.Character
+    local h = c and c:FindFirstChildOfClass("Humanoid")
+    local r = c and c:FindFirstChild("HumanoidRootPart")
+    if h and r and h.Health > 0 then return c,h,r end
+end
+local function current(token)
+    return running and active and generation == token
+end
+
+local gui=Instance.new("ScreenGui")
+gui.Name="KuroUniversalV118"
+gui.ResetOnSpawn=false
+gui.DisplayOrder=40
+local parent=me:WaitForChild("PlayerGui")
+if type(gethui)=="function" then
+    local ok,p=pcall(gethui)
+    if ok and p then parent=p end
+end
+gui.Parent=parent
+-- Tela inteira sem inset: a mira coincide com o centro do viewport 3D.
+local reticleGui=Instance.new("ScreenGui")
+reticleGui.Name="KuroUniversalV118Reticle"
+reticleGui.ResetOnSpawn=false
+reticleGui.IgnoreGuiInset=true
+pcall(function() reticleGui.ScreenInsets=Enum.ScreenInsets.None end)
+reticleGui.DisplayOrder=39
+reticleGui.Enabled=false
+reticleGui.Parent=parent
+local reticle=Instance.new("Frame")
+reticle.Name="Center"
+reticle.AnchorPoint=Vector2.new(0.5,0.5)
+reticle.Position=UDim2.fromScale(0.5,0.5)
+reticle.Size=UDim2.fromOffset(25,25)
+reticle.BackgroundTransparency=1
+reticle.Active=false
+reticle.Parent=reticleGui
+local reticleLines={}
+for _,rect in ipairs({{11,0,3,8},{11,17,3,8},{0,11,8,3},{17,11,8,3},{11,11,3,3}}) do
+    local line=Instance.new("Frame")
+    line.Position=UDim2.fromOffset(rect[1],rect[2])
+    line.Size=UDim2.fromOffset(rect[3],rect[4])
+    line.BorderSizePixel=0
+    line.BackgroundColor3=Color3.new(1,1,1)
+    line.Active=false
+    line.Parent=reticle
+    local stroke=Instance.new("UIStroke",line)
+    stroke.Color=Color3.new(0,0,0)
+    stroke.Thickness=1
+    table.insert(reticleLines,line)
+end
+local function reticleColor(color)
+    for _,line in ipairs(reticleLines) do line.BackgroundColor3=color end
+end
+local frame=Instance.new("Frame")
+frame.Size=UDim2.fromOffset(300,414)
+frame.Position=UDim2.new(0,12,0.12,0)
+frame.BackgroundColor3=Color3.fromRGB(20,18,31)
+frame.BorderSizePixel=0
+frame.Active=true
+local bounds=Instance.new("Frame")
+bounds.Name="HudBounds"
+bounds.Size=UDim2.fromScale(1,1)
+bounds.BackgroundTransparency=1
+bounds.Active=false
+bounds.Parent=gui
+frame.Parent=bounds
+local hudScale=Instance.new("UIScale",frame)
+local function clampHUD(x,y)
+    local size=bounds.AbsoluteSize
+    if size.X<=0 or size.Y<=0 then return end
+    local height=frame.Size.Y.Offset
+    local scale=math.min(1,size.X/300,size.Y/height)
+    hudScale.Scale=scale
+    local pos=frame.Position
+    x=x or pos.X.Scale*size.X+pos.X.Offset
+    y=y or pos.Y.Scale*size.Y+pos.Y.Offset
+    frame.Position=UDim2.fromOffset(math.clamp(x,0,math.max(0,size.X-300*scale)),math.clamp(y,0,math.max(0,size.Y-height*scale)))
+end
+local function hudPosition()
+    local size=bounds.AbsoluteSize
+    local p=frame.Position
+    return {x=p.X.Scale*size.X+p.X.Offset,y=p.Y.Scale*size.Y+p.Y.Offset}
+end
+local function restoreHUD(p)
+    if type(p)=="table" and type(p.x)=="number" and type(p.y)=="number" and math.abs(p.x)<1e6 and math.abs(p.y)<1e6 then
+        frame.Position=UDim2.fromOffset(p.x,p.y)
+    end
+    clampHUD()
+end
+restoreHUD(preferences.hudPosition)
+connect(bounds:GetPropertyChangedSignal("AbsoluteSize"),function() clampHUD() end)
+Instance.new("UICorner",frame).CornerRadius=UDim.new(0,14)
+local border=Instance.new("UIStroke",frame)
+border.Color=Color3.fromRGB(119,84,220)
+border.Thickness=1.5
+local function label(text,x,y,w,h)
+    local a=Instance.new("TextLabel")
+    a.Text=text
+    a.Position=UDim2.fromOffset(x,y)
+    a.Size=UDim2.fromOffset(w,h)
+    a.BackgroundTransparency=1
+    a.TextColor3=Color3.fromRGB(247,244,255)
+    a.Font=Enum.Font.Gotham
+    a.TextSize=13
+    a.TextWrapped=true
+    a.Parent=frame
+    return a
+end
+local function button(text,x,y,w,h)
+    local b=Instance.new("TextButton")
+    b.Text=text
+    b.Position=UDim2.fromOffset(x,y)
+    b.Size=UDim2.fromOffset(w,h)
+    b.BackgroundColor3=Color3.fromRGB(35,31,52)
+    b.TextColor3=Color3.fromRGB(247,244,255)
+    b.Font=Enum.Font.GothamBold
+    b.TextSize=13
+    b.BorderSizePixel=0
+    b.Parent=frame
+    Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
+    return b
+end
+local title=label("KURO UNIVERSAL  /  V118",12,0,246,38)
+title.Font=Enum.Font.GothamBold
+title.TextXAlignment=Enum.TextXAlignment.Left
+title.Active=true
+local x=button("X",262,5,31,28)
+x.BackgroundColor3=Color3.fromRGB(151,48,78)
+local trees=button("ÁRVORES: OFF",12,88,276,42)
+local sprint=button("",12,138,134,34)
+local key=button("",152,138,136,34)
+local method=button("",12,180,276,34)
+local speedButton=button("",12,222,276,34)
+local speedInfo=label("WalkSpeed: -- | Real: --",12,258,276,40)
+speedInfo.TextSize=11
+speedInfo.TextColor3=Color3.fromRGB(183,174,207)
+local status=label("Equipe a ferramenta de corte e ative ÁRVORES.",12,302,276,78)
+status.BackgroundTransparency=0
+status.BackgroundColor3=Color3.fromRGB(35,31,52)
+Instance.new("UICorner",status).CornerRadius=UDim.new(0,8)
+local footer=label("Plataforma: OFF  |  P: LIBERAR CÂMERA",12,384,276,24)
+footer.TextColor3=Color3.fromRGB(183,174,207)
+footer.TextSize=11
+local function say(s)
+    if running then status.Text=s end
+end
+local function paint()
+    speedButton.Text=preferences.speedEnabled and ("WALKSPEED: ON | AJUSTE "..tostring(preferences.speedValue)) or "WALKSPEED: OFF (100)"
+    speedButton.BackgroundColor3=preferences.speedEnabled and Color3.fromRGB(42,120,91) or Color3.fromRGB(35,31,52)
+    reticleGui.Enabled=active
+    trees.Text="ÁRVORES: "..(active and "ON" or "OFF")
+    trees.BackgroundColor3=active and Color3.fromRGB(42,120,91) or Color3.fromRGB(119,84,220)
+    sprint.Text="CORRER: "..(preferences.sprint and "ON" or "OFF")
+    sprint.BackgroundColor3=preferences.sprint and Color3.fromRGB(42,120,91) or Color3.fromRGB(35,31,52)
+    key.Text=preferences.key=="LeftShift" and "TECLA: SHIFT" or "TECLA: CTRL"
+    method.Text="CORTE: "..methodLabels[preferences.method]
+    footer.Text="Plataforma: "..((active or deliveryWalking) and "ON" or "OFF").."  |  P: LIBERAR CÂMERA"
+end
+paint()
+connect(method.Activated,function()
+    preferences.method=methodNext[preferences.method]
+    save();paint()
+end)
+
+local drag,origin,first
+connect(title.InputBegan,function(i)
+    if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+        drag,origin,first=i,i.Position,hudPosition()
+    end
+end)
+connect(UIS.InputChanged,function(i)
+    if drag and (i==drag or (drag.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement)) then
+        local d=i.Position-origin
+        clampHUD(first.x+d.X,first.y+d.Y)
+    end
+end)
+connect(UIS.InputEnded,function(i)
+    if i==drag then drag=nil;preferences.hudPosition=hudPosition();save() end
+end)
+
+-- A tecla de sprint e opcional e independente de SPEED.
+local vim
+pcall(function() vim=game:GetService("VirtualInputManager") end)
+local function releaseSprint()
+    if heldKey and vim then
+        pcall(function() vim:SendKeyEvent(false,heldKey,false,game) end)
+    end
+    heldKey=nil
+end
+local function setSprint(walking)
+    if not walking or not preferences.sprint then releaseSprint(); return end
+    if heldKey or not vim then return end
+    local code=Enum.KeyCode[preferences.key]
+    local ok=pcall(function() vim:SendKeyEvent(true,code,false,game) end)
+    if ok then heldKey=code end
+end
+connect(sprint.Activated,function()
+    preferences.sprint=not preferences.sprint
+    if not preferences.sprint then releaseSprint() end
+    save();paint()
+end)
+connect(key.Activated,function()
+    releaseSprint()
+    preferences.key=preferences.key=="LeftShift" and "LeftControl" or "LeftShift"
+    save();paint()
+end)
+
+local function removePlatform()
+    crossing=false;routeDescending=false
+    if platform then platform:Destroy();platform=nil end
+    supportY=nil
+    platformCharacter=nil
+end
+local function floorOffset(c,h,r)
+    local offset=h.HipHeight+r.Size.Y/2
+    if h.RigType==Enum.HumanoidRigType.R6 then
+        local leg=c:FindFirstChild("Left Leg")
+        if leg and leg:IsA("BasePart") then offset+=leg.Size.Y end
+    end
+    return math.max(1,offset)
+end
+local function rayParams(c)
+    local p=RaycastParams.new()
+    p.FilterType=Enum.RaycastFilterType.Exclude
+    p.FilterDescendantsInstances=platform and {c,platform} or {c}
+    p.RespectCanCollide=true
+    p.IgnoreWater=true
+    return p
+end
+-- SPEED: solicita um valor uma vez por tentativa, sem forcar a cada frame.
+-- Se o jogo substituir WalkSpeed por um valor menor, respeita o valor observado.
+-- Usa deslocamento real somente em movimento livre, sem sprint, salto ou obstaculo.
+local speedHumanoid,speedOriginal,speedWritten
+local speedSetAt=0
+local speedSample=nil
+local lowSamples=0
+local diagnosticSample,overrideValue,overrideAt
+local lastSprintAt=-math.huge
+local recoveryHumanoid,recoveryPending,recoverySince
+local lastHealth,wasAirborne,lastDamageAt,lastLandingAt=nil,false,-math.huge,-math.huge
+local lastImpactRestore=-math.huge
+local airRestoreUsed=false
+local landingRestoreUsed=false
+local motionMode,motionSince
+local lastMoveInput=-math.huge
+local directionReference,directionSince
+local lastDirectionChange=-math.huge
+local quickWindowStart,quickCount,lastQuickTry=0,0,-math.huge
+local quickEligible=false
+local moveKeys={[Enum.KeyCode.W]=true,[Enum.KeyCode.A]=true,[Enum.KeyCode.S]=true,[Enum.KeyCode.D]=true,
+    [Enum.KeyCode.Up]=true,[Enum.KeyCode.Down]=true,[Enum.KeyCode.Left]=true,[Enum.KeyCode.Right]=true}
+local mismatchSince,matchedSince,lastRecoveryTry,recoveryTries
+local function resetMismatch()
+    mismatchSince,matchedSince,lastRecoveryTry,recoveryTries=nil,nil,-math.huge,0
+    quickEligible=false
+end
+resetMismatch()
+local function resetMotion()
+    motionMode,motionSince=nil,nil
+    directionReference,directionSince=nil,nil
+    lastDirectionChange=-math.huge
+    quickEligible=false
+    resetMismatch()
+end
+local function incapacitated(c,h)
+    local state=h:GetState()
+    if h.PlatformStand or h.Sit or h.Health<=0 or state==Enum.HumanoidStateType.Ragdoll
+        or state==Enum.HumanoidStateType.FallingDown or state==Enum.HumanoidStateType.GettingUp
+        or state==Enum.HumanoidStateType.Physics or state==Enum.HumanoidStateType.PlatformStanding
+        or state==Enum.HumanoidStateType.Seated or state==Enum.HumanoidStateType.Dead then return true end
+    for _,obj in ipairs({c,h}) do
+        for _,name in ipairs({"Ragdoll","Ragdolled","IsRagdoll","IsRagdolled","Stunned","IsStunned","KnockedDown","Knocked","UsingSkill","IsUsingSkill","Casting","IsCasting","SkillActive"}) do
+            if obj:GetAttribute(name)==true then return true end
+            local flag=obj:FindFirstChild(name)
+            if flag and flag:IsA("BoolValue") and flag.Value then return true end
+        end
+    end
+    return false
+end
+local function clearSpeedSample()
+    speedSample=nil
+    lowSamples=0
+    overrideValue,overrideAt=nil,nil
+end
+local function movementInput(input)
+    if moveKeys[input.KeyCode] then
+        lastMoveInput=os.clock()
+        directionReference,directionSince=nil,nil
+        clearSpeedSample()
+    end
+end
+connect(UIS.InputBegan,movementInput)
+connect(UIS.InputEnded,movementInput)
+local function releaseSpeed()
+    local h=speedHumanoid
+    if h and h.Parent and speedOriginal and speedWritten and math.abs(h.WalkSpeed-speedWritten)<0.1 then
+        pcall(function() h.WalkSpeed=speedOriginal end)
+    end
+    speedHumanoid,speedOriginal,speedWritten=nil,nil,nil
+    quickWindowStart,quickCount,lastQuickTry=0,0,-math.huge
+    recoveryHumanoid,recoveryPending,recoverySince=nil,false,nil
+    lastHealth,wasAirborne,lastDamageAt,lastLandingAt=nil,false,-math.huge,-math.huge
+    lastImpactRestore=-math.huge
+    airRestoreUsed=false;landingRestoreUsed=false
+    resetMotion()
+    clearSpeedSample()
+end
+local function changeSpeed(h,value,write)
+    value=math.clamp(math.floor(value+0.5),1,100)
+    local changed=preferences.speedValue~=value
+    preferences.speedValue=value
+    if write then
+        local ok=pcall(function() h.WalkSpeed=value end)
+        if ok then speedWritten=value else speedWritten=nil end
+    else
+        speedWritten=nil
+    end
+    speedSetAt=os.clock()
+    clearSpeedSample()
+    if changed then save() end
+    paint()
+end
+local function monitorSpeed()
+    if not running then return end
+    local c,h,r=character()
+    if not h then
+        diagnosticSample=nil
+        speedInfo.Text="Aguardando personagem..."
+        return
+    end
+    local now=os.clock()
+    local sprinting=heldKey~=nil or UIS:IsKeyDown(Enum.KeyCode.LeftShift)
+        or UIS:IsKeyDown(Enum.KeyCode.RightShift) or UIS:IsKeyDown(Enum.KeyCode.LeftControl)
+        or UIS:IsKeyDown(Enum.KeyCode.RightControl)
+    if sprinting then lastSprintAt=now end
+    local real
+    if diagnosticSample and diagnosticSample.root==r then
+        local elapsed=now-diagnosticSample.time
+        if elapsed>0.01 and elapsed<1 then
+            local delta=r.Position-diagnosticSample.pos
+            local measured=Vector3.new(delta.X,0,delta.Z).Magnitude/elapsed
+            if measured<=250 then real=measured end
+        end
+    end
+    diagnosticSample={root=r,time=now,pos=r.Position}
+    speedInfo.Text="Pedido: "..(preferences.speedEnabled and "100" or "--")
+        .." | Ajuste: "..(preferences.speedEnabled and tostring(preferences.speedValue) or "--")
+        .."\nWalkSpeed: "..string.format("%.1f",h.WalkSpeed)
+        .." | Real: "..(real and string.format("%.1f",real) or "--")
+        ..(sprinting and " | CORRER" or "")
+    if not preferences.speedEnabled then return end
+    if recoveryHumanoid~=h then
+        recoveryHumanoid=h;recoveryPending=false;recoverySince=nil
+        lastHealth=h.Health;wasAirborne=false
+        lastDamageAt,lastLandingAt,lastImpactRestore=-math.huge,-math.huge,-math.huge
+        airRestoreUsed=false;landingRestoreUsed=false
+    end
+    local airborne=h.FloorMaterial==Enum.Material.Air
+    local landed=wasAirborne and not airborne
+    if airborne and not wasAirborne then airRestoreUsed=false end
+    if landed then lastLandingAt=now;landingRestoreUsed=false end
+    wasAirborne=airborne
+    if lastHealth and h.Health<lastHealth then lastDamageAt=now end
+    lastHealth=h.Health
+    -- Nao escreve WalkSpeed nem aprende limite durante estados temporarios.
+    if incapacitated(c,h) or h.WalkSpeed<=0 then
+        recoveryPending=true;recoverySince=nil
+        resetMotion()
+        clearSpeedSample()
+        speedInfo.Text=speedInfo.Text.." | SKILL/STUN"
+        return
+    end
+    if recoveryPending then
+        if not recoverySince then recoverySince=now end
+        clearSpeedSample()
+        if now-recoverySince<0.25 or now-lastSprintAt<1.2
+            or h.FloorMaterial==Enum.Material.Air then
+            speedInfo.Text=speedInfo.Text.." | RECUPERANDO"
+            return
+        end
+        -- Uma tentativa por recuperacao; nao disputa com controle do jogo.
+        if speedHumanoid~=h then
+            releaseSpeed()
+            speedHumanoid=h;speedOriginal=h.WalkSpeed
+            recoveryHumanoid=h
+        end
+        recoveryPending=false;recoverySince=nil
+        lastImpactRestore=now
+        changeSpeed(h,preferences.speedValue,true)
+        speedInfo.Text=speedInfo.Text.." | REAPLICADO"
+        return
+    end
+    if speedHumanoid~=h then
+        releaseSpeed()
+        speedHumanoid=h;speedOriginal=h.WalkSpeed
+        recoveryHumanoid=h
+        changeSpeed(h,preferences.speedValue,true)
+        return
+    end
+    local observed=h.WalkSpeed
+    -- Caminhada e sprint nao compartilham amostras de calibracao.
+    if now-lastSprintAt<1.2 then resetMotion();clearSpeedSample();return end
+    -- Nao calibra durante salto ou logo apos impacto. Espera terminar a
+    -- reacao de dano conhecida; nao cancela stun, ragdoll ou restricoes.
+    local recentDamage=now-lastDamageAt<1.5
+    local recentLanding=now-lastLandingAt<0.8
+    if airborne or now-lastDamageAt<0.25 then
+        clearSpeedSample()
+        directionReference,directionSince=nil,nil
+        -- Salto normal nao desliga o ajuste. Uma tentativa por salto
+        -- quando a propriedade for alterada; sem alterar impulso vertical.
+        local state=h:GetState()
+        if airborne and not airRestoreUsed and not recentDamage and not crossing
+            and (state==Enum.HumanoidStateType.Jumping or state==Enum.HumanoidStateType.Freefall)
+            and math.abs(observed-preferences.speedValue)>0.5 then
+            airRestoreUsed=true
+            changeSpeed(h,preferences.speedValue,true)
+            speedInfo.Text=speedInfo.Text.." | SALTO: REAPLICADO"
+        else
+            speedInfo.Text=speedInfo.Text..(airborne and " | SALTO" or " | DANO")
+        end
+        return
+    end
+    local landingReady=recentLanding and not landingRestoreUsed
+    local damageReady=recentDamage and now-lastImpactRestore>=1.5
+    if (landingReady or damageReady) and not crossing
+        and math.abs(observed-preferences.speedValue)>0.5 then
+        if landingReady then landingRestoreUsed=true end
+        -- Uma tentativa por evento recente, com intervalo de seguranca.
+        -- Se o jogo continuar rejeitando, a recuperacao normal permanece.
+        lastImpactRestore=now
+        lastRecoveryTry=now
+        recoveryTries=math.min(2,recoveryTries+1)
+        changeSpeed(h,preferences.speedValue,true)
+        speedInfo.Text=speedInfo.Text..(recentLanding and " | ATERRISSOU" or " | POS-DANO")
+        return
+    end
+    if recentDamage or recentLanding then
+        clearSpeedSample()
+        directionReference,directionSince=nil,nil
+        return
+    end
+    -- Alteracoes temporarias podem ocorrer mesmo sem sinal de skill no Humanoid.
+    -- Mantem o ajuste existente, e concede uma janela de recuperacao limitada.
+    local mode=h.MoveDirection.Magnitude<0.1 and "idle" or "moving"
+    local startedMoving=mode=="moving" and motionMode~=mode
+    if motionMode~=mode then
+        local wasIdle=motionMode=="idle" and motionSince and now-motionSince>=0.6
+        motionMode,motionSince=mode,now
+        directionReference,directionSince=nil,nil
+        clearSpeedSample()
+        -- Toques rapidos nao reiniciam o orcamento de tentativas.
+        if startedMoving and wasIdle then resetMismatch() end
+    end
+    local flatDirection=Vector3.new(h.MoveDirection.X,0,h.MoveDirection.Z)
+    if mode=="idle" or flatDirection.Magnitude<0.9 then
+        directionReference,directionSince=nil,nil
+        clearSpeedSample()
+    else
+        flatDirection=flatDirection.Unit
+        if not directionReference or directionReference:Dot(flatDirection)<0.96 then
+            directionReference,directionSince=flatDirection,now
+            lastDirectionChange=now
+            clearSpeedSample()
+        end
+    end
+    local stableDirection=directionSince and now-directionSince>=3 and now-lastMoveInput>=3
+    local mismatch=math.abs(observed-preferences.speedValue)>0.5
+    if mismatch then
+        -- Um valor que estava correto antes da inversao S/W (ou A/D)
+        -- nao precisa esperar o mesmo prazo de uma rejeicao persistente.
+        if matchedSince then
+            quickEligible=now-matchedSince>=0.10
+                and (now-lastMoveInput<=0.35 or now-lastDirectionChange<=0.35)
+            mismatchSince=now
+        elseif not mismatchSince then mismatchSince=now end
+        matchedSince=nil
+        clearSpeedSample()
+        if now-quickWindowStart>=2 then quickWindowStart,quickCount=now,0 end
+        -- Apenas uma tentativa rapida por nova divergencia depois de um
+        -- periodo observado de sucesso. Limite separado de 5 em 2 segundos.
+        if quickEligible and now-lastQuickTry>=0.15 and quickCount<5
+            and mode=="moving" and h.FloorMaterial~=Enum.Material.Air and not crossing then
+            quickEligible=false
+            quickCount+=1;lastQuickTry=now;lastRecoveryTry=now
+            recoveryTries=math.min(2,recoveryTries+1)
+            changeSpeed(h,preferences.speedValue,true)
+            speedInfo.Text=speedInfo.Text.." | TROCA DE DIRECAO"
+            return
+        end
+        if (startedMoving or now-mismatchSince>=0.8) and now-lastRecoveryTry>=2.5
+            and recoveryTries<(mode=="idle" and 1 or 2)
+            and h.FloorMaterial~=Enum.Material.Air and not crossing then
+            recoveryTries+=1
+            lastRecoveryTry=now
+            changeSpeed(h,preferences.speedValue,true)
+            speedInfo.Text=speedInfo.Text.." | RESTAURANDO"
+            return
+        end
+        -- Nao aprende um valor temporario enquanto a recuperacao esta pendente.
+        if mode=="idle" or recoveryTries<2 or now-lastRecoveryTry<3 then
+            speedInfo.Text=speedInfo.Text.." | AJUSTE GUARDADO"
+            return
+        end
+    else
+        quickEligible=false
+        if not matchedSince then matchedSince=now end
+        if now-matchedSince>=1.5 then resetMismatch();matchedSince=now end
+    end
+    if mode=="idle" or not stableDirection then
+        clearSpeedSample()
+        if mismatch then speedInfo.Text=speedInfo.Text.." | AJUSTE GUARDADO" end
+        return
+    end
+    if now-speedSetAt<1 or h.FloorMaterial==Enum.Material.Air
+        or h.MoveDirection.Magnitude<0.9 or h.WalkSpeed<=0
+        or (goal and (Vector3.new(goal.X-r.Position.X,0,goal.Z-r.Position.Z).Magnitude<8)) then
+        clearSpeedSample();return
+    end
+    local dir=h.MoveDirection
+    local flat=Vector3.new(dir.X,0,dir.Z)
+    if flat.Magnitude<0.9 then clearSpeedSample();return end
+    flat=flat.Unit
+    local p=rayParams(c)
+    local foot=r.Position.Y-floorOffset(c,h,r)
+    local checkDistance=math.max(4,preferences.speedValue*0.12)
+    local low=World:Raycast(Vector3.new(r.Position.X,foot+0.6,r.Position.Z),flat*checkDistance,p)
+    local high=World:Raycast(r.Position+Vector3.new(0,1,0),flat*checkDistance,p)
+    local floor=World:Raycast(r.Position+flat*3,Vector3.new(0,-(floorOffset(c,h,r)+2),0),p)
+    if low or high or not floor or floor.Normal.Y<0.85 or crossing then clearSpeedSample();return end
+    -- Depois de duas tentativas de recuperacao sem sucesso, respeita uma
+    -- substituicao persistente em caminhada livre. Nao insiste indefinidamente.
+    if observed>0 and observed<preferences.speedValue-0.5 then
+        changeSpeed(h,observed,false)
+        resetMismatch()
+        speedInfo.Text=speedInfo.Text.." | LIMITE OBSERVADO"
+        return
+    elseif mismatch then
+        return
+    end
+    overrideValue,overrideAt=nil,nil
+    if not speedSample or speedSample.dir:Dot(flat)<0.95 then
+        speedSample={time=now,pos=r.Position,dir=flat}
+        lowSamples=0
+        return
+    end
+    local elapsed=now-speedSample.time
+    if elapsed<0.7 then return end
+    local delta=r.Position-speedSample.pos
+    local actual=math.max(0,delta:Dot(speedSample.dir)/elapsed)
+    speedSample={time=now,pos=r.Position,dir=flat}
+    -- Descarta saltos, teleporte e amostras de reversao abrupta.
+    if math.abs(delta.Y)>2 or actual>preferences.speedValue*1.5 then lowSamples=0;return end
+    if actual<preferences.speedValue*0.65 then lowSamples+=1 else lowSamples=0 end
+    if lowSamples>=3 then
+        local native=math.max(1,math.min(100,speedOriginal or 16))
+        local nextValue=math.max(native,preferences.speedValue-10)
+        if nextValue<preferences.speedValue then changeSpeed(h,nextValue,true);resetMismatch()
+        else clearSpeedSample() end
+    end
+end
+connect(speedButton.Activated,function()
+    if preferences.speedEnabled then
+        preferences.speedEnabled=false;releaseSpeed()
+    else
+        preferences.speedEnabled=true;preferences.speedValue=100
+    end
+    save();paint()
+end)
+local speedTick=0
+connect(Run.Heartbeat,function(dt)
+    speedTick+=dt
+    if speedTick<0.05 then return end
+    speedTick=0
+    local ok,err=pcall(monitorSpeed)
+    if not ok then warn("[Kuro V118] speed:",err) end
+end)
+
+local function keepPlatform(dt)
+    if not (active or deliveryWalking) or not running then return end
+    local c,h,r=character()
+    if not c then removePlatform();return end
+    if platformCharacter~=c or not platform or not platform.Parent then
+        removePlatform()
+        platformCharacter=c
+        platform=Instance.new("Part")
+        platform.Name="KuroUniversalSafetyPlatform"
+        platform.Size=Vector3.new(8,0.5,8)
+        platform.Anchored=true
+        platform.CanCollide=true
+        platform.CanTouch=false
+        platform.Transparency=0.55
+        platform.Color=Color3.fromRGB(119,84,220)
+        platform.Material=Enum.Material.SmoothPlastic
+        supportY=r.Position.Y-floorOffset(c,h,r)-0.15
+        platform.CFrame=CFrame.new(r.Position.X,supportY-0.25,r.Position.Z)
+        platform.Parent=World
+    end
+    local foot=r.Position.Y-floorOffset(c,h,r)
+    local maxDrop=(routeDescending and not crossing) and 14 or 7
+    local ground=World:Raycast(r.Position,Vector3.new(0,-(floorOffset(c,h,r)+maxDrop),0),rayParams(c))
+    -- Mantem a plataforma ativa, mas abaixo do piso real para nao impedir
+    -- subida/descida de degraus. Durante salto, nunca sobe junto com o pe.
+    -- Quando nao ha piso proximo conserva a ultima altura segura.
+    if ground and ground.Normal.Y>=0.45 then
+        local drop=foot-ground.Position.Y
+        if drop>=-0.5 and drop<=(crossing and 1.5 or maxDrop) then
+            supportY=math.min(foot,ground.Position.Y)-0.35
+        end
+    end
+    -- Descida solicitada somente pela rota inferior de BLOCOS.
+    local lower=category=="blocks" and active and platform:GetAttribute("KuroBlockSupportY")
+    if typeof(lower)=="number" and lower<supportY and foot-supportY<1.5 then
+        supportY=math.max(lower,supportY-8*math.clamp(dt or 1/60,0,0.05))
+    end
+    platform.CFrame=CFrame.new(r.Position.X,supportY-0.25,r.Position.Z)
+end
+connect(Run.PreSimulation,function(dt)
+    if active or deliveryWalking then
+        local ok,err=pcall(keepPlatform,dt)
+        if not ok then warn("[Kuro V118] plataforma:",err) end
+    end
+end)
+
+local function stopWalk()
+    if harvest then harvest.cleanup() end
+    if platform and category=="blocks" then platform:SetAttribute("KuroBlockSupportY",nil) end
+    goal=nil;goalCharacter=nil;crossing=false;routeDescending=false
+    releaseSprint()
+    if stopAim then stopAim() end
+    local _,h=character()
+    if h then h:Move(Vector3.zero,false) end
+end
+Run:BindToRenderStep(bindName,Enum.RenderPriority.Input.Value+1,function()
+    if not (active or delivering) or not running or not goal then return end
+    local c,h,r=character()
+    if c~=goalCharacter or not h then return end
+    local delta=goal-r.Position
+    local horizontal=Vector3.new(delta.X,0,delta.Z)
+    local limit=crossing and math.min(1,22/math.max(1,h.WalkSpeed)) or 1
+    h:Move(horizontal.Magnitude>0.25 and horizontal.Unit*math.min(limit,horizontal.Magnitude/0.8) or Vector3.zero,false)
+    -- Na entrega, solicita sprint depois de iniciar o movimento real.
+    if deliveryWalking and horizontal.Magnitude>0.8 and h.MoveDirection.Magnitude>0.1 then setSprint(true) end
+end)
+
+-- Nomes e tags comuns; somente objetos replicados. Nao assume RemoteEvents.
+local treeTags={"Tree","HarvestableTree","ChoppableTree","WoodTree","Arvore","ChopTree","LumberTree","CuttableTree","ResourceTree"}
+local tagSet={}
+for _,t in ipairs(treeTags) do tagSet[t:lower()]=true end
+local function normalized(name)
+    return name:lower():gsub("[%s_%-]","")
+end
+local function containerName(name)
+    local n=normalized(name)
+    return n=="trees" or n=="forest" or n=="woodland" or n=="arvores" or n=="árvores"
+        or n=="treefolder" or n=="treemodels" or n=="treecollection" or n=="treegroup"
+        or n:find("spawner",1,true)~=nil or n:find("treehouse",1,true)~=nil
+end
+local function trunkName(name)
+    local n=normalized(name)
+    return n:find("trunk",1,true)~=nil or n:find("tronco",1,true)~=nil
+        or n=="stem" or n=="bark" or n=="log"
+end
+local function treeName(name)
+    local n=normalized(name)
+    if containerName(name) or n:find("stump",1,true) or n:find("street",1,true)
+        or n:find("leaf",1,true) or n:find("leaves",1,true) or n:find("canopy",1,true)
+        or n:find("sapling",1,true) or n:find("treehouse",1,true) then return false end
+    if n:find("tree",1,true) or n:find("arvore",1,true) or n:find("árvore",1,true) then return true end
+    for _,species in ipairs({"oak","pine","birch","palm","spruce","maple","willow","cedar","redwood","fir","acacia","cypress","eucalyptus","mahogany","bamboo","cherry","sequoia","carvalho","pinheiro","palmeira"}) do
+        if n==species or n:match("^"..species.."%d+$") or n:match("^"..species.."large%d*$")
+            or n:match("^"..species.."small%d*$") then return true end
+    end
+    return false
+end
+local function namedOrTagged(obj)
+    if obj:GetAttribute("IsTree")==true or obj:GetAttribute("ChoppableTree")==true or obj:GetAttribute("HarvestableTree")==true then return true end
+    for _,t in ipairs(Collection:GetTags(obj)) do if tagSet[t:lower()] then return true end end
+    if treeName(obj.Name) then return true end
+    if obj:IsA("Model") and not containerName(obj.Name) then
+        -- Modelos com nomes numericos/genericos dentro de uma pasta de arvores,
+        -- ou com um tronco explicitamente nomeado e estrutura de copa.
+        local hasTrunk,hasLeaves=false,false
+        for _,child in ipairs(obj:GetChildren()) do
+            local n=normalized(child.Name)
+            if child:IsA("BasePart") and trunkName(child.Name) then hasTrunk=true end
+            if n:find("leaf",1,true) or n:find("leaves",1,true) or n:find("foliage",1,true)
+                or n:find("canopy",1,true) or n:find("copa",1,true) then hasLeaves=true end
+        end
+        if hasTrunk and hasLeaves then return true end
+        if obj.Parent and containerName(obj.Parent.Name) and hasTrunk then return true end
+    end
+    return false
+end
+local function usableTree(obj)
+    if not obj or not obj:IsDescendantOf(World) then return false end
+    if obj:GetAttribute("Chopped")==true or obj:GetAttribute("Harvested")==true or obj:GetAttribute("Depleted")==true then
+        ignored[obj]=nil
+        return false
+    end
+    if obj:GetAttribute("CanHarvest")==false or obj:GetAttribute("IsMature")==false or obj:GetAttribute("Growing")==true then
+        ignored[obj]=nil
+        return false
+    end
+    local hp=obj:GetAttribute("Health")
+    local retry=ignored[obj]
+    if retry then
+        if os.clock()>=retry.untilAt or (typeof(hp)=="number" and typeof(retry.hp)=="number" and hp>retry.hp) then
+            ignored[obj]=nil
+        else
+            return false
+        end
+    end
+    if typeof(hp)=="number" and hp<=0 then ignored[obj]=nil;return false end
+    local ancestor=obj
+    while ancestor and ancestor~=World do
+        if ancestor:IsA("Model") and ancestor:FindFirstChildOfClass("Humanoid") then return false end
+        ancestor=ancestor.Parent
+    end
+    return true
+end
+local function trunk(obj)
+    if obj:IsA("BasePart") then return obj end
+    if not obj:IsA("Model") then return nil end
+    local best, score
+    for _,p in ipairs(obj:GetDescendants()) do
+        if p:IsA("BasePart") and p.Transparency<0.98 then
+            local n=p.Name:lower()
+            local explicit=trunkName(p.Name)
+            local isLeaf=n:find("leaf",1,true) or n:find("leaves",1,true) or n:find("foliage",1,true) or n:find("canopy",1,true)
+                or n:find("copa",1,true) or n:find("branch",1,true) or n:find("stump",1,true)
+                or n:find("ground",1,true) or n:find("floor",1,true) or n:find("soil",1,true)
+                or n:find("root",1,true) or n:find("hitbox",1,true)
+            if not isLeaf then
+                local v=(explicit and 10000 or 0)+math.min(50,p.Size.Y/math.max(0.1,p.Size.X,p.Size.Z))*10
+                if p.Material==Enum.Material.Wood or p.Material==Enum.Material.WoodPlanks then v+=30 end
+                if p.CanQuery then v+=10 end
+                if p==obj.PrimaryPart then v+=2 end
+                if p.CanCollide then v+=3 end
+                if not score or v>score then best,score=p,v end
+            end
+        end
+    end
+    return best
+end
+local function surfaceDistance(part,position)
+    local q=part.CFrame:PointToObjectSpace(position)
+    local half=part.Size*0.5
+    local closest=Vector3.new(math.clamp(q.X,-half.X,half.X),math.clamp(q.Y,-half.Y,half.Y),math.clamp(q.Z,-half.Z,half.Z))
+    return (q-closest).Magnitude
+end
+local function nearest(c,r)
+    local candidates={}
+    local seen,recognized={},0
+    local objects=World:GetDescendants()
+    for _,raw in ipairs(objects) do
+        if (raw:IsA("Model") or raw:IsA("BasePart")) and namedOrTagged(raw) then
+            local obj=raw
+            local ancestor=raw:FindFirstAncestorOfClass("Model")
+            if raw:IsA("BasePart") and ancestor and not containerName(ancestor.Name) and namedOrTagged(ancestor) then obj=ancestor end
+            if not seen[obj] then
+                seen[obj]=true
+                if obj:IsDescendantOf(World) and not obj:IsDescendantOf(c) then
+                    local part=trunk(obj)
+                    if part and part:IsDescendantOf(World) then
+                        recognized+=1
+                        local retry=ignored[obj]
+                        -- Mesmo modelo pode receber tronco novo ou crescer sem mudar de ID.
+                        if retry and (retry.part~=part or (part.Size-retry.size).Magnitude>0.15) then ignored[obj]=nil end
+                        if usableTree(obj) then
+                            -- Distancia tridimensional ate a superficie, nao apenas X/Z.
+                            -- Nao filtra ilha ou raio: considera todo Workspace replicado.
+                            local distance=surfaceDistance(part,r.Position)
+                            table.insert(candidates,{obj=obj,part=part,distance=distance,center=(part.Position-r.Position).Magnitude})
+                        end
+                    end
+                end
+            end
+        end
+    end
+    table.sort(candidates,function(a,b)
+        if a.distance==b.distance then return a.center<b.center end
+        return a.distance<b.distance
+    end)
+    return candidates,recognized
+end
+local function retryLater(obj,part,seconds)
+    if obj and obj:IsDescendantOf(World) and part and part:IsDescendantOf(World) then
+        ignored[obj]={untilAt=os.clock()+seconds,hp=obj:GetAttribute("Health"),part=part,size=part.Size}
+    end
+end
+local function equipped(c)
+    return c:FindFirstChildOfClass("Tool")
+end
+-- Distancia ate a superficie, nao ate o centro de um tronco alto/largo.
+local function aimPoint(part,r)
+    local localPos=part.CFrame:PointToObjectSpace(r.Position)
+    local half=part.Size*0.5
+    return part.CFrame:PointToWorldSpace(Vector3.new(
+        math.clamp(localPos.X,-half.X,half.X),
+        math.clamp(localPos.Y,-half.Y+math.min(0.1,half.Y),half.Y-math.min(0.1,half.Y)),
+        math.clamp(localPos.Z,-half.Z,half.Z)
+    ))
+end
+local function approach(token,c,h,r,obj,part,attempt,route)
+    local function valid()
+        if route then return route.valid() end
+        return current(token) and me.Character==c and usableTree(obj) and part:IsDescendantOf(World)
+    end
+    local horizontal=Vector3.new(r.Position.X-part.Position.X,0,r.Position.Z-part.Position.Z)
+    local outward=horizontal.Magnitude>0.1 and horizontal.Unit or Vector3.new(1,0,0)
+    local p=rayParams(c)
+    local excluded=p.FilterDescendantsInstances
+    table.insert(excluded,obj)
+    p.FilterDescendantsInstances=excluded
+    local angles=attempt==1 and {0,45,-45,90,-90,180} or {90,-90,135,-135,180,0,45,-45}
+    local offset=floorOffset(c,h,r)
+    for _,angle in ipairs(angles) do
+        if not valid() then return nil end
+        local dir=CFrame.fromAxisAngle(Vector3.yAxis,math.rad(angle)):VectorToWorldSpace(outward)
+        local localDir=part.CFrame:VectorToObjectSpace(dir)
+        local edge=math.min(part.Size.X/2/math.max(0.0001,math.abs(localDir.X)),part.Size.Z/2/math.max(0.0001,math.abs(localDir.Z)))
+        local base=part.Position+dir*(edge+2.5)
+        -- Procura o piso perto da base real do tronco, mesmo em outra altura.
+        local lowest=part.Position.Y-part.Size.Y*0.5
+        local origin=Vector3.new(base.X,route and (part.Position.Y+3) or math.max(lowest+10,aimPoint(part,r).Y+5),base.Z)
+        local hit=World:Raycast(origin,Vector3.new(0,route and -18 or -160,0),p)
+        if hit and hit.Normal.Y>=0.45 then
+            local dest=hit.Position+Vector3.new(0,0.1,0)
+            local path=Pathfinding:CreatePath({AgentRadius=2,AgentHeight=math.max(4,offset+1.5),AgentCanJump=true,AgentCanClimb=true,WaypointSpacing=4})
+            local ok=pcall(function() path:ComputeAsync(r.Position,dest) end)
+            if not valid() then path:Destroy();return nil end
+            if ok and path.Status==Enum.PathStatus.Success then
+                local waypoints=path:GetWaypoints()
+                if #waypoints>0 then return path,waypoints end
+            end
+            path:Destroy()
+        end
+    end
+    return nil
+end
+local FINAL_TRIGGER, FINAL_GAP, MAX_FINAL_TP = 5.5, 1.6, 7
+local function nearTree(r,part)
+    return part:IsDescendantOf(World) and (aimPoint(part,r)-r.Position).Magnitude<=FINAL_TRIGGER
+end
+local function finalApproach(token,c,h,r,obj,part)
+    if not current(token) or me.Character~=c or h.Health<=0 or not usableTree(obj)
+        or not nearTree(r,part) then return false end
+    local delta=Vector3.new(r.Position.X-part.Position.X,0,r.Position.Z-part.Position.Z)
+    local outward=delta.Magnitude>0.1 and delta.Unit or Vector3.new(1,0,0)
+    local p=rayParams(c)
+    local floorRay=rayParams(c)
+    local excluded=floorRay.FilterDescendantsInstances
+    table.insert(excluded,obj)
+    floorRay.FilterDescendantsInstances=excluded
+    local offset=floorOffset(c,h,r)
+    local overlap=OverlapParams.new()
+    overlap.FilterType=Enum.RaycastFilterType.Exclude
+    overlap.FilterDescendantsInstances=p.FilterDescendantsInstances
+    overlap.RespectCanCollide=true
+    overlap.MaxParts=20
+    for _,angle in ipairs({0,25,-25,50,-50}) do
+        local dir=CFrame.fromAxisAngle(Vector3.yAxis,math.rad(angle)):VectorToWorldSpace(outward)
+        local localDir=part.CFrame:VectorToObjectSpace(dir)
+        local edge=math.min(part.Size.X/2/math.max(0.0001,math.abs(localDir.X)),part.Size.Z/2/math.max(0.0001,math.abs(localDir.Z)))
+        local base=part.Position+dir*(edge+FINAL_GAP)
+        local origin=Vector3.new(base.X,r.Position.Y+2,base.Z)
+        local ground=World:Raycast(origin,Vector3.new(0,-(offset+5),0),floorRay)
+        if ground and ground.Normal.Y>=0.6 then
+            local dest=Vector3.new(base.X,ground.Position.Y+offset+0.08,base.Z)
+            local travel=dest-r.Position
+            if travel.Magnitude<=MAX_FINAL_TP and math.abs(travel.Y)<=3 then
+                local blocked=travel.Magnitude>0.05 and World:Raycast(r.Position,travel,p)
+                local boxSize=Vector3.new(math.max(1.6,r.Size.X),math.max(2,r.Size.Y),math.max(1.2,r.Size.Z))
+                local occupied=World:GetPartBoundsInBox(CFrame.new(dest),boxSize,overlap)
+                if not blocked and #occupied==0 then
+                    if not current(token) or me.Character~=c or not usableTree(obj) then return false end
+                    local facing=Vector3.new(part.Position.X-dest.X,0,part.Position.Z-dest.Z)
+                    r.CFrame=facing.Magnitude>0.05 and CFrame.lookAt(dest,dest+facing) or CFrame.new(dest)
+                    r.AssemblyLinearVelocity=Vector3.zero
+                    r.AssemblyAngularVelocity=Vector3.zero
+                    -- Reposiciona o apoio no mesmo passo do TP.
+                    if platform and platformCharacter==c then
+                        supportY=ground.Position.Y-0.12
+                        platform.CFrame=CFrame.new(dest.X,supportY-0.25,dest.Z)
+                    end
+                    return true
+                end
+            end
+        end
+    end
+    -- Sem espaco seguro: permanece no ponto de caminhada.
+    return false
+end
+local function rotateToward(r,point)
+    local d=Vector3.new(point.X-r.Position.X,0,point.Z-r.Position.Z)
+    if d.Magnitude>0.05 then
+        -- So rotacao: conserva a posicao, nao teleporta.
+        r.CFrame=CFrame.lookAt(r.Position,r.Position+d)
+    end
+end
+-- A camera nativa aplica primeira pessoa; apenas a orientacao e sobreposta
+-- depois do controlador de camera do Roblox. Ao liberar, nao restaura um
+-- CFrame antigo que possa causar salto. CameraMode e restaurado separadamente.
+local function releaseAttack(press)
+    if not press or heldAttack~=press then return true end
+    heldAttack=nil
+    if press.tool then
+        return pcall(function() press.tool:Deactivate() end)
+    end
+    if press.release then return pcall(press.release) end
+    return pcall(function() vim:SendMouseButtonEvent(press.x,press.y,0,false,game,0) end)
+end
+-- Durante toda a sessao ARVORES, guarda o estado original da camera.
+-- Minimo de 5 studs na caminhada evita permanecer com zoom de primeira pessoa.
+local function saveCameraSession()
+    if cameraSession then return end
+    cameraSession={mode=me.CameraMode,min=me.CameraMinZoomDistance,max=me.CameraMaxZoomDistance}
+end
+local function setZoom(minimum,maximum)
+    -- Ajusta limites em ordem segura, inclusive se o jogo usa limites estreitos.
+    me.CameraMinZoomDistance=math.min(me.CameraMinZoomDistance,minimum)
+    me.CameraMaxZoomDistance=math.max(me.CameraMaxZoomDistance,maximum)
+    me.CameraMinZoomDistance=minimum
+    me.CameraMaxZoomDistance=maximum
+end
+local function travelCamera(firstPerson)
+    saveCameraSession()
+    return pcall(function()
+        if firstPerson then
+            setZoom(cameraSession.min,cameraSession.max)
+            me.CameraMode=Enum.CameraMode.LockFirstPerson
+        else
+            local min=math.max(5,cameraSession.min)
+            me.CameraMode=Enum.CameraMode.Classic
+            setZoom(min,math.max(min,cameraSession.max))
+        end
+    end)
+end
+local function restoreCamera()
+    local saved=cameraSession
+    cameraSession=nil
+    if not saved then return end
+    pcall(function()
+        setZoom(saved.min,saved.max)
+        me.CameraMode=saved.mode
+    end)
+end
+stopAim=function()
+    aimLock=nil
+    releaseAttack(heldAttack)
+    reticleColor(Color3.new(1,1,1))
+    if active and running then travelCamera() else restoreCamera() end
+end
+local function beginAim(lock)
+    if not current(lock.token) or not usableTree(lock.obj)
+        or not nearTree(lock.r,lock.part) then return false end
+    local ok=travelCamera(true)
+    if not ok then warn("[Kuro V118] Primeira pessoa indisponivel; mantendo mira normal.") end
+    aimLock=lock
+    return true
+end
+-- Nunca aceita uma parte qualquer do modelo (piso, copa ou hitbox).
+-- A mira usa a face do tronco, acima da base, com limite de inclinacao para baixo.
+local MAX_DOWN=math.sin(math.rad(32))
+local function aimParams(lock)
+    local p=RaycastParams.new()
+    p.FilterType=Enum.RaycastFilterType.Exclude
+    p.FilterDescendantsInstances=platform and {lock.c,platform} or {lock.c}
+    p.IgnoreWater=true
+    return p
+end
+local function isTrunkHit(hit,lock)
+    if not hit then return false end
+    local inst=hit.Instance
+    if inst~=lock.part then
+        if not inst:IsA("BasePart") or not inst:IsDescendantOf(lock.obj) then return false end
+        local n=inst.Name:lower()
+        if n:find("ground",1,true) or n:find("floor",1,true) or n:find("soil",1,true)
+            or n:find("leaf",1,true) or n:find("leaves",1,true) or n:find("foliage",1,true)
+            or n:find("canopy",1,true) or n:find("copa",1,true) or n:find("root",1,true)
+            or n:find("stump",1,true) then return false end
+        -- Alguns jogos usam MeshPart/Part sem nome de tronco; aceita somente
+        -- partes do proprio alvo proximas do tronco e com superficie nao horizontal.
+        if not trunkName(inst.Name) and surfaceDistance(lock.part,hit.Position)>2 then return false end
+    end
+    local foot=lock.r.Position.Y-floorOffset(lock.c,lock.h,lock.r)
+    return math.abs(hit.Normal.Y)<0.95 and hit.Position.Y>=foot+0.45
+end
+local function rayHitsTrunk(origin,direction,lock,p)
+    if direction.Magnitude<0.01 then return false end
+    local unit=direction.Unit
+    if unit.Y < -MAX_DOWN then return false end
+    local hit=World:Raycast(origin,unit*math.min(30,math.max(12,direction.Magnitude+2)),p)
+    return isTrunkHit(hit,lock)
+end
+local function aimCamera(lock)
+    if not lock or not current(lock.token) or me.Character~=lock.c
+        or lock.h.Health<=0 or not lock.part:IsDescendantOf(World)
+        or not usableTree(lock.obj)
+        or (aimPoint(lock.part,lock.r)-lock.r.Position).Magnitude>6 then return nil end
+    local cam=World.CurrentCamera
+    if not cam then return nil end
+    local origin=cam.CFrame.Position
+    local part=lock.part
+    local cf=part.CFrame
+    local half=part.Size*0.5
+    local eye=cf:PointToObjectSpace(origin)
+    local foot=lock.r.Position.Y-floorOffset(lock.c,lock.h,lock.r)
+    local minimum=-half.Y*0.85
+    local maximum=half.Y*0.85
+    local y=math.clamp(eye.Y,minimum,maximum)
+    local p=aimParams(lock)
+    -- Procura pontos internos e visiveis do tronco, nunca mira na base.
+    -- Para malhas irregulares, testa alturas e pequenas variacoes laterais.
+    local candidates={
+        Vector3.new(0,y,0),
+        Vector3.new(0,math.clamp(y+0.7,minimum,maximum),0),
+        Vector3.new(0,math.clamp(y-0.35,minimum,maximum),0),
+        Vector3.new(0,half.Y*0.45,0),
+        Vector3.new(0,0,0),
+        Vector3.new(0,-half.Y*0.45,0),
+        Vector3.new(0,half.Y*0.75,0),
+        Vector3.new(half.X*0.25,y,0),
+        Vector3.new(-half.X*0.25,y,0),
+        Vector3.new(0,y,half.Z*0.25),
+        Vector3.new(0,y,-half.Z*0.25),
+    }
+    local point
+    for _,localPoint in ipairs(candidates) do
+        local target=cf:PointToWorldSpace(localPoint)
+        if target.Y>=foot+0.45 and rayHitsTrunk(origin,target-origin,lock,p) then
+            point=target;break
+        end
+    end
+    if not point then
+        -- Sem ponto valido: olha horizontalmente para o tronco, sem clicar.
+        local horizontal=Vector3.new(part.Position.X-origin.X,0,part.Position.Z-origin.Z)
+        if horizontal.Magnitude>0.05 then cam.CFrame=CFrame.lookAt(origin,origin+horizontal) end
+        lock.aimValid=false
+        return cam
+    end
+    cam.CFrame=CFrame.lookAt(origin,point)
+    lock.aimValid=true
+    return cam,point
+end
+local function centerHitsTree(cam,lock)
+    if not lock then return false end
+    local size=cam.ViewportSize
+    if size.X<=0 or size.Y<=0 then return false end
+    local ray=cam:ViewportPointToRay(size.X*0.5,size.Y*0.5)
+    return rayHitsTrunk(ray.Origin,ray.Direction*12,lock,aimParams(lock))
+end
+Run:BindToRenderStep(aimBindName,Enum.RenderPriority.Camera.Value+1,function()
+    if not aimLock then return end
+    local cam=aimCamera(aimLock)
+    if not cam then stopAim();return end
+    local aligned=centerHitsTree(cam,aimLock)
+    reticleColor(aligned and Color3.fromRGB(70,255,145) or Color3.fromRGB(255,95,95))
+end)
+local function cutOnce(token,c,r,part,tool)
+    if not current(token) or me.Character~=c or tool.Parent~=c or not part.Parent then return false,"cancelado" end
+    local point=aimPoint(part,r)
+    if (point-r.Position).Magnitude>6 then return false,"longe do tronco" end
+    rotateToward(r,part.Position)
+    local cam=aimCamera(aimLock)
+    if not cam then return false,"mira indisponivel" end
+    if not centerHitsTree(cam,aimLock) then return false,"mira fora do alvo" end
+    local selected=preferences.method
+    local function activateTool(reason)
+        if not tool.Enabled then return false,"ferramenta desativada" end
+        if tool.RequiresHandle and not tool:FindFirstChild("Handle") then
+            return false,"TOOL sem Handle"
+        end
+        local lock=aimLock
+        Run.RenderStepped:Wait()
+        if not current(token) or me.Character~=c or tool.Parent~=c
+            or not lock or aimLock~=lock or not usableTree(lock.obj) then return false,"cancelado" end
+        local aimed=aimCamera(lock)
+        if not aimed or not centerHitsTree(aimed,lock) then return false,"mira fora do alvo" end
+        if preferences.method~=selected then return false,"modo alterado" end
+        if not tool.Enabled then return false,"ferramenta desativada" end
+        local fired,actionAnimation=false,false
+        local observer=tool.Activated:Connect(function() fired=true end)
+        local humanoid=c:FindFirstChildOfClass("Humanoid")
+        local animator=humanoid and humanoid:FindFirstChildOfClass("Animator")
+        local animationObserver
+        if animator then
+            animationObserver=animator.AnimationPlayed:Connect(function(track)
+                if track.Priority.Value>=Enum.AnimationPriority.Action.Value then actionAnimation=true end
+            end)
+        end
+        local function disconnectObservers()
+            observer:Disconnect()
+            if animationObserver then animationObserver:Disconnect() end
+        end
+        local press={tool=tool}
+        heldAttack=press
+        local ok=pcall(function() tool:Activate() end)
+        if not ok then
+            disconnectObservers();releaseAttack(press)
+            return false,"Activate falhou","noevent"
+        end
+        -- Da tempo ao evento e a ferramentas que usam pressionamento.
+        local untilAt=os.clock()+TOOL_HOLD
+        repeat
+            Run.Heartbeat:Wait()
+        until os.clock()>=untilAt or not current(token) or heldAttack~=press or tool.Parent~=c or not usableTree(lock.obj) or preferences.method~=selected
+        local released=releaseAttack(press)
+        if current(token) and tool.Parent==c and usableTree(lock.obj) and preferences.method=="tool" then
+            local observeUntil=os.clock()+0.15
+            repeat Run.Heartbeat:Wait() until os.clock()>=observeUntil or not current(token) or tool.Parent~=c or not usableTree(lock.obj)
+        end
+        disconnectObservers()
+        if not released then return false,"Deactivate falhou" end
+        if not fired then return false,"TOOL sem evento","noevent",actionAnimation end
+        return true,reason.." evento OK","event",actionAnimation
+    end
+    if selected=="tool" then return activateTool("Activate") end
+    if selected=="click" and not vim then return false,"VIRTUAL INPUT indisponivel" end
+    if selected=="mouseclick" and type(mouse1click)~="function" then
+        return false,"mouse1click indisponivel"
+    end
+    if selected=="mousehold" and (type(mouse1press)~="function" or type(mouse1release)~="function") then
+        return false,"mouse1press/release indisponivel"
+    end
+    local size=cam.ViewportSize
+    if size.X<=0 or size.Y<=0 then return false,"viewport indisponivel" end
+    local xPos,yPos=math.floor(size.X*0.5+0.5),math.floor(size.Y*0.5+0.5)
+    if selected=="click" and me.CameraMode~=Enum.CameraMode.LockFirstPerson then
+        local moved=pcall(function() vim:SendMouseMoveEvent(xPos,yPos,game) end)
+        if not moved then return false,"movimento virtual falhou" end
+    end
+    local lock=aimLock
+    Run.RenderStepped:Wait()
+    if not current(token) or me.Character~=c or tool.Parent~=c or aimLock~=lock or not lock
+        or not usableTree(lock.obj) then return false,"cancelado" end
+    cam=aimCamera(lock)
+    if not cam or not centerHitsTree(cam,lock) then return false,"mira fora do alvo" end
+    if preferences.method~=selected then return false,"modo alterado" end
+    if selected=="mouseclick" then
+        local ok=pcall(mouse1click)
+        return ok,ok and "mouse1click enviado" or "mouse1click falhou"
+    end
+    local press
+    local down
+    if selected=="mousehold" then
+        press={release=mouse1release}
+        heldAttack=press
+        down=pcall(mouse1press)
+    else
+        press={x=xPos,y=yPos}
+        heldAttack=press
+        down=pcall(function() vim:SendMouseButtonEvent(xPos,yPos,0,true,game,0) end)
+    end
+    if not down then
+        releaseAttack(press)
+        return false,methodLabels[selected].." falhou"
+    end
+    local untilAt=os.clock()+CLICK_HOLD
+    repeat Run.Heartbeat:Wait() until os.clock()>=untilAt or not current(token)
+        or heldAttack~=press or preferences.method~=selected or tool.Parent~=c or not usableTree(lock.obj)
+    local up=releaseAttack(press)
+    return up,up and (methodLabels[selected].." enviado") or "soltar clique falhou"
+end
+local function walkPath(token,c,h,r,obj,part,path,waypoints,route)
+    local function arrived()
+        if route then return route.arrived() end
+        return nearTree(r,part)
+    end
+    goalCharacter=c
+    local index=1
+    local blocked=false
+    routeDescending=false
+    local connection=path.Blocked:Connect(function(i)
+        if i>=index then blocked=true end
+    end)
+    local lastJump=-math.huge
+    local function valid()
+        if route then return route.valid() end
+        return current(token) and me.Character==c and h.Health>0 and usableTree(obj) and part:IsDescendantOf(World)
+            and not (harvest and harvest.pending(token,c,r))
+    end
+    local function requestJump(force)
+        if os.clock()-lastJump<0.65 then return end
+        local state=h:GetState()
+        local grounded=h.FloorMaterial~=Enum.Material.Air
+        if not grounded and platform and supportY then
+            local foot=r.Position.Y-floorOffset(c,h,r)
+            grounded=math.abs(foot-supportY)<0.45 and math.abs(r.AssemblyLinearVelocity.Y)<2
+        end
+        if not grounded or state==Enum.HumanoidStateType.Jumping or state==Enum.HumanoidStateType.Freefall then return end
+        if not h:GetStateEnabled(Enum.HumanoidStateType.Jumping) then return end
+        lastJump=os.clock()
+        h.Jump=true
+        pcall(function() h:ChangeState(Enum.HumanoidStateType.Jumping) end)
+    end
+    local ok,result=pcall(function()
+        for i,wp in ipairs(waypoints) do
+            index=i
+            if not valid() then return false end
+            if arrived() then return true end
+            goal=wp.Position
+            if not route or route.harvest then setSprint(true) end
+            local jump=wp.Action==Enum.PathWaypointAction.Jump
+            if jump and wp.Position.Y>=r.Position.Y-floorOffset(c,h,r)-1.25 then requestJump(true) end
+            local bestDistance=math.huge
+            local progressAt=os.clock()
+            local offset=floorOffset(c,h,r)
+            local previous=waypoints[i-1]
+            local following=waypoints[i+1]
+            repeat
+                if not valid() then return false end
+                if arrived() then return true end
+                if blocked then return false end
+                local foot=r.Position-Vector3.new(0,offset,0)
+                local diff=wp.Position-foot
+                local flat=Vector3.new(diff.X,0,diff.Z)
+                local distance=flat.Magnitude+math.abs(diff.Y)*0.6
+                routeDescending=diff.Y < -1.25
+                goal=wp.Position
+                local passed=false
+                if previous and not jump and math.abs(diff.Y)<2.4 then
+                    local segment=wp.Position-previous.Position
+                    local horizontal=Vector3.new(segment.X,0,segment.Z)
+                    if horizontal.Magnitude>0.5 then
+                        local direction=horizontal.Unit
+                        local beyond=-flat:Dot(direction)
+                        local lateral=(flat+direction*beyond).Magnitude
+                        passed=beyond>=0 and beyond<=3 and lateral<=1.8
+                    end
+                end
+                -- Em descida, usa a direcao seguinte para sair da borda.
+                if routeDescending and flat.Magnitude<0.8 and following then
+                    local nextDelta=following.Position-foot
+                    local nextFlat=Vector3.new(nextDelta.X,0,nextDelta.Z)
+                    if nextFlat.Magnitude>0.8 and nextFlat.Magnitude<=6
+                        and following.Position.Y<=wp.Position.Y+1 then
+                        local direction=nextFlat.Unit*math.min(2,nextFlat.Magnitude)
+                        local p=rayParams(c)
+                        local wall=World:Raycast(r.Position,direction,p)
+                        local head=World:Raycast(r.Position+Vector3.new(0,1,0),direction,p)
+                        local landing=World:Raycast(r.Position+direction,Vector3.new(0,-(offset+14),0),p)
+                        if not wall and not head and landing and landing.Normal.Y>=0.45
+                            and landing.Position.Y<foot.Y-0.5 then
+                            goal=Vector3.new(r.Position.X+direction.X,wp.Position.Y,r.Position.Z+direction.Z)
+                        end
+                    end
+                end
+                local closeEnough=flat.Magnitude<(following and not jump and 1.7 or 1.15) and math.abs(diff.Y)<2.4
+                if closeEnough or passed then
+                    -- Em waypoint de salto, preserva o impulso rumo ao proximo.
+                    if jump and not routeDescending then requestJump(true) end
+                    break
+                end
+                if distance<bestDistance-0.25 then
+                    bestDistance=distance
+                    progressAt=os.clock()
+                end
+                local stalled=os.clock()-progressAt
+                if not routeDescending and (jump or diff.Y>1.2 or stalled>0.5) then
+                    if flat.Magnitude>0.25 then
+                        local dir=flat.Unit
+                        local p=rayParams(c)
+                        local low=World:Raycast(foot+Vector3.new(0,0.7,0),dir*math.min(3,flat.Magnitude+0.5),p)
+                        local high=World:Raycast(foot+Vector3.new(0,4.5,0),dir*math.min(3,flat.Magnitude+0.5),p)
+                        if jump or diff.Y>1.2 or (low and not high) then requestJump(true) end
+                    elseif jump or diff.Y>1.2 then requestJump(true) end
+                end
+                -- Recalcula cedo, mas concede tempo extra para saltar ou aterrissar.
+                local airborne=h.FloorMaterial==Enum.Material.Air
+                if stalled>((airborne or jump) and 3 or 1.8) then return false end
+                task.wait(0.035)
+            until false
+        end
+        return arrived()
+    end)
+    if not route or route.owns() then routeDescending=false end
+    connection:Disconnect()
+    path:Destroy()
+    if not ok then warn("[Kuro V118] rota:",result);return false end
+    return result
+end
+-- Fallback de travessia: somente caminhada horizontal normal sobre a
+-- plataforma existente, sem TP entre ilhas e sem elevar a plataforma no vazio.
+local function bridgeDestination(token,c,h,r,obj,part,route)
+    local function valid()
+        if route then return route.valid() end
+        return current(token) and me.Character==c and usableTree(obj)
+    end
+    if not valid() then return nil,"cancelado" end
+    if not platform or not platform.Parent or not supportY then
+        keepPlatform()
+        if not platform or not supportY then return nil,"sem plataforma" end
+    end
+    local offset=floorOffset(c,h,r)
+    local foot=r.Position.Y-offset
+    local p=rayParams(c)
+    local groundParams=rayParams(c)
+    local excluded=groundParams.FilterDescendantsInstances
+    table.insert(excluded,obj)
+    groundParams.FilterDescendantsInstances=excluded
+    local origin=r.Position
+    local horizontal=Vector3.new(part.Position.X-origin.X,0,part.Position.Z-origin.Z)
+    local distance=horizontal.Magnitude
+    if distance<3 then return nil,"alvo perto" end
+    -- Procura pontos de desembarque ANTES do tronco, inclusive a borda da ilha.
+    -- Nao exige que o caminho inteiro ate a arvore seja reto.
+    local forward=horizontal.Unit
+    local side=Vector3.new(-forward.Z,0,forward.X)
+    local best,bestScore
+    local maxDistance=math.min(distance+4,1200)
+    local lastReason="sem piso na altura de travessia"
+    for _,lateral in ipairs({0,6,-6,14,-14,25,-25}) do
+        local gap=false
+        local steps=math.ceil(maxDistance/5)
+        for i=1,steps do
+            if not valid() then return nil,"cancelado" end
+            local along=math.min(maxDistance,i*5)
+            local sample=origin+forward*along+side*lateral*math.min(1,along/20)
+            local hit=World:Raycast(Vector3.new(sample.X,foot+7,sample.Z),Vector3.new(0,-14,0),groundParams)
+            local floorOK=hit and hit.Normal.Y>=0.5 and math.abs(hit.Position.Y-foot)<=4
+            if not floorOK then
+                gap=true
+            elseif gap then
+                local dest=hit.Position+Vector3.new(0,offset,0)
+                local travel=Vector3.new(dest.X-origin.X,0,dest.Z-origin.Z)
+                local length=travel.Magnitude
+                -- Testa a linha em altura de corpo/cabeca; evita atravessar parede.
+                local high=World:Raycast(origin+Vector3.new(0,1,0),travel,p)
+                local mid=World:Raycast(origin,travel,p)
+                if not high and (not mid or mid.Distance>=length-3) then
+                    local remaining=Vector3.new(part.Position.X-dest.X,0,part.Position.Z-dest.Z).Magnitude
+                    if remaining<distance-2 then
+                        local score=length+remaining*1.2+math.abs(hit.Position.Y-foot)*2
+                        if not bestScore or score<bestScore then best,bestScore=dest,score end
+                    end
+                else lastReason="obstaculo na travessia" end
+            end
+        end
+    end
+    return best,best and "desembarque encontrado" or lastReason
+end
+local function walkBridge(token,c,h,r,obj,part,dest,route)
+    local function valid()
+        if route then return route.valid() end
+        return current(token) and me.Character==c and h.Health>0 and usableTree(obj) and part:IsDescendantOf(World)
+    end
+    local function arrived()
+        if route then return route.arrived() end
+        return nearTree(r,part)
+    end
+    if not valid() or not dest or not platform or not supportY then return false end
+    crossing=true
+    goalCharacter=c;goal=dest
+    if not route then releaseSprint() end
+    local best=math.huge
+    local progressAt=os.clock()
+    local lastJump=-math.huge
+    local success=false
+    local reason="sem progresso"
+    say("Travessia: "..obj.Name.." | "..math.floor((dest-r.Position).Magnitude).." studs")
+    while valid() and platform and platform.Parent and supportY do
+        if not route and harvest and harvest.pending(token,c,r) then break end
+        local offset=floorOffset(c,h,r)
+        local foot=r.Position.Y-offset
+        if foot<supportY-1.5 then reason="apoio perdido";break end
+        local flat=Vector3.new(dest.X-r.Position.X,0,dest.Z-r.Position.Z)
+        local distance=flat.Magnitude
+        local p=rayParams(c)
+        local ground=World:Raycast(r.Position,Vector3.new(0,-(offset+1.5),0),p)
+        if ground and ground.Normal.Y>=0.5 and (arrived() or distance<=2.5) then success=true;break end
+        if distance<0.6 then reason="sem piso no desembarque";break end
+        if distance<best-0.25 then best=distance;progressAt=os.clock() end
+        if os.clock()-progressAt>6 then break end
+        local direction=flat.Unit*math.min(2,distance)
+        local wall=World:Raycast(r.Position+Vector3.new(0,1,0),direction,p)
+        if wall then reason="parede";break end
+        local low=World:Raycast(Vector3.new(r.Position.X,foot+0.5,r.Position.Z),direction,p)
+        if low and h.FloorMaterial~=Enum.Material.Air and os.clock()-lastJump>0.7 then
+            lastJump=os.clock();h.Jump=true
+        end
+        task.wait(0.05)
+    end
+    if (route and route.owns()) or (not route and current(token)) then
+        crossing=false;goal=nil;goalCharacter=nil;releaseSprint()
+        if me.Character==c then h:Move(Vector3.zero,false) end
+        say(success and "Desembarque concluido. Calculando rota..." or ("Travessia: "..reason))
+    end
+    return success
+end
+local function navigate(token,c,h,r,obj,part,firstPath,firstPoints,bridge)
+    if bridge and not walkBridge(token,c,h,r,obj,part,bridge) then return false end
+    for attempt=1,3 do
+        if not current(token) or me.Character~=c or not usableTree(obj) or not part:IsDescendantOf(World)
+            or (harvest and harvest.pending(token,c,r)) then if firstPath then firstPath:Destroy() end;return false end
+        if nearTree(r,part) then if firstPath then firstPath:Destroy() end;return true end
+        goal=nil;goalCharacter=nil;releaseSprint()
+        h:Move(Vector3.zero,false)
+        say("Rota "..attempt.."/3: "..obj.Name.." | "..math.floor(Vector3.new(part.Position.X-r.Position.X,0,part.Position.Z-r.Position.Z).Magnitude).." studs")
+        local path,points
+        if attempt==1 and firstPath then path,points=firstPath,firstPoints;firstPath=nil
+        else path,points=approach(token,c,h,r,obj,part,attempt) end
+        if path then
+            if walkPath(token,c,h,r,obj,part,path,points) then return true end
+        end
+        if not current(token) or me.Character~=c then return false end
+        goal=nil;goalCharacter=nil;releaseSprint()
+        h:Move(Vector3.zero,false)
+        if attempt<3 then task.wait(0.05) end
+    end
+    if current(token) and usableTree(obj) and part:IsDescendantOf(World) and not (harvest and harvest.pending(token,c,r)) then
+        local dest=bridgeDestination(token,c,h,r,obj,part)
+        if dest and walkBridge(token,c,h,r,obj,part,dest) then
+            if nearTree(r,part) then return true end
+            local path,points=approach(token,c,h,r,obj,part,1)
+            if path then return walkPath(token,c,h,r,obj,part,path,points) end
+        end
+    end
+    return nearTree(r,part)
+end
+-- Seleciona o primeiro candidato em ordem de distancia com rota valida.
+-- Sem rota normal, tenta travessia sobre plataforma se o caminho for livre.
+local function selectReachable(token,c,h,r,candidates)
+    local lastFailure
+    for i,entry in ipairs(candidates) do
+        if not current(token) or me.Character~=c or h.Health<=0 or (harvest and harvest.pending(token,c,r)) then return nil end
+        local obj,part=entry.obj,entry.part
+        if usableTree(obj) and part:IsDescendantOf(World) then
+            say("Verificando "..i.."/"..#candidates..": "..obj.Name.." | "..math.floor(entry.distance).." studs")
+            if nearTree(r,part) then
+                -- Ainda exige linha livre ate a arvore para nao escolher atraves de parede.
+                local point=aimPoint(part,r)
+                local delta=point-r.Position
+                local hit=delta.Magnitude>0.05 and World:Raycast(r.Position,delta,rayParams(c))
+                if not hit or hit.Instance==part or hit.Instance==obj or hit.Instance:IsDescendantOf(obj) then
+                    return entry
+                end
+            end
+            local path,points=approach(token,c,h,r,obj,part,1)
+            if path then return entry,path,points end
+            if not current(token) then return nil end
+            -- Sem rota: tenta novamente depois, inclusive se a outra ilha se tornar acessivel.
+            local bridge,reason=bridgeDestination(token,c,h,r,obj,part)
+            if bridge then return entry,nil,nil,bridge end
+            lastFailure=obj.Name..": "..tostring(reason)
+            retryLater(obj,part,3)
+        end
+    end
+    return nil,nil,nil,nil,lastFailure
+end
+-- Apenas sinais de vida publicamente replicados no alvo/tronco.
+local function observedTreeHealth(obj,part)
+    for _,instance in ipairs({obj,part}) do
+        for _,name in ipairs({"Health","HP","CurrentHealth"}) do
+            local value=instance:GetAttribute(name)
+            if typeof(value)=="number" then return value,instance,name end
+            local child=instance:FindFirstChild(name)
+            if child and (child:IsA("NumberValue") or child:IsA("IntValue")) then
+                return child.Value,child,"Value"
+            end
+        end
+    end
+    return nil,nil,nil
+end
+-- Modulo em funcao propria para preservar o limite de registradores Luau.
+local function createHarvest()
+    local api={}
+    local lastScan=-math.huge
+    local firstScanAt
+    local pendingCrop
+    local batchToken
+    local fastPlant=false
+    local successfulLayers={}
+    local ignoredCrops=setmetatable({}, {__mode="k"})
+    local ignoredPlots={}
+    local registered={}
+    local lastRefresh=-math.huge
+    local lastScanWarning=-math.huge
+    local counts={known=0,ready=0,waiting=0,eligible=0}
+    local plotStates={}
+    local matureShapes={}
+    local observations={}
+    local probeStates={}
+    local groupSpacing=8
+    local groupHeight=4
+    local registryReady=false
+    local held
+    local aimName="KuroUniversalV118Harvest_"..tostring(me.UserId)
+    local aiming=false
+    local function norm(text)
+        return tostring(text or ""):lower():gsub("[^%w]","")
+    end
+    local function wheatName(text)
+        local n=norm(text)
+        return n=="wheat" or n=="wheatcrop" or n=="wheatplant" or n:match("^wheat%d+$")~=nil
+            or n=="trigo" or n:match("^trigo%d+$")~=nil
+            or n:match("^wheatlevel%d+$")~=nil or n:match("^wheatstage%d+$")~=nil
+            or n:match("^trigolevel%d+$")~=nil or n:match("^trigostage%d+$")~=nil
+    end
+    local function harvestText(text)
+        local n=norm(text)
+        return n:find("harvest",1,true)~=nil or n:find("colheita",1,true)~=nil
+            or n:find("colher",1,true)~=nil
+    end
+    local function seedName(tool)
+        local display=tool:FindFirstChild("DisplayName")
+        local name=norm(tool.Name)
+        local label=display and display:IsA("StringValue") and norm(display.Value) or ""
+        return (name:find("wheat",1,true) and name:find("seed",1,true))
+            or (label:find("wheat",1,true) and label:find("seed",1,true))
+            or (name:find("trigo",1,true) and name:find("semente",1,true))
+            or (label:find("trigo",1,true) and label:find("semente",1,true))
+    end
+    local function releaseKey()
+        local key=held;held=nil
+        if key and vim then pcall(function() vim:SendKeyEvent(false,key,false,game) end) end
+    end
+    function api.cleanup()
+        releaseKey()
+        if aiming then
+            aiming=false
+            Run:UnbindFromRenderStep(aimName)
+        end
+    end
+    local function alive(token,c)
+        local h=c and c:FindFirstChildOfClass("Humanoid")
+        return current(token) and me.Character==c and h and h.Health>0
+    end
+    local function partOf(obj)
+        if obj:IsA("BasePart") then return obj end
+        if obj:IsA("Model") then return obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart",true) end
+    end
+    local function namedCrop(part)
+        local node=part
+        for _=1,5 do
+            if not node or node==World then break end
+            if (node:IsA("Model") or node:IsA("BasePart")) and wheatName(node.Name) then return node end
+            node=node.Parent
+        end
+    end
+    local function textVisible(obj)
+        local node=obj
+        while node do
+            if node:IsA("GuiObject") and not node.Visible then return false end
+            if node:IsA("LayerCollector") then return node.Enabled end
+            node=node.Parent
+        end
+        return false
+    end
+    local function guiSaysHarvest(root)
+        local wheat,action=false,false
+        if not root then return false end
+        for _,v in ipairs(root:GetDescendants()) do
+            if (v:IsA("TextLabel") or v:IsA("TextButton")) and textVisible(v) then
+                local text=v.Text:lower()
+                if text:match("^%s*wheat%s*$") or text:match("^%s*trigo%s*$") then wheat=true end
+                if harvestText(text) and text:match("%[%s*f%s*%]") then action=true end
+            end
+            if wheat and action then return true end
+        end
+        return false
+    end
+    local function plotKey(pos)
+        -- Altura da planta muda durante crescimento; usa apenas X/Z.
+        return math.floor(pos.X/1.5+0.5)..":"..math.floor(pos.Z/1.5+0.5)
+    end
+    local function register(instance)
+        if instance:FindFirstAncestorWhichIsA("Tool") then return end
+        if (instance:IsA("Model") or instance:IsA("BasePart")) and wheatName(instance.Name) then
+            -- Usa a cultura inteira, nao cada peca de trigo do mesmo modelo.
+            local parent=instance.Parent
+            while parent and parent~=World do
+                if parent:IsA("Model") and wheatName(parent.Name) then
+                    registered[parent]=true
+                    return
+                end
+                parent=parent.Parent
+            end
+            registered[instance]=true
+        end
+    end
+    connect(World.DescendantAdded,register)
+    connect(World.DescendantRemoving,function(instance) registered[instance]=nil end)
+    local function initRegistry()
+        if registryReady and os.clock()-lastRefresh<15 then return end
+        for _,instance in ipairs(World:GetDescendants()) do register(instance) end
+        registryReady=true
+        lastRefresh=os.clock()
+    end
+    function api.summary()
+        return string.format("Trigo: %d/%d prontos | grupos %d/%d",
+            counts.ready,counts.known,counts.readyGroups or 0,counts.groups or 0)
+            .." | verificar: "..tostring(counts.probeGroups or 0)
+            .."\nCrescendo: "..tostring(counts.growing or 0).." | espera: "..tostring(counts.cooldown or 0)
+            .." | pendente: "..tostring(counts.unplanted or 0)
+            .."\nNiveis: "..(counts.stageSummary or "--")
+    end
+    local function stageInfo(obj)
+        local values={}
+        local function add(name,value)
+            local n=tonumber(value)
+            if n and n%1==0 and n>=0 and n<=10000 then values[norm(name)]=n end
+        end
+        for name,value in pairs(obj:GetAttributes()) do
+            if type(value)=="number" or type(value)=="string" then add(name,value) end
+        end
+        for _,child in ipairs(obj:GetChildren()) do
+            if child:IsA("IntValue") or child:IsA("NumberValue") or child:IsA("StringValue") then add(child.Name,child.Value) end
+        end
+        for _,key in ipairs({"growthlevel","growthstage","stage","level"}) do
+            if values[key]~=nil then
+                local maximum=values["max"..key] or values["final"..key]
+                if not maximum then
+                    if key=="growthlevel" then maximum=values.maxlevel or values.finallevel
+                    elseif key=="growthstage" then maximum=values.maxstage or values.finalstage end
+                end
+                return values[key],key,maximum
+            end
+        end
+        local name=norm(obj.Name)
+        local level=name:match("level(%d+)$")
+        if level then return tonumber(level),"namelevel",nil end
+        local stage=name:match("stage(%d+)$")
+        if stage then return tonumber(stage),"namestage",nil end
+        return nil,nil,nil
+    end
+    local function learnMature(entry)
+        local changed=false
+        if entry.shape then
+            matureShapes[entry.shape]=true
+            local shapes=preferences.harvestStages.shapes
+            if not shapes[entry.shape] and #entry.shape<=8192 then
+                local n=0
+                for _ in pairs(shapes) do n+=1 end
+                if n<32 then shapes[entry.shape]=true;changed=true end
+            end
+        end
+        if entry.stage~=nil and entry.stageKey then
+            local profile=preferences.harvestStages.levels
+            if profile[entry.stageKey]~=entry.stage then
+                profile[entry.stageKey]=entry.stage
+                changed=true
+                warn("[Kuro V118] Nivel de trigo maduro confirmado:",entry.stageKey,entry.stage)
+            end
+        end
+        if changed then save() end
+    end
+    local function growthInfo(obj)
+        local ready=obj:GetAttribute("CanHarvest")==true or obj:GetAttribute("IsMature")==true
+        local growing=obj:GetAttribute("CanHarvest")==false or obj:GetAttribute("IsMature")==false
+            or obj:GetAttribute("Growing")==true or obj:GetAttribute("Harvested")==true
+        local prompt
+        local disabledPrompt=false
+        local pieces={}
+        local function addPart(part)
+            local v=part.Size
+            table.insert(pieces,string.format("%s:%.2f,%.2f,%.2f",part.Name,v.X,v.Y,v.Z))
+        end
+        if obj:IsA("BasePart") then addPart(obj) end
+        for _,desc in ipairs(obj:GetDescendants()) do
+            if desc:IsA("BasePart") then addPart(desc)
+            elseif desc:IsA("ProximityPrompt") and desc.KeyboardKeyCode==Enum.KeyCode.F
+                and harvestText(desc.ActionText) then
+                if desc.Enabled then prompt=desc;ready=true else disabledPrompt=true end
+            elseif desc:IsA("BillboardGui") and desc.Enabled and guiSaysHarvest(desc) then ready=true end
+        end
+        table.sort(pieces)
+        -- Prompt desativado pode depender da distancia/mira, nao do crescimento.
+        -- Somente atributos explicitos bloqueiam como imaturo.
+        local stage,stageKey,maximum=stageInfo(obj)
+        return ready and not growing,growing,prompt,#pieces>0 and table.concat(pieces,"|") or nil,stage,stageKey,maximum
+    end
+    local function cropAvailable(obj,part)
+        return obj and part and obj:IsDescendantOf(World) and part:IsDescendantOf(World)
+            and obj:GetAttribute("Harvested")~=true and obj:GetAttribute("CanHarvest")~=false
+            and obj:GetAttribute("IsMature")~=false and obj:GetAttribute("Growing")~=true
+    end
+    local function scan(c,r)
+        if not vim or UIS:GetFocusedTextBox() then return nil end
+        initRegistry()
+        if not firstScanAt then firstScanAt=os.clock() end
+        -- Recupera a descoberta espacial da V87 como complemento, nao limite.
+        -- O registro global continua incluindo culturas mais distantes.
+        local params=OverlapParams.new()
+        params.FilterType=Enum.RaycastFilterType.Exclude
+        params.FilterDescendantsInstances=platform and {c,platform} or {c}
+        params.MaxParts=0
+        for _,part in ipairs(World:GetPartBoundsInRadius(r.Position,50,params)) do
+            local obj=namedCrop(part)
+            if obj then register(obj) end
+        end
+        counts={known=0,ready=0,waiting=0,eligible=0}
+        local entries={}
+        for obj in pairs(registered) do
+            if not obj:IsDescendantOf(World) then
+                registered[obj]=nil
+            else
+                local anchor=partOf(obj)
+                if anchor then
+                    local key=plotKey(anchor.Position)
+                    local state=plotStates[key]
+                    counts.known+=1
+                    local ok,ready,growing,prompt,shape,stage,stageKey,maximum=pcall(growthInfo,obj)
+                    if not ok then
+                        if os.clock()-lastScanWarning>5 then
+                            lastScanWarning=os.clock()
+                            warn("[Kuro V118] estado do trigo:",ready)
+                        end
+                        continue
+                    end
+                    local learned=stageKey and preferences.harvestStages.levels[stageKey]
+                    local finalStage=maximum or learned
+                    local stageReady=stage~=nil and finalStage~=nil and stage==finalStage
+                    local stageImmature=stage~=nil and ((finalStage~=nil and stage~=finalStage) or (finalStage==nil and stage<=2))
+                    local shapeReady=shape~=nil and (matureShapes[shape]==true or preferences.harvestStages.shapes[shape]==true) and not growing
+                    local knownMature=not growing and (ready or stageReady or (shapeReady and not stageImmature))
+                    if stage~=nil then
+                        counts.stages=counts.stages or {}
+                        local label=tostring(stage).."/"..tostring(finalStage or "?")
+                        counts.stages[label]=(counts.stages[label] or 0)+1
+                    end
+                    if knownMature then counts.ready+=1 end
+                    local eligible=cropAvailable(obj,anchor) and not growing and (not stageImmature or ready)
+                    local canProbe=eligible
+                    local observation=observations[key]
+                    if not observation or observation.stage~=stage or observation.shape~=shape then
+                        local initial=not observation and not state and os.clock()-firstScanAt<=8
+                        observation={stage=stage,shape=shape,since=os.clock(),initial=initial}
+                        observations[key]=observation
+                    end
+                    -- Uma plantacao existente ao iniciar pode estar madura sem
+                    -- sinais a distancia. Permite verificar imediatamente uma vez.
+                    -- Mudanca de fase posterior nao recebe essa excecao.
+                    -- A janela de 8s serve para descobrir culturas iniciais,
+                    -- nao para expirar a visita antes de o worker chegar.
+                    local initialProbe=observation.initial and not state and not stageImmature
+                        and not probeStates[key]
+                    if not knownMature and not initialProbe and os.clock()-observation.since<35 then canProbe=false end
+                    if growing or (stageImmature and not ready) then counts.growing=(counts.growing or 0)+1 end
+                    local probe=probeStates[key]
+                    if probe and os.clock()<probe.nextAt and not knownMature then
+                        canProbe=false
+                        counts.cooldown=(counts.cooldown or 0)+1
+                    end
+                    if state then
+                        -- Depois de colher/plantar, somente estado positivo que
+                        -- mudou ou geometria madura previamente confirmada libera.
+                        if growing or not knownMature then state.sawNotReady=true end
+                        if shape and state.shape and shape~=state.shape then state.sawChangedShape=true end
+                        if state.kind=="replant_pending" then
+                            eligible=false;canProbe=false
+                            counts.unplanted=(counts.unplanted or 0)+1
+                        elseif state.kind=="replanted" then
+                            local transitioned=knownMature and state.sawNotReady
+                            local regrown=knownMature and state.matureShape and state.sawChangedShape and shape==state.matureShape
+                            eligible=eligible and (transitioned or regrown)
+                            -- Nunca verifica por simples mudanca de geometria apos replantar.
+                            canProbe=eligible and knownMature
+                        else
+                            eligible=eligible and knownMature
+                            canProbe=canProbe and (knownMature or os.clock()-observation.since>=35)
+                        end
+                    end
+                    local free=(ignoredCrops[obj] or 0)<=os.clock() and (ignoredPlots[key] or 0)<=os.clock()
+                    eligible=eligible and free
+                    canProbe=canProbe and free
+                    if eligible then counts.eligible+=1 else counts.waiting+=1 end
+                    table.insert(entries,{obj=obj,part=anchor,prompt=prompt,key=key,shape=shape,
+                        ready=ready,mature=knownMature,eligible=eligible,canProbe=canProbe,pos=anchor.Position,
+                        stage=stage,stageKey=stageKey,maximum=maximum})
+                end
+            end
+        end
+        local labels={}
+        for label,n in pairs(counts.stages or {}) do table.insert(labels,label.."x"..n) end
+        table.sort(labels)
+        counts.stageSummary=#labels>0 and table.concat(labels," ") or "nao replicados"
+        -- Componentes conectados por proximidade horizontal e nivel do solo.
+        -- Plantas ainda crescendo participam do grupo e impedem a partida.
+        local buckets={}
+        local function cell(x,z) return x..":"..z end
+        for i,entry in ipairs(entries) do
+            local x,z=math.floor(entry.pos.X/groupSpacing),math.floor(entry.pos.Z/groupSpacing)
+            entry.cx,entry.cz=x,z
+            local key=cell(x,z)
+            buckets[key]=buckets[key] or {}
+            table.insert(buckets[key],i)
+        end
+        local visited={}
+        local best,bestScore,bestConfirmed
+        counts.groups=0;counts.readyGroups=0;counts.probeGroups=0
+        for i=1,#entries do
+            if not visited[i] then
+                local queue={i}
+                visited[i]=true
+                local head=1
+                local group={}
+                local allReady=true
+                local allProbe=true
+                local nearestEntry,nearestDistance
+                while head<=#queue do
+                    local entry=entries[queue[head]]
+                    head+=1
+                    table.insert(group,entry)
+                    if not entry.eligible or not entry.mature then allReady=false end
+                    if not entry.canProbe then allProbe=false end
+                    local distance=(entry.pos-r.Position).Magnitude
+                    if not nearestDistance or distance<nearestDistance then nearestEntry,nearestDistance=entry,distance end
+                    for x=entry.cx-1,entry.cx+1 do
+                        for z=entry.cz-1,entry.cz+1 do
+                            for _,j in ipairs(buckets[cell(x,z)] or {}) do
+                                if not visited[j] then
+                                    local delta=entries[j].pos-entry.pos
+                                    if math.abs(delta.Y)<=groupHeight
+                                        and Vector3.new(delta.X,0,delta.Z).Magnitude<=groupSpacing then
+                                        visited[j]=true;table.insert(queue,j)
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+                counts.groups+=1
+                -- Se o jogo nao replica maturidade longe do personagem,
+                -- permite uma visita de verificacao sem colher nada.
+                if allReady or allProbe then
+                    if allReady then counts.readyGroups+=1 else counts.probeGroups+=1 end
+                    local score=nearestDistance
+                    if not bestScore or (allReady and not bestConfirmed) or (allReady==bestConfirmed and score<bestScore) then
+                        best,bestScore,bestConfirmed=nearestEntry,score,allReady
+                        best.batch=group
+                        best.needsProbe=not allReady
+                    end
+                end
+            end
+        end
+        return best
+    end
+    function api.startup()
+        lastScan=-math.huge
+        pendingCrop=nil
+        lastRefresh=-math.huge
+    end
+    function api.pending(token,c,r)
+        if not alive(token,c) or batchToken==token then return false end
+        local tool=equipped(c)
+        if not tool or seedName(tool) then pendingCrop=nil;return false end
+        -- Conserva o lote encontrado ate o worker assumir; nao perde a
+        -- prioridade por uma nova leitura enquanto a arvore esta na mira.
+        if pendingCrop and pendingCrop.token==token and cropAvailable(pendingCrop.obj,pendingCrop.part) then return true end
+        pendingCrop=nil
+        if os.clock()-lastScan>=0.8 then
+            lastScan=os.clock()
+            local ok,value=pcall(scan,c,r)
+            if ok and value then value.token=token;pendingCrop=value end
+            if not ok and os.clock()-lastScanWarning>5 then
+                lastScanWarning=os.clock()
+                warn("[Kuro V118] busca trigo:",value)
+                counts={known=0,ready=0,waiting=0,eligible=0}
+            end
+        end
+        return pendingCrop and cropAvailable(pendingCrop.obj,pendingCrop.part) or false
+    end
+    -- Monitor independente da mira/corte e dos waypoints das arvores.
+    connect(Run.Heartbeat,function()
+        if not running or not active or category~="trees" or batchToken==generation then return end
+        if os.clock()-lastScan<0.8 then return end
+        local c,h,r=character()
+        if c and h and r and h.Health>0 then api.pending(generation,c,r) end
+    end)
+    local function tap(token,c,key,duration)
+        if not alive(token,c) or not vim or UIS:GetFocusedTextBox() then return false end
+        held=key
+        local ok=pcall(function() vim:SendKeyEvent(true,key,false,game) end)
+        local deadline=os.clock()+duration
+        repeat Run.Heartbeat:Wait() until os.clock()>=deadline or not alive(token,c) or held~=key
+        if held==key then releaseKey() end
+        return ok and alive(token,c)
+    end
+    local function aim(token,c,position)
+        api.cleanup()
+        if not alive(token,c) or not World.CurrentCamera then return false end
+        -- Mesmo controlador de camera utilizado em ARVORES; reaplica ao
+        -- equipar sementes, pois alguns jogos alteram o zoom/camera da Tool.
+        if not travelCamera(true) then return false end
+        aiming=true
+        Run:BindToRenderStep(aimName,Enum.RenderPriority.Camera.Value+2,function()
+            if not alive(token,c) then return end
+            if me.CameraMode~=Enum.CameraMode.LockFirstPerson then travelCamera(true) end
+            local camera=World.CurrentCamera
+            if camera and (position-camera.CFrame.Position).Magnitude>0.1 then
+                camera.CFrame=CFrame.lookAt(camera.CFrame.Position,position)
+            end
+        end)
+        return true
+    end
+    local function inventory(c)
+        local result={}
+        for _,container in ipairs({c,me:FindFirstChildOfClass("Backpack") or false}) do
+            if container then
+                for _,tool in ipairs(container:GetChildren()) do
+                    if tool:IsA("Tool") then table.insert(result,tool) end
+                end
+            end
+        end
+        return result
+    end
+    local function amount(tool)
+        local v=tool:FindFirstChild("Amount")
+        if v and (v:IsA("IntValue") or v:IsA("NumberValue")) then return v.Value end
+        local n=tool:GetAttribute("Amount")
+        return type(n)=="number" and n or nil
+    end
+    local function seeds(c)
+        local result,total={},0
+        for _,tool in ipairs(inventory(c)) do
+            if seedName(tool) then
+                local n=amount(tool)
+                if n==nil or n>0 then table.insert(result,tool);total+=n or 1 end
+            end
+        end
+        return result,total
+    end
+    local keys={Enum.KeyCode.One,Enum.KeyCode.Two,Enum.KeyCode.Three,Enum.KeyCode.Four,Enum.KeyCode.Five,Enum.KeyCode.Six,Enum.KeyCode.Seven,Enum.KeyCode.Eight,Enum.KeyCode.Nine}
+    -- Cache de slot por nome; sempre confirma a instancia exata antes de usar.
+    local slotCache={}
+    local function selectTool(token,c,item)
+        if not item or not alive(token,c) then return false end
+        local function stable()
+            if equipped(c)~=item then return false end
+            local deadline=os.clock()+(seedName(item) and (fastPlant and 0.30 or 0.45) or 0.12)
+            repeat
+                if not alive(token,c) or equipped(c)~=item then return false end
+                Run.Heartbeat:Wait()
+            until os.clock()>=deadline
+            return alive(token,c) and equipped(c)==item
+        end
+        if stable() then return true end
+        local function trySlot(key)
+            if not alive(token,c) or not table.find(inventory(c),item) then return false end
+            if equipped(c)~=item then
+                if not tap(token,c,key,0.10) then return false end
+            end
+            local deadline=os.clock()+0.25
+            repeat
+                if not alive(token,c) then return false end
+                if equipped(c)==item and stable() then
+                    slotCache[item.Name]=key
+                    return true
+                end
+                Run.Heartbeat:Wait()
+            until os.clock()>=deadline
+            return false
+        end
+        local cached=slotCache[item.Name]
+        if cached then
+            if trySlot(cached) then return true end
+            slotCache[item.Name]=nil
+        end
+        for _,key in ipairs(keys) do
+            if not alive(token,c) or not table.find(inventory(c),item) then return false end
+            if key~=cached and trySlot(key) then return true end
+        end
+        return false
+    end
+    local function walkToCrop(token,c,h,r,entry)
+        local obj,part,prompt=entry.obj,entry.part,entry.prompt
+        local deadline=os.clock()+20
+        local function owns() return alive(token,c) end
+        local function valid()
+            return owns() and os.clock()<deadline and cropAvailable(obj,part)
+        end
+        local function arrived()
+            if not valid() then return false end
+            local delta=part.Position-r.Position
+            local range=prompt and math.min(5,prompt.MaxActivationDistance) or 4.5
+            if delta.Magnitude>range then return false end
+            local hit=delta.Magnitude>0.1 and World:Raycast(r.Position,delta,rayParams(c))
+            return not hit or hit.Instance==part or hit.Instance==obj or hit.Instance:IsDescendantOf(obj)
+        end
+        local route={valid=valid,owns=owns,arrived=arrived,harvest=true}
+        for attempt=1,3 do
+            if not valid() then return false end
+            if arrived() then return true end
+            say("COLHEITA: indo ate Wheat | "..math.floor((part.Position-r.Position).Magnitude).." studs")
+            local path,points=approach(token,c,h,r,obj,part,attempt,route)
+            if path and walkPath(token,c,h,r,obj,part,path,points,route) then return true end
+            if not owns() then return false end
+            goal=nil;goalCharacter=nil;releaseSprint();h:Move(Vector3.zero,false)
+            if arrived() then return true end
+            task.wait(0.05)
+        end
+        return arrived()
+    end
+    local function interactionReady(token,c,r,entry)
+        local obj,part,prompt=entry.obj,entry.part,entry.prompt
+        if not alive(token,c) or not cropAvailable(obj,part) then return false end
+        -- O centro do modelo pode estar vazio entre os caules. Testa
+        -- pontos de pecas reais, em vez de insistir no mesmo ponto.
+        local points={part.Position}
+        local parts={}
+        for _,desc in ipairs(obj:GetDescendants()) do
+            if desc:IsA("BasePart") and desc.CanQuery and desc.Transparency<0.95 then
+                table.insert(parts,desc)
+            end
+        end
+        table.sort(parts,function(a,b) return (a.Position-r.Position).Magnitude<(b.Position-r.Position).Magnitude end)
+        for i=1,math.min(6,#parts) do
+            table.insert(points,parts[i].Position)
+        end
+        for _,pos in ipairs(points) do
+            if not alive(token,c) or not cropAvailable(obj,part) then break end
+            if not aim(token,c,pos) then break end
+            Run.RenderStepped:Wait()
+            Run.RenderStepped:Wait()
+            local cam=World.CurrentCamera
+            if cam then
+                local x,y=math.floor(cam.ViewportSize.X/2+0.5),math.floor(cam.ViewportSize.Y/2+0.5)
+                pcall(function() vim:SendMouseMoveEvent(x,y,game) end)
+            end
+            local deadline=os.clock()+(#points==1 and 1.2 or 0.32)
+            repeat
+                if not alive(token,c) or not cropAvailable(obj,part) then break end
+                local dist=(part.Position-r.Position).Magnitude
+                local _,_,livePrompt=growthInfo(obj)
+                prompt=livePrompt or prompt
+                local ready=false
+                if prompt and prompt.Parent and prompt.Enabled and dist<=prompt.MaxActivationDistance then
+                    ready=true
+                elseif dist<=5 then
+                    local camera=World.CurrentCamera
+                    if camera then
+                        local ray=camera:ViewportPointToRay(camera.ViewportSize.X/2,camera.ViewportSize.Y/2)
+                        local params=rayParams(c)
+                        params.RespectCanCollide=false
+                        local hit=World:Raycast(ray.Origin,ray.Direction*30,params)
+                        local targetHit=hit and (hit.Instance==part or hit.Instance==obj or hit.Instance:IsDescendantOf(obj))
+                        ready=targetHit and guiSaysHarvest(me:FindFirstChildOfClass("PlayerGui")) or false
+                    end
+                    if not ready then
+                        for _,desc in ipairs(obj:GetDescendants()) do
+                            if desc:IsA("BillboardGui") and desc.Enabled and guiSaysHarvest(desc) then ready=true;break end
+                        end
+                    end
+                end
+                if ready then entry.prompt=prompt;return alive(token,c) end
+                task.wait(0.035)
+            until os.clock()>=deadline
+        end
+        api.cleanup()
+        return false
+    end
+    local function checkCrop(token,c,h,r,entry)
+        -- Primeira pessoa durante a verificacao, tal como no corte de arvores.
+        if not travelCamera(true) then return false end
+        local ready=interactionReady(token,c,r,entry)
+        if ready then return true end
+        if not alive(token,c) then return false end
+        -- Se o primeiro ponto nao expuser F, tenta uma aproximacao mais proxima.
+        local obj,part=entry.obj,entry.part
+        local function valid()
+            return alive(token,c) and cropAvailable(obj,part)
+        end
+        local route={valid=valid,owns=function() return alive(token,c) end,harvest=true}
+        route.arrived=function()
+            return valid() and (part.Position-r.Position).Magnitude<=3.2
+        end
+        travelCamera()
+        if not route.arrived() then
+            local path,points=approach(token,c,h,r,obj,part,2,route)
+            if path then walkPath(token,c,h,r,obj,part,path,points,route) end
+            if not alive(token,c) then return false end
+            stopWalk()
+        end
+        if not travelCamera(true) then return false end
+        return interactionReady(token,c,r,entry)
+    end
+    -- Coordenadas de viewport para VIM. Protege tanto a coordenada bruta
+    -- quanto a variante com inset; nunca clica dentro do painel do controlador.
+    local function safeCursor(x,y)
+        local cam=World.CurrentCamera
+        if not cam or UIS:GetFocusedTextBox() or x<8 or y<8
+            or x>cam.ViewportSize.X-8 or y>cam.ViewportSize.Y-8 then return false end
+        local inset=Vector2.zero
+        pcall(function() inset=game:GetService("GuiService"):GetGuiInset() end)
+        local function inPanel(px,py)
+            if not gui.Enabled or not frame.Visible then return false end
+            local p,z=frame.AbsolutePosition,frame.AbsoluteSize
+            return px>=p.X-6 and px<=p.X+z.X+6 and py>=p.Y-6 and py<=p.Y+z.Y+6
+        end
+        local positions={Vector2.new(x,y),Vector2.new(x-inset.X,y-inset.Y),Vector2.new(x+inset.X,y+inset.Y)}
+        for _,pos in ipairs(positions) do
+            if inPanel(pos.X,pos.Y) then return false end
+            local pg=me:FindFirstChildOfClass("PlayerGui")
+            if pg then
+                local ok,objects=pcall(function() return pg:GetGuiObjectsAtPosition(pos.X,pos.Y) end)
+                if ok then
+                    for _,item in ipairs(objects) do
+                        if item:IsA("GuiButton") or item:IsA("TextBox") or item:IsA("ScrollingFrame")
+                            or item:IsA("Frame") and item.Active then return false end
+                    end
+                end
+            end
+        end
+        return true
+    end
+    -- Aproxima por cima do canteiro quando ha piso continuo e livre.
+    -- Sem TP, sem atravessar degraus; conserva a rota normal como alternativa.
+    local function stepToPlot(token,c,h,r,entry)
+        local part=entry.part
+        if not part:IsDescendantOf(World) then return end
+        local delta=Vector3.new(part.Position.X-r.Position.X,0,part.Position.Z-r.Position.Z)
+        if delta.Magnitude<=1.4 or delta.Magnitude>5 then return end
+        local offset=floorOffset(c,h,r)
+        local foot=r.Position.Y-offset
+        local p=rayParams(c)
+        local travel=delta.Unit*(delta.Magnitude-1.2)
+        local dest=r.Position+travel
+        for d=0,travel.Magnitude,0.8 do
+            local pos=r.Position+travel.Unit*d
+            local ground=World:Raycast(pos+Vector3.new(0,1,0),Vector3.new(0,-(offset+2),0),p)
+            if not ground or ground.Normal.Y<0.5 or math.abs(ground.Position.Y-foot)>0.65 then return end
+        end
+        if World:Blockcast(CFrame.new(r.Position),Vector3.new(1.8,2,1.8),travel,p) then return end
+        goalCharacter=c;goal=dest
+        local deadline=os.clock()+1
+        while alive(token,c) and cropAvailable(entry.obj,part) and os.clock()<deadline do
+            if Vector3.new(dest.X-r.Position.X,0,dest.Z-r.Position.Z).Magnitude<=0.45 then break end
+            Run.Heartbeat:Wait()
+        end
+        if alive(token,c) then goal=nil;goalCharacter=nil;h:Move(Vector3.zero,false) end
+    end
+    local function harvestOne(token,c,h,r,entry,original,mode)
+        local obj,part,prompt=entry.obj,entry.part,entry.prompt
+        local pos=part.Position
+        local key=entry.key or plotKey(pos)
+        ignoredCrops[obj]=os.clock()+20
+        ignoredPlots[key]=os.clock()+20
+        -- Guarda a forma observada antes de qualquer F, inclusive tentativa sem sucesso.
+        plotStates[key]={kind="checked",shape=entry.shape,wasReady=entry.ready}
+        -- Guarda o solo antes da cultura desaparecer; nao planta em outro local.
+        local p=rayParams(c)
+        local exclude=p.FilterDescendantsInstances
+        table.insert(exclude,obj)
+        p.FilterDescendantsInstances=exclude
+        local ground=World:Raycast(pos+Vector3.new(0,2,0),Vector3.new(0,-10,0),p)
+        if not ground or ground.Normal.Y<0.5 then return "Solo do trigo nao confirmado." end
+        local soil=ground.Position
+        local beforeSeeds,before=seeds(c)
+        if mode and mode.enabled and #beforeSeeds>0 then
+            local seed=table.find(beforeSeeds,equipped(c)) and equipped(c) or beforeSeeds[1]
+            if not (mode.seed==seed and equipped(c)==seed) and not selectTool(token,c,seed) then
+                return "Sementes nao confirmadas na hotbar."
+            end
+            mode.seed=seed
+        end
+        if mode and mode.enabled then stepToPlot(token,c,h,r,entry) end
+        if not checkCrop(token,c,h,r,entry) then
+            return "Wheat sem F Harvest disponivel."
+        end
+        local _,_,freshPrompt,freshShape,stage,stageKey,maximum=growthInfo(obj)
+        prompt=freshPrompt or prompt
+        entry.shape=freshShape or entry.shape
+        entry.stage=stage;entry.stageKey=stageKey;entry.maximum=maximum
+        local fast=mode and mode.enabled
+        local hold=prompt and math.max(fast and 0.07 or 0.12,prompt.HoldDuration+0.05) or (fast and 0.07 or 0.12)
+        if hold>2 or not alive(token,c) or not part:IsDescendantOf(World) then api.cleanup();return "Colheita cancelada." end
+        -- Registra a pendencia ANTES de F: mesmo resposta tardia nao
+        -- permite abandonar um solo possivelmente colhido.
+        local state={kind="replant_pending",shape=entry.shape,matureShape=entry.shape,
+            wasReady=entry.ready,sawNotReady=false,sawChangedShape=false,
+            soil=soil,oldCrop=obj,stage=entry.stage,original=original}
+        plotStates[key]=state
+        say(fast and "COLHEITA RAPIDA: F + clique" or "COLHEITA: Wheat | F")
+        local sent=tap(token,c,Enum.KeyCode.F,hold)
+        if not sent then api.cleanup();return "F nao enviado." end
+        local seedList,after
+        local confirmed=false
+        local deadline=os.clock()+4
+        local pulses=1
+        local nextPulse=os.clock()+0.18
+        repeat
+            if not alive(token,c) then return "Cancelado." end
+            seedList,after=seeds(c)
+            confirmed=after>before or not obj:IsDescendantOf(World)
+                or obj:GetAttribute("Harvested")==true
+            if confirmed and #seedList>0 then break end
+            -- Pulsos F adicionais apenas no mesmo trigo ainda presente,
+            -- dentro do alcance, sob a mira e com Harvest disponivel.
+            if fast and not confirmed and pulses<3 and os.clock()>=nextPulse
+                and cropAvailable(obj,part) and (part.Position-r.Position).Magnitude<=5 then
+                local cam=World.CurrentCamera
+                if cam and me.CameraMode==Enum.CameraMode.LockFirstPerson then
+                    local ray=cam:ViewportPointToRay(cam.ViewportSize.X/2,cam.ViewportSize.Y/2)
+                    local params=rayParams(c);params.RespectCanCollide=false
+                    local hit=World:Raycast(ray.Origin,ray.Direction*30,params)
+                    local targetHit=hit and (hit.Instance==part or hit.Instance==obj or hit.Instance:IsDescendantOf(obj))
+                    local _,_,livePrompt=growthInfo(obj)
+                    local ready=livePrompt and livePrompt.Parent and livePrompt.Enabled
+                        and (part.Position-r.Position).Magnitude<=livePrompt.MaxActivationDistance
+                    if targetHit and (ready or guiSaysHarvest(me:FindFirstChildOfClass("PlayerGui"))) then
+                        pulses+=1
+                        if not tap(token,c,Enum.KeyCode.F,hold) then return "F adicional incerto.",false end
+                    end
+                end
+                nextPulse=os.clock()+0.18
+            end
+            Run.Heartbeat:Wait()
+        until os.clock()>=deadline
+        if not confirmed then api.cleanup();return "F enviado, colheita incerta; verifique o solo.",false end
+        -- Troca para a mira do solo antes de equipar sementes.
+        if not aim(token,c,soil+Vector3.new(0,0.05,0)) then return "Camera de plantio indisponivel.",false end
+        learnMature(entry)
+        local clicked=false
+        local usedLayer
+        local function plantResult(message,confirmed)
+            confirmed=confirmed==true and clicked
+            if confirmed then
+                state.kind="replanted"
+                fastPlant=true
+                if usedLayer then successfulLayers[usedLayer]=true end
+            else
+                fastPlant=false
+                if usedLayer then successfulLayers[usedLayer]=nil end
+            end
+            return message,confirmed
+        end
+        local function soilRegion(hit)
+            if not hit or hit.Normal.Y<0.5 then return false end
+            local d=hit.Position-soil
+            return Vector3.new(d.X,0,d.Z).Magnitude<=0.85 and math.abs(d.Y)<=0.9
+        end
+        local function soilSurface(point)
+            -- Mantem o local original, nao a identidade da peca. A
+            -- superficie de plantio pode ser um collider ou uma camada.
+            local params=rayParams(c)
+            local hit=World:Raycast(point+Vector3.new(0,4,0),Vector3.new(0,-8,0),params)
+            if soilRegion(hit) then return hit end
+        end
+        local function soilCandidates()
+            local result={}
+            for _,offset in ipairs({Vector3.zero,Vector3.new(0.32,0,0),Vector3.new(-0.32,0,0),
+                Vector3.new(0,0,0.32),Vector3.new(0,0,-0.32)}) do
+                local hit=soilSurface(soil+offset)
+                if hit then table.insert(result,hit) end
+            end
+            return result
+        end
+        local function aimPlant(seed)
+            local candidates=soilCandidates()
+            if #candidates==0 then
+                local untilAt=os.clock()+1.2
+                repeat
+                    if not alive(token,c) then return nil,"cancelado" end
+                    Run.Heartbeat:Wait()
+                    candidates=soilCandidates()
+                until #candidates>0 or os.clock()>=untilAt
+            end
+            if #candidates==0 then return nil,"solo ainda obstruido ou nao replicado" end
+            local reason="nenhum ponto visivel no solo original"
+            local fallback
+            for _,surface in ipairs(candidates) do
+                if not alive(token,c) or equipped(c)~=seed then return nil,"semente desequipada" end
+                -- Mira na superficie real, com pequena penetracao para
+                -- evitar que o raio termine acima do chao.
+                if not aim(token,c,surface.Position-Vector3.new(0,0.04,0)) then
+                    return nil,"mira de plantio indisponivel"
+                end
+                Run.RenderStepped:Wait()
+                Run.RenderStepped:Wait()
+                local cam=World.CurrentCamera
+                if not cam then return nil,"camera indisponivel" end
+                local x,y=math.floor(cam.ViewportSize.X/2+0.5),math.floor(cam.ViewportSize.Y/2+0.5)
+                pcall(function() vim:SendMouseMoveEvent(x,y,game) end)
+                Run.RenderStepped:Wait()
+                if not alive(token,c) or equipped(c)~=seed then return nil,"semente desequipada" end
+                cam=World.CurrentCamera
+                if cam and me.CameraMode==Enum.CameraMode.LockFirstPerson then
+                    local ray=cam:ViewportPointToRay(cam.ViewportSize.X/2,cam.ViewportSize.Y/2)
+                    local physical=World:Raycast(ray.Origin,ray.Direction*30,rayParams(c))
+                    local query=rayParams(c)
+                    query.RespectCanCollide=false
+                    local visual=World:Raycast(ray.Origin,ray.Direction*30,query)
+                    -- As duas consultas podem atingir pecas diferentes do
+                    -- mesmo terreno. Confirma coordenada, altura e normal,
+                    -- sem aceitar parede, trigo vizinho ou outro bloco longe.
+                    if soilRegion(physical) and not namedCrop(physical.Instance) then
+                        if not visual or (soilRegion(visual) and not namedCrop(visual.Instance)) then
+                            return {x=x,y=y,point=physical.Position}
+                        end
+                        if visual.Instance:IsA("BasePart") and not visual.Instance.CanCollide then
+                            -- Camada previamente validada por plantio real:
+                            -- nao percorre os cinco pontos outra vez.
+                            local layer=visual.Instance.ClassName..":"..visual.Instance.Name
+                            if fastPlant and successfulLayers[layer] then
+                                return {x=x,y=y,point=physical.Position,layer=layer}
+                            end
+                            fallback=fallback or surface.Position
+                            reason="camada nao colidivel: "..visual.Instance.Name
+                        else
+                            reason="obstaculo visual: "..visual.Instance.Name
+                        end
+                    else
+                        reason="raio fisico fora do solo"
+                    end
+                else
+                    reason="primeira pessoa indisponivel"
+                end
+            end
+            if fallback and alive(token,c) and equipped(c)==seed then
+                if aim(token,c,fallback-Vector3.new(0,0.04,0)) then
+                    Run.RenderStepped:Wait()
+                    Run.RenderStepped:Wait()
+                    local cam=World.CurrentCamera
+                    if cam then
+                        local x,y=math.floor(cam.ViewportSize.X/2+0.5),math.floor(cam.ViewportSize.Y/2+0.5)
+                        pcall(function() vim:SendMouseMoveEvent(x,y,game) end)
+                        Run.RenderStepped:Wait()
+                        cam=World.CurrentCamera
+                        if alive(token,c) and equipped(c)==seed and cam and me.CameraMode==Enum.CameraMode.LockFirstPerson then
+                            local ray=cam:ViewportPointToRay(cam.ViewportSize.X/2,cam.ViewportSize.Y/2)
+                            local physical=World:Raycast(ray.Origin,ray.Direction*30,rayParams(c))
+                            local query=rayParams(c)
+                            query.RespectCanCollide=false
+                            local visual=World:Raycast(ray.Origin,ray.Direction*30,query)
+                            if soilRegion(physical) and not namedCrop(physical.Instance)
+                                and (not visual or soilRegion(visual)
+                                    or (visual.Instance:IsA("BasePart") and not visual.Instance.CanCollide)) then
+                                say("REPLANTIO: solo fisico validado | "..(visual and visual.Instance.Name or "livre"))
+                                return {x=x,y=y,point=physical.Position,
+                                    layer=visual and visual.Instance.ClassName..":"..visual.Instance.Name or nil}
+                            end
+                        end
+                    end
+                end
+            end
+            return nil,reason
+        end
+        local function repositionPlant(attempt)
+            api.cleanup()
+            travelCamera()
+            local offset=floorOffset(c,h,r)
+            local delta=Vector3.new(r.Position.X-soil.X,0,r.Position.Z-soil.Z)
+            local outward=delta.Magnitude>0.1 and delta.Unit or Vector3.new(1,0,0)
+            local untilAt=os.clock()+10
+            local function valid()
+                return alive(token,c) and os.clock()<untilAt
+            end
+            for _,angle in ipairs(attempt==2 and {60,-60,120,-120} or {180,-90,90,0}) do
+                if not valid() then return false end
+                local dir=CFrame.fromAxisAngle(Vector3.yAxis,math.rad(angle)):VectorToWorldSpace(outward)
+                local base=soil+dir*(attempt==2 and 1.8 or 2.8)
+                local floor=World:Raycast(base+Vector3.new(0,5,0),Vector3.new(0,-10,0),rayParams(c))
+                if floor and floor.Normal.Y>=0.5 then
+                    local dest=floor.Position+Vector3.new(0,offset,0)
+                    local eye=dest+Vector3.new(0,1.5,0)
+                    local target=soil+Vector3.new(0,0.05,0)
+                    local ray=World:Raycast(eye,target-eye,rayParams(c))
+                    if (dest-r.Position).Magnitude>1.2 and (not ray or (ray.Position-soil).Magnitude<=0.8) then
+                        local route={valid=valid,owns=function() return alive(token,c) end,harvest=true}
+                        route.arrived=function()
+                            return valid() and (r.Position-dest).Magnitude<=1.6
+                        end
+                        local path=Pathfinding:CreatePath({AgentRadius=2,AgentHeight=math.max(4,offset+1.5),AgentCanJump=true,AgentCanClimb=true,WaypointSpacing=3})
+                        local ok=pcall(function() path:ComputeAsync(r.Position,floor.Position+Vector3.new(0,0.1,0)) end)
+                        if ok and valid() and path.Status==Enum.PathStatus.Success then
+                            local points=path:GetWaypoints()
+                            local reached=false
+                            if #points>0 then
+                                reached=walkPath(token,c,h,r,obj,part,path,points,route)
+                            else path:Destroy() end
+                            if not alive(token,c) then return false end
+                            stopWalk()
+                            if reached then return travelCamera(true) end
+                        else path:Destroy() end
+                    end
+                end
+            end
+            return false
+        end
+        local function atSoil(crop)
+            if crop:FindFirstAncestorWhichIsA("Tool") then return false end
+            local anchor=partOf(crop)
+            if not anchor or not anchor:IsDescendantOf(World) then return false end
+            local delta=anchor.Position-soil
+            return Vector3.new(delta.X,0,delta.Z).Magnitude<=0.85 and math.abs(delta.Y)<=5
+        end
+        -- Snapshot imediatamente antes de cada clique, inclusive instancias
+        -- carregadas durante a equipagem. Nunca confirma antes de clicar.
+        local beforeCrops={}
+        local function snapshotSoil()
+            table.clear(beforeCrops)
+            for crop in pairs(registered) do
+                if crop:IsDescendantOf(World) and atSoil(crop) then beforeCrops[crop]=true end
+            end
+        end
+        local function newCropAtSoil()
+            if not clicked then return false end
+            for crop in pairs(registered) do
+                if not beforeCrops[crop] and crop~=obj and crop:IsDescendantOf(World) and atSoil(crop) then
+                    local ready,growing,_,shape,stage= growthInfo(crop)
+                    -- Nao confunde trigo maduro ou outra copia do alvo antigo
+                    -- com uma muda recem-plantada.
+                    if not ready and (growing or (stage~=nil and stage<=1)
+                        or (shape and entry.shape and shape~=entry.shape)) then
+                        return crop
+                    end
+                end
+            end
+            return false
+        end
+        local function waitEvidence(seconds,beforeAmount,seed,consumptionKnown)
+            local untilAt=os.clock()+seconds
+            local cropSeen,cropSince
+            local stableTime=fast and (consumptionKnown and 0.12 or 0.20) or (consumptionKnown and 0.25 or 0.45)
+            repeat
+                if not alive(token,c) then return "cancelled" end
+                local crop=newCropAtSoil()
+                if crop~=cropSeen then cropSeen=crop;cropSince=os.clock() end
+                if crop and cropSince and os.clock()-cropSince>=stableTime then return "crop" end
+                if seed then
+                    local now=amount(seed)
+                    if beforeAmount~=nil and now~=nil and now<beforeAmount then return "consumed" end
+                    if not table.find(inventory(c),seed) then return "unknown" end
+                    if equipped(c)~=seed then return "desequipped" end
+                end
+                Run.Heartbeat:Wait()
+            until os.clock()>=untilAt
+            return "none"
+        end
+        local function plant()
+        seedList=seeds(c)
+        if #seedList==0 then
+            local waitUntil=os.clock()+2
+            repeat
+                if not alive(token,c) then return "Cancelado.",false end
+                seedList=seeds(c)
+                if #seedList>0 then break end
+                Run.Heartbeat:Wait()
+            until os.clock()>=waitUntil
+        end
+        if #seedList==0 then return plantResult("Colhido, mas sementes nao encontradas.",false) end
+        local lastPlantFailure="sem confirmacao de plantio"
+        for attempt=1,3 do
+            if not alive(token,c) then return "Cancelado.",false end
+            if clicked and newCropAtSoil() then
+                if waitEvidence(0.8,nil,nil)=="crop" then return plantResult("Replantio: nova cultura observada.",true) end
+            end
+            if attempt>1 and (not fast or attempt==3) then
+                say("REPLANTIO: procurando outro apoio | "..attempt.."/3")
+                repositionPlant(attempt)
+                if not alive(token,c) then return "Cancelado.",false end
+            end
+            say("REPLANTIO: Wheat Seeds | tentativa "..attempt.."/3")
+            seedList=seeds(c)
+            local seed=table.find(seedList,equipped(c)) and equipped(c) or seedList[1]
+            if not seed then return plantResult("Sem sementes para replantar.",false) end
+            if not (mode and mode.enabled and mode.seed==seed and equipped(c)==seed) and not selectTool(token,c,seed) then
+                if not alive(token,c) then return "Cancelado.",false end
+                lastPlantFailure="sementes nao permaneceram equipadas"
+                task.wait(0.12)
+                continue
+            end
+            if (soil-r.Position).Magnitude>10 then
+                lastPlantFailure="solo original fora de alcance"
+                continue
+            end
+            if mode then mode.seed=seed end
+            local aligned,reason=aimPlant(seed)
+            if not aligned then
+                fastPlant=false
+                lastPlantFailure=reason
+                reticleColor(Color3.fromRGB(255,95,95))
+                api.cleanup()
+                continue
+            end
+            local x,y=aligned.x,aligned.y
+            usedLayer=aligned.layer
+            local beforePlant=amount(seed)
+            if clicked and newCropAtSoil() and waitEvidence(0.8,nil,nil)=="crop" then
+                api.cleanup();return plantResult("Replantio: nova cultura observada.",true)
+            end
+            if not alive(token,c) or equipped(c)~=seed then lastPlantFailure="semente desequipada antes do clique";continue end
+            snapshotSoil()
+            beforePlant=amount(seed)
+            -- Checagem imediatamente antes do clique, inclusive fallback.
+            if not safeCursor(x,y) or (aligned.verify and not aligned.verify()) then
+                if mode then mode.enabled=false end
+                lastPlantFailure="HUD ou cursor bloqueando plantio; clique nao enviado"
+                api.cleanup()
+                continue
+            end
+            reticleColor(Color3.fromRGB(70,255,145))
+            local press={x=x,y=y}
+            heldAttack=press
+            local ok=pcall(function() vim:SendMouseButtonEvent(x,y,0,true,game,0) end)
+            if ok then clicked=true;state.clickUncertain=true end
+            local releaseAt=os.clock()+(fast and 0.08 or 0.18)
+            repeat Run.Heartbeat:Wait() until os.clock()>=releaseAt or not alive(token,c) or equipped(c)~=seed
+            local released=releaseAttack(press)
+            if not alive(token,c) then return "Cancelado.",false end
+            -- Mantem a mira de primeira pessoa ate verificar o replantio.
+            -- Mesmo erro de envio pode ter gerado acao; verifica antes de repetir.
+            -- Repete clique somente apos ausencia de muda e estoque
+            -- numerico inalterado; resposta incerta permanece bloqueada.
+            local evidence=waitEvidence(fast and 0.75 or 1.5,beforePlant,seed)
+            if evidence=="crop" then return plantResult("Replantio: nova cultura observada.",true) end
+            if evidence=="consumed" then
+                -- Consumo confirmado + muda nova: estabilidade de 250ms.
+                -- Sem consumo conhecido, conserva os 450ms anteriores.
+                if waitEvidence(3,nil,nil,true)=="crop" then
+                    return plantResult("Replantio: nova cultura observada.",true)
+                end
+                return plantResult("Semente consumida; plantio sem confirmacao visual.",false)
+            end
+            if evidence=="cancelled" then return "Cancelado.",false end
+            if evidence=="unknown" or evidence=="desequipped" or beforePlant==nil or amount(seed)~=beforePlant then
+                if waitEvidence(3,nil,nil)=="crop" then return plantResult("Replantio: nova cultura observada.",true) end
+                return plantResult("Estoque incerto; nao repete clique de plantio.",false)
+            end
+            fastPlant=false
+            if attempt>=2 then fast=false end
+            if usedLayer then successfulLayers[usedLayer]=nil end
+            if not ok or not released then
+                lastPlantFailure="falha no envio do clique"
+            else
+                lastPlantFailure="clique sem nova cultura e estoque inalterado"
+            end
+            -- Sem nova cultura e estoque numerico inalterado: permite outra tentativa.
+            state.clickUncertain=false
+        end
+        return plantResult("Replantio falhou: "..lastPlantFailure.." (3 tentativas).",false)
+        end
+        -- Reativar ARVORES retoma a pendencia deste mesmo ponto, sem F extra.
+        state.resume=function(newToken,newC,newH,newR)
+            if state.clickUncertain then return "Clique anterior incerto; verifique o solo.",false end
+            token,c,h,r=newToken,newC,newH,newR
+            if mode then mode.enabled=false end
+            fast=false
+            if (soil-r.Position).Magnitude>7 then
+                if not repositionPlant(2) then return "Sem rota ate o solo pendente.",false end
+            end
+            return plant()
+        end
+        return plant()
+    end
+    local function runBatch(token,c,h,r)
+        -- Uma pendencia pode existir mesmo sem trigo registrado no ponto.
+        -- Nao deixa o grupo inteiro bloqueado enquanto corta outras arvores.
+        for _,state in pairs(plotStates) do
+            if state.kind=="replant_pending" then
+                batchToken=token
+                stopWalk()
+                local repaired=false
+                local message="Colheita/plantio anterior incerto; verifique o solo original."
+                if state.soil then
+                    initRegistry()
+                    for crop in pairs(registered) do
+                        local anchor=partOf(crop)
+                        if crop~=state.oldCrop and anchor and crop:IsDescendantOf(World)
+                            and not crop:FindFirstAncestorWhichIsA("Tool") then
+                            local d=anchor.Position-state.soil
+                            if Vector3.new(d.X,0,d.Z).Magnitude<=0.85 and math.abs(d.Y)<=5 then
+                                local ready,growing,_,shape,stage=growthInfo(crop)
+                                if not ready and (stage==1 or (growing and shape~=state.matureShape)) then
+                                    state.kind="replanted"
+                                    repaired=true;message="Muda no solo pendente confirmada."
+                                    break
+                                end
+                            end
+                        end
+                    end
+                end
+                if not repaired and state.resume then
+                    local ok,result,planted=pcall(state.resume,token,c,h,r)
+                    if not alive(token,c) then return true end
+                    message=ok and tostring(result) or tostring(result)
+                    repaired=ok and planted==true and state.kind=="replanted"
+                end
+                api.cleanup()
+                releaseAttack(heldAttack)
+                if not alive(token,c) then return true end
+                if repaired and state.original and selectTool(token,c,state.original) then
+                    lastScan=-math.huge
+                    say("REPLANTIO: pendencia resolvida")
+                    return true
+                end
+                active=false;generation+=1
+                stopWalk();removePlatform();paint()
+                say(message.." | ARVORES pausado")
+                return true
+            end
+        end
+        if not api.pending(token,c,r) then return false end
+        local entry=pendingCrop
+        pendingCrop=nil
+        if not entry then return false end
+        local original=equipped(c)
+        if not original or seedName(original) then return false end
+        batchToken=token
+        local batch=entry.batch or {entry}
+        local remaining=table.clone(batch)
+        local done=0
+        local failed={}
+        local retried={}
+        local lastFailure
+        local total=#remaining
+        local mode={enabled=true}
+        if entry.needsProbe then
+            local checked=0
+            -- Verifica todos primeiro. Nenhum F e enviado nesta etapa.
+            for _,item in ipairs(batch) do
+                if not alive(token,c) then return true end
+                stopWalk()
+                say("TRIGO: verificando grupo "..(checked+1).."/"..total)
+                local reached=walkToCrop(token,c,h,r,item)
+                if not alive(token,c) then return true end
+                stopWalk()
+                local ready=reached and checkCrop(token,c,h,r,item)
+                api.cleanup()
+                travelCamera()
+                if not alive(token,c) then return true end
+                local _,_,prompt,shape,stage,stageKey,maximum=growthInfo(item.obj)
+                item.shape=shape or item.shape;item.prompt=prompt or item.prompt
+                item.stage=stage;item.stageKey=stageKey;item.maximum=maximum
+                if not ready then
+                    probeStates[item.key]={shape=item.shape,nextAt=os.clock()+(reached and 45 or 30)}
+                    say("Grupo: "..checked.."/"..total.." | "..(reached and "F Harvest nao visivel" or "sem rota").." | nova verificacao depois")
+                    lastScan=-math.huge
+                    return true
+                end
+                probeStates[item.key]=nil
+                checked+=1
+            end
+            -- O grupo inteiro mostrou F Harvest nesta visita.
+            -- Aprende nivel final somente apos F e colheita confirmada,
+            -- nao apenas pela aparicao do texto de interacao.
+        end
+        -- Congela o lote maduro no inicio; replantar o primeiro nao bloqueia
+        -- a colheita dos demais que ja estavam prontos.
+        while #remaining>0 and alive(token,c) do
+            local closestIndex,closestDistance=1,math.huge
+            for i,item in ipairs(remaining) do
+                if item.part:IsDescendantOf(World) then
+                    local distance=(item.part.Position-r.Position).Magnitude
+                    if distance<closestDistance then closestIndex,closestDistance=i,distance end
+                end
+            end
+            local item=table.remove(remaining,closestIndex)
+            if not cropAvailable(item.obj,item.part) then
+                table.insert(failed,item)
+                lastFailure="Cultura indisponivel ou removida."
+                continue
+            end
+            stopWalk()
+            say("COLHEITA: lote "..(done+1).."/"..total)
+            local ok,result,planted=pcall(function()
+                local reached=walkToCrop(token,c,h,r,item)
+                if not alive(token,c) then return "Cancelado." end
+                stopWalk()
+                if not reached then
+                    ignoredCrops[item.obj]=os.clock()+60
+                    ignoredPlots[item.key]=os.clock()+60
+                    return "Sem rota ate Wheat."
+                end
+                return harvestOne(token,c,h,r,item,original,mode)
+            end)
+            if not alive(token,c) then break end
+            api.cleanup()
+            releaseAttack(heldAttack)
+            reticleColor(Color3.new(1,1,1))
+            local state=plotStates[item.key]
+            -- Nao equipa machado antes de verificar a pendencia.
+            if state and state.kind=="replant_pending" then
+                active=false;generation+=1
+                stopWalk();removePlatform();paint()
+                say((ok and tostring(result) or ("Erro replantio: "..tostring(result))).." | sementes mantidas; ARVORES pausado")
+                break
+            elseif ok and planted then
+                done+=1
+                say("COLHEITA: lote "..done.."/"..total.." replantado")
+            else
+                lastFailure=ok and tostring(result) or ("Erro colheita: "..tostring(result))
+                -- Revisita uma vez no fim do lote, somente se nenhum F
+                -- incerto foi enviado e a cultura ainda esta presente.
+                if not retried[item.obj] and cropAvailable(item.obj,item.part)
+                    and (not state or state.kind~="replant_pending") then
+                    retried[item.obj]=true
+                    table.insert(remaining,item)
+                    say("Tentando novamente: "..lastFailure)
+                else
+                    table.insert(failed,item)
+                    say(lastFailure)
+                end
+            end
+        end
+        if alive(token,c) then
+            stopWalk()
+            if equipped(c)~=original and not selectTool(token,c,original) then
+                active=false;generation+=1
+                stopWalk();removePlatform();paint()
+                say("Colheita parada: reequipe o machado e ative ARVORES.")
+                return true
+            end
+            if #failed>0 then
+                active=false;generation+=1
+                removePlatform();paint()
+                say("Lote incompleto: "..done.."/"..total.." replantados | "..#failed.." falhas\n"..(lastFailure or "Verifique o local.").." | ARVORES pausado")
+            else
+                say("Lote finalizado: "..done.."/"..total.." replantados | retomando arvores")
+            end
+            lastScan=-math.huge
+        end
+        return true
+    end
+    function api.run(token,c,h,r)
+        local ok,result=pcall(runBatch,token,c,h,r)
+        if batchToken==token then batchToken=nil end
+        if not ok then error(result) end
+        return result
+    end
+    api.selectTool=selectTool
+    api.aimAt=aim
+    return api
+end
+harvest=createHarvest()
+
+-- A proximidade do tronco sozinha nao confirma um ponto de corte.
+-- Procura apoios ao redor do tronco, em alturas diferentes; sem TP adicional.
+local function recoverTreeStand(token,c,h,r,obj,part,alternate)
+    local function valid()
+        return current(token) and me.Character==c and h.Health>0
+            and usableTree(obj) and part:IsDescendantOf(World)
+            and not (harvest and harvest.pending(token,c,r))
+    end
+    if not valid() then return false end
+    local offset=floorOffset(c,h,r)
+    local head=c:FindFirstChild("Head")
+    local eyeOffset=head and head:IsA("BasePart") and math.clamp(head.Position.Y-r.Position.Y,0.5,3) or 1.5
+    local floorRay=rayParams(c)
+    local excluded=floorRay.FilterDescendantsInstances
+    table.insert(excluded,obj)
+    floorRay.FilterDescendantsInstances=excluded
+    local overlap=OverlapParams.new()
+    overlap.FilterType=Enum.RaycastFilterType.Exclude
+    overlap.FilterDescendantsInstances=rayParams(c).FilterDescendantsInstances
+    overlap.RespectCanCollide=true
+    overlap.MaxParts=20
+    local lock={token=token,c=c,h=h,r=r,obj=obj,part=part}
+    local function visibleFrom(pos)
+        local origin=pos+Vector3.new(0,eyeOffset,0)
+        local half=part.Size*0.5
+        local localEye=part.CFrame:PointToObjectSpace(origin)
+        local y=math.clamp(localEye.Y,-half.Y*0.85,half.Y*0.85)
+        local params=aimParams(lock)
+        for _,dy in ipairs({0,0.7,-0.35,1.5,-1}) do
+            local target=part.CFrame:PointToWorldSpace(Vector3.new(0,math.clamp(y+dy,-half.Y*0.85,half.Y*0.85),0))
+            local dir=target-origin
+            if dir.Magnitude>0.05 and dir.Unit.Y>=-MAX_DOWN then
+                local hit=World:Raycast(origin,dir.Unit*math.min(12,dir.Magnitude+1),params)
+                if hit and (hit.Instance==part or (hit.Instance:IsDescendantOf(obj) and trunkName(hit.Instance.Name)))
+                    and math.abs(hit.Normal.Y)<0.95 and (hit.Position-pos).Magnitude<=6
+                    and hit.Position.Y>=pos.Y-offset+0.45 then return true end
+            end
+        end
+        return false
+    end
+    if not alternate and visibleFrom(r.Position) and nearTree(r,part) then return true end
+    local horizontal=Vector3.new(r.Position.X-part.Position.X,0,r.Position.Z-part.Position.Z)
+    local outward=horizontal.Magnitude>0.05 and horizontal.Unit or Vector3.new(1,0,0)
+    local candidates={}
+    local angles={0,30,-30,60,-60,90,-90,135,-135,180}
+    for _,angle in ipairs(angles) do
+        local dir=CFrame.fromAxisAngle(Vector3.yAxis,math.rad(angle)):VectorToWorldSpace(outward)
+        local localDir=part.CFrame:VectorToObjectSpace(dir)
+        local edge=math.min(part.Size.X/2/math.max(0.0001,math.abs(localDir.X)),part.Size.Z/2/math.max(0.0001,math.abs(localDir.Z)))
+        for _,gap in ipairs({2.1,3.2,4.2}) do
+            local base=part.Position+dir*(edge+gap)
+            local foot=r.Position.Y-offset
+            local from=Vector3.new(base.X,math.max(foot+7,part.Position.Y-part.Size.Y/2+7),base.Z)
+            local ground=World:Raycast(from,Vector3.new(0,-22,0),floorRay)
+            if ground and ground.Normal.Y>=0.55 then
+                local pos=Vector3.new(base.X,ground.Position.Y+offset+0.1,base.Z)
+                local size=Vector3.new(math.max(1.6,r.Size.X),math.max(2,r.Size.Y),math.max(1.2,r.Size.Z))
+                local bodyCenter=pos+Vector3.new(0,0.6,0)
+                local change=(pos-r.Position).Magnitude
+                if change>=1.3 and #World:GetPartBoundsInBox(CFrame.new(bodyCenter),size,overlap)==0 and visibleFrom(pos) then
+                    table.insert(candidates,{pos=pos,foot=ground.Position+Vector3.new(0,0.1,0),
+                        score=change+math.abs(pos.Y-r.Position.Y)*0.4+gap*0.3})
+                end
+            end
+        end
+    end
+    table.sort(candidates,function(a,b) return a.score<b.score end)
+    for i=1,math.min(6,#candidates) do
+        if not valid() then return false end
+        local dest=candidates[i]
+        local route={harvest=true}
+        route.valid=valid
+        route.owns=function() return current(token) and me.Character==c end
+        route.arrived=function()
+            return valid() and (r.Position-dest.pos).Magnitude<=2
+                and nearTree(r,part) and visibleFrom(r.Position)
+        end
+        say("Arvores: contornando bloco | "..i.."/"..math.min(6,#candidates))
+        local path=Pathfinding:CreatePath({AgentRadius=2,AgentHeight=math.max(4,offset+1.5),AgentCanJump=true,AgentCanClimb=true,WaypointSpacing=4})
+        local ok=pcall(function() path:ComputeAsync(r.Position,dest.foot) end)
+        if not valid() then path:Destroy();return false end
+        if ok and path.Status==Enum.PathStatus.Success then
+            local points=path:GetWaypoints()
+            if #points>0 then
+                local reached=walkPath(token,c,h,r,obj,part,path,points,route)
+                if not route.owns() then return false end
+                stopWalk()
+                if reached or route.arrived() then return true end
+            else path:Destroy() end
+        else path:Destroy() end
+    end
+    return false
+end
+
+local function worker(token)
+    while current(token) do
+        local c,h,r=character()
+        if not c then
+            stopWalk();say("Aguardando personagem...");task.wait(0.5)
+        elseif harvest.run(token,c,h,r) then
+            -- A colheita teve prioridade; volta ao inicio para procurar arvores.
+        elseif not equipped(c) then
+            stopWalk();say("Equipe um machado ou ferramenta de corte.");task.wait(0.6)
+        else
+            say("Procurando árvores...\n"..harvest.summary())
+            local candidates,recognized=nearest(c,r)
+            if not current(token) then break end
+            local entry,path,points,bridge,failure=selectReachable(token,c,h,r,candidates)
+            if not current(token) then if path then path:Destroy() end;break end
+            if harvest.pending(token,c,r) then
+                if path then path:Destroy() end
+                stopWalk()
+                continue
+            end
+            if not entry then
+                stopWalk();say("Árvores: "..#candidates.."/"..recognized.." disponíveis\n"..(failure or "Aguardando replantio/rota."));task.wait(0.4)
+            else
+                local obj,part=entry.obj,entry.part
+                say("Árvores: "..#candidates.."/"..recognized.." | "..obj.Name.." | "..math.floor(entry.distance).." studs")
+                local reached=navigate(token,c,h,r,obj,part,path,points,bridge)
+                if not current(token) then break end
+                stopWalk()
+                if harvest.pending(token,c,r) then continue end
+                local completed=false
+                if nearTree(r,part) and usableTree(obj) and part:IsDescendantOf(World) and me.Character==c and h.Health>0 then
+                    if finalApproach(token,c,h,r,obj,part) then
+                        say("TP final: "..obj.Name)
+                    else
+                        recoverTreeStand(token,c,h,r,obj,part,false)
+                    end
+                    if not current(token) then break end
+                    if harvest.pending(token,c,r) then stopWalk();continue end
+                    beginAim({token=token,c=c,h=h,r=r,obj=obj,part=part})
+                    -- Aguarda a camera nativa aplicar primeira pessoa antes do primeiro clique.
+                    Run.RenderStepped:Wait()
+                    local deadline=os.clock()+NO_PROGRESS
+                    local sent=0
+                    local lastReason="nenhum golpe"
+                    local initialHealth,healthSource,healthKey=observedTreeHealth(obj,part)
+                    local lastHealth=initialHealth
+                    local damageEvents,animationEvents=0,0
+                    local aimFailedAt
+                    local repositioned=false
+                    local lastDamageAt=os.clock()
+                    while current(token) and me.Character==c and h.Health>0
+                        and aimLock and aimLock.token==token and usableTree(obj) and part:IsDescendantOf(World) and os.clock()<deadline
+                        and not harvest.pending(token,c,r) do
+                        local tool=equipped(c)
+                        if not tool then lastReason="sem ferramenta equipada";break end
+                        local ok,reason,eventState,actionAnimation=cutOnce(token,c,r,part,tool)
+                        if not current(token) then break end
+                        if ok then sent+=1;aimFailedAt=nil
+                        elseif reason=="mira fora do alvo" or reason=="mira indisponivel" or reason=="longe do tronco" then
+                            aimFailedAt=aimFailedAt or os.clock()
+                        else aimFailedAt=nil end
+                        if actionAnimation then animationEvents+=1 end
+                        local hp,source,keyName=observedTreeHealth(obj,part)
+                        if source==healthSource and keyName==healthKey and typeof(hp)=="number"
+                            and typeof(lastHealth)=="number" and hp<lastHealth then
+                            damageEvents+=1
+                            lastDamageAt=os.clock()
+                            deadline=os.clock()+NO_PROGRESS
+                        end
+                        healthSource,healthKey=source,keyName
+                        lastReason=reason
+                        lastHealth=hp
+                        local detail=typeof(hp)=="number" and (" | HP: "..tostring(hp)) or " | HP: --"
+                        local actionDetail=preferences.method=="tool" and (" | anim: "..animationEvents) or ""
+                        say(obj.Name.." / "..tool.Name.."\n"..reason.." | envios: "..sent..actionDetail.." | dano: "..damageEvents..detail.."\n"..harvest.summary())
+                        if not usableTree(obj) or not part:IsDescendantOf(World) then break end
+                        -- Mira travada em bloco ou golpes sem dano replicado:
+                        -- tenta outro apoio uma vez antes de desistir do alvo.
+                        if not repositioned and ((aimFailedAt and os.clock()-aimFailedAt>=0.8)
+                            or (typeof(hp)=="number" and sent>=5 and os.clock()-lastDamageAt>=2.5)) then
+                            repositioned=true
+                            stopWalk()
+                            local recovered=recoverTreeStand(token,c,h,r,obj,part,true)
+                            if not current(token) or harvest.pending(token,c,r) then break end
+                            if not recovered or not beginAim({token=token,c=c,h=h,r=r,obj=obj,part=part}) then
+                                lastReason="sem apoio alternativo para corte";break
+                            end
+                            Run.RenderStepped:Wait()
+                            aimFailedAt=nil
+                            lastDamageAt=os.clock()
+                            deadline=os.clock()+NO_PROGRESS
+                            continue
+                        end
+                        if not ok and eventState~="noevent" and reason~="ferramenta desativada" and reason~="mira fora do alvo" and reason~="mira indisponivel" and reason~="longe do tronco" and reason~="modo alterado" then break end
+                        -- Espera apenas o intervalo do clique, interrompido se alvo sumir.
+                        local nextClick=os.clock()+(preferences.method=="tool" and TOOL_GAP or CLICK_GAP)
+                        repeat
+                            if not current(token) or not usableTree(obj) or not part:IsDescendantOf(World)
+                                or harvest.pending(token,c,r) then break end
+                            Run.Heartbeat:Wait()
+                        until os.clock()>=nextClick
+                    end
+                    if current(token) then
+                        stopAim()
+                        if harvest.pending(token,c,r) then stopWalk();continue end
+                        if not usableTree(obj) or not part:IsDescendantOf(World) then
+                            completed=true
+                            say("Alvo removido ou esgotado: "..obj.Name.." | proximo...")
+                        else
+                            if damageEvents>0 then
+                                say("Reducoes de HP observadas: "..damageEvents)
+                            else
+                                say("Corte nao confirmado: "..lastReason.." | "..sent.." envios | anim: "..animationEvents)
+                            end
+                        end
+                        if not completed then task.wait(1) end
+                    end
+                elseif not usableTree(obj) or not part:IsDescendantOf(World) then
+                    completed=true
+                end
+                if not current(token) then break end
+                -- Corte concluido: a arvore volta a ser elegivel assim que crescer.
+                -- Falhas tem espera curta, cancelada por HP/tronco novo/crescimento.
+                if completed then ignored[obj]=nil else retryLater(obj,part,reached and 5 or 4) end
+                if not completed then task.wait(0.25) end
+            end
+        end
+    end
+end
+local function toggle()
+    if delivering and cancelDelivery then cancelDelivery("Entrega cancelada.") end
+    if category~="trees" and selectCategory then selectCategory("trees") end
+    generation+=1
+    active=not active
+    paint()
+    if active then
+        travelCamera()
+        harvest.startup()
+        say("Verificando plantacoes antes das arvores...")
+        local token=generation
+        task.spawn(function()
+            local ok,err=pcall(worker,token)
+            if current(token) then
+                active=false;generation+=1;stopWalk();removePlatform();paint()
+                say(ok and "Parado." or ("Erro: "..tostring(err)))
+            end
+        end)
+    else
+        stopWalk();removePlatform();say("Árvores desativado.")
+    end
+end
+-- Entrega independente: apenas teclas normais, sem remotes ou TP.
+-- Escopo de funcao proprio: o bloco do/end sozinho usa os registradores do chunk.
+do
+local function initializeDelivery()
+    local treeTab=button("ÁRVORES",12,44,88,34)
+    local blockTab=button("BLOCOS",106,44,88,34)
+    local deliveryTab=button("ENTREGA",200,44,88,34)
+    local treeControls={trees,method,speedButton,speedInfo}
+    local playerTitle=label("JOGADORES ONLINE",12,126,276,22)
+    local itemTitle=label("ITENS NO INVENTÁRIO",12,238,276,22)
+    local function makeList(y)
+        local list=Instance.new("ScrollingFrame")
+        list.Size=UDim2.fromOffset(276,86)
+        list.Position=UDim2.fromOffset(12,y)
+        list.BackgroundColor3=Color3.fromRGB(35,31,52)
+        list.BorderSizePixel=0
+        list.ScrollBarThickness=5
+        list.CanvasSize=UDim2.fromOffset(0,0)
+        list.AutomaticCanvasSize=Enum.AutomaticSize.Y
+        list.Parent=frame
+        Instance.new("UICorner",list).CornerRadius=UDim.new(0,8)
+        local layout=Instance.new("UIListLayout",list)
+        layout.Padding=UDim.new(0,3)
+        layout.SortOrder=Enum.SortOrder.LayoutOrder
+        return list
+    end
+    local playerList=makeList(149)
+    local itemList=makeList(261)
+    local slower=button("-",12,354,40,34)
+    local dropSpeed=label("",56,354,188,34)
+    local faster=button("+",248,354,40,34)
+    local deliveryButton=button("TESTE (10 Q)",12,396,134,38)
+    local allButton=button("DROPAR TUDO",152,396,136,38)
+    local deliveryControls={playerTitle,itemTitle,playerList,itemList,slower,dropSpeed,faster,deliveryButton,allButton}
+    local deliveryMode
+    local function paintDelivery()
+        dropSpeed.Text="INTERVALO Q: "..preferences.dropInterval.." ms"
+        deliveryButton.Text=delivering and deliveryMode=="test" and "PARAR TESTE" or "TESTE (10 Q)"
+        allButton.Text=delivering and deliveryMode=="all" and "PARAR DROP" or "DROPAR TUDO"
+        deliveryButton.BackgroundColor3=delivering and deliveryMode=="test" and Color3.fromRGB(151,48,78) or Color3.fromRGB(35,31,52)
+        allButton.BackgroundColor3=delivering and deliveryMode=="all" and Color3.fromRGB(151,48,78) or Color3.fromRGB(35,31,52)
+    end
+    local function changeDropSpeed(delta)
+        local index=table.find(dropIntervals,preferences.dropInterval) or 2
+        preferences.dropInterval=dropIntervals[math.clamp(index+delta,1,#dropIntervals)]
+        save();paintDelivery()
+    end
+    connect(slower.Activated,function() changeDropSpeed(-1) end)
+    connect(faster.Activated,function() changeDropSpeed(1) end)
+    paintDelivery()
+    local selectedPlayer,selectedItem
+    local lastPlayers,lastItems={},{}
+    local function itemLabel(item)
+        local display=item:FindFirstChild("DisplayName")
+        if display and display:IsA("StringValue") and display.Value~="" and display.Value~=item.Name then
+            return display.Value.." ("..item.Name..")"
+        end
+        return item.Name
+    end
+    local function listPlayers()
+        local result={}
+        for _,p in ipairs(Players:GetPlayers()) do
+            if p~=me then table.insert(result,p) end
+        end
+        table.sort(result,function(a,b) return a.Name:lower()<b.Name:lower() end)
+        return result
+    end
+    local function listItems()
+        local result={}
+        local backpack=me:FindFirstChildOfClass("Backpack")
+        local c=me.Character
+        for _,container in ipairs({backpack or false,c or false}) do
+            if container then
+                for _,item in ipairs(container:GetChildren()) do
+                    if item:IsA("Tool") then table.insert(result,item) end
+                end
+            end
+        end
+        table.sort(result,function(a,b) return itemLabel(a):lower()<itemLabel(b):lower() end)
+        return result
+    end
+    local function sameList(a,b)
+        if #a~=#b then return false end
+        for i,v in ipairs(a) do if b[i]~=v then return false end end
+        return true
+    end
+    local function drawList(list,entries,selected,caption,onSelect,empty)
+        for _,child in ipairs(list:GetChildren()) do
+            if child:IsA("TextButton") or child:IsA("TextLabel") then child:Destroy() end
+        end
+        if #entries==0 then
+            local msg=Instance.new("TextLabel")
+            msg.Size=UDim2.new(1,-8,0,32)
+            msg.BackgroundTransparency=1
+            msg.Text=empty
+            msg.TextColor3=Color3.fromRGB(183,174,207)
+            msg.TextSize=12
+            msg.Parent=list
+        end
+        for i,entry in ipairs(entries) do
+            local row=Instance.new("TextButton")
+            row.Size=UDim2.new(1,-8,0,32)
+            row.LayoutOrder=i
+            row.Text=caption(entry)
+            row.TextColor3=Color3.fromRGB(247,244,255)
+            row.TextSize=12
+            row.TextTruncate=Enum.TextTruncate.AtEnd
+            row.Font=Enum.Font.GothamBold
+            row.BackgroundColor3=entry==selected and Color3.fromRGB(119,84,220) or Color3.fromRGB(48,43,65)
+            row.BorderSizePixel=0
+            row.Parent=list
+            Instance.new("UICorner",row).CornerRadius=UDim.new(0,6)
+            row.Activated:Connect(function()
+                if not delivering and category=="delivery" then onSelect(entry) end
+            end)
+        end
+    end
+    local function refreshLists(force)
+        if delivering then return end
+        local players,items=listPlayers(),listItems()
+        if selectedPlayer and not table.find(players,selectedPlayer) then selectedPlayer=nil;force=true end
+        if selectedItem and not table.find(items,selectedItem) then selectedItem=nil;force=true end
+        local saved=preferences.deliverySelection
+        if not selectedPlayer and saved.playerId then
+            for _,p in ipairs(players) do
+                if p.UserId==saved.playerId then selectedPlayer=p;force=true;break end
+            end
+        end
+        local ambiguousItem=false
+        if not selectedItem and saved.itemName then
+            local match
+            for _,item in ipairs(items) do
+                if item.Name==saved.itemName and itemLabel(item)==saved.itemLabel then
+                    if match then ambiguousItem=true;break end
+                    match=item
+                end
+            end
+            if match and not ambiguousItem then selectedItem=match;force=true end
+        end
+        if force or not sameList(players,lastPlayers) then
+            lastPlayers=players
+            drawList(playerList,players,selectedPlayer,function(p)
+                return p.DisplayName~=p.Name and (p.DisplayName.." (@"..p.Name..")") or ("@"..p.Name)
+            end,function(p)
+                selectedPlayer=p
+                preferences.deliverySelection.playerId=p.UserId
+                preferences.deliverySelection.playerName=p.Name
+                save();refreshLists(true)
+            end,"Nenhum outro jogador")
+        end
+        if force or not sameList(items,lastItems) then
+            lastItems=items
+            drawList(itemList,items,selectedItem,itemLabel,function(item)
+                selectedItem=item
+                preferences.deliverySelection.itemName=item.Name
+                preferences.deliverySelection.itemLabel=itemLabel(item)
+                save();refreshLists(true)
+            end,"Nenhuma ferramenta disponível")
+        end
+        playerTitle.Text=selectedPlayer and ("JOGADOR: @"..selectedPlayer.Name)
+            or (saved.playerId and ("OFFLINE: @"..(saved.playerName or tostring(saved.playerId))) or "JOGADORES ONLINE")
+        itemTitle.Text=selectedItem and ("ITEM: "..itemLabel(selectedItem))
+            or (ambiguousItem and "ITENS IGUAIS: SELECIONE UM" or (saved.itemName and ("AUSENTE: "..saved.itemLabel) or "ITENS NO INVENTÁRIO"))
+    end
+    -- Modulo separado para nao aumentar registradores do escopo principal.
+    local function initializeBlocks()
+        local ui={}
+        local typeTitle=label("BLOCOS CARREGADOS",12,126,276,22)
+        local typeList=makeList(149)
+        local toolTitle=label("FERRAMENTAS",12,238,276,22)
+        local toolList=makeList(261)
+        local refreshButton=button("ATUALIZAR",12,354,134,34)
+        local startButton=button("QUEBRAR: OFF",152,354,136,34)
+        ui.controls={typeTitle,typeList,toolTitle,toolList,refreshButton,startButton}
+        local selectedTypes=preferences.blockSelection.types
+        local selectedTool
+        local savedSelection=preferences.blockSelection
+        local lastEdge
+        local failedEdges={}
+        local retry=setmetatable({}, {__mode="k"})
+        local lastTypes,lastTools
+        local cachedGroups={}
+        local cachedParts,cachedObjects={},{}
+        local scanning=false
+        local scanRequested=false
+        local hasScanned=false
+        local scanEpoch=0
+        local aliases={dirt="Terra",soil="Terra",earth="Terra",terra="Terra",
+            grassblock="Grama",grass="Grama",grama="Grama",stone="Pedra",rock="Pedra",
+            pedra="Pedra",cobblestone="Pedregulho",sand="Areia",areia="Areia",
+            gravel="Cascalho",clay="Argila",coalore="Carvao",ironore="Ferro",
+            copperore="Cobre",goldore="Ouro",diamondore="Diamante"}
+        local function norm(v) return tostring(v):lower():gsub("[^%w]","") end
+        local function namedType(value)
+            local n=norm(value):gsub("%d+$","")
+            if aliases[n] then return aliases[n] end
+            for _,prefix in ipairs({"block","voxel","tile","ore","resource","mineable","breakable"}) do
+                if n:sub(1,#prefix)==prefix then
+                    local rest=n:sub(#prefix+1)
+                    if aliases[rest] then return aliases[rest] end
+                end
+                if n:sub(-#prefix)==prefix then
+                    local rest=n:sub(1,#n-#prefix)
+                    if aliases[rest] then return aliases[rest] end
+                end
+            end
+            if n=="stones" or n=="rocks" or n=="rocknode" or n=="stonenode"
+                or n=="stonechunk" or n=="rockchunk" or n=="smoothstone" or n=="rawstone"
+                or n=="boulder" or n=="granite" or n=="basalt" or n=="slate" then return "Pedra" end
+        end
+        local function stoneMaterial(part)
+            local material=part.Material
+            return material==Enum.Material.Rock or material==Enum.Material.Slate
+                or material==Enum.Material.Granite or material==Enum.Material.Basalt
+                or material==Enum.Material.Cobblestone or material==Enum.Material.Pebble
+        end
+        local function metadata(obj)
+            for _,key in ipairs({"BlockType","BlockName","OreType","ResourceType","Block","Type","Material","DisplayName"}) do
+                local value=obj:GetAttribute(key)
+                local child=obj:FindFirstChild(key)
+                if type(value)~="string" and child and child:IsA("StringValue") then value=child.Value end
+                if type(value)=="string" and #value>0 and #value<=80 then
+                    local known=namedType(value)
+                    if known then return known end
+                    if key=="BlockType" or key=="BlockName" or key=="OreType" or key=="ResourceType" then return value end
+                end
+            end
+        end
+        local function isBlockContainer(obj)
+            local node=obj.Parent
+            for _=1,5 do
+                if not node or node==World then break end
+                local n=norm(node.Name)
+                if n=="blocks" or n=="ores" or n=="mineableblocks" or n=="breakableblocks" or n=="voxels"
+                    or n=="stoneblocks" or n=="rockblocks" or n=="stones" or n=="rocks"
+                    or n=="mining" or n=="mineables" then return true end
+                node=node.Parent
+            end
+            return false
+        end
+        local function candidate(obj)
+            if not (obj:IsA("BasePart") or obj:IsA("Model")) or obj==platform then return end
+            local n=norm(obj.Name)
+            local explicit=metadata(obj)
+            local knownName=namedType(obj.Name)
+            local tagged=Collection:HasTag(obj,"Mineable") or Collection:HasTag(obj,"BreakableBlock")
+                or Collection:HasTag(obj,"Ore") or obj:GetAttribute("Mineable")==true or obj:GetAttribute("Breakable")==true
+            local inFolder=isBlockContainer(obj)
+            local materialHint=obj:IsA("BasePart") and stoneMaterial(obj)
+            -- Material sozinho nao transforma paredes gigantes em blocos.
+            if not explicit and not tagged and not inFolder and not knownName and not materialHint then return end
+            if obj:FindFirstAncestorWhichIsA("Tool") then return end
+            local node=obj
+            while node and node~=World do
+                if node:IsA("Model") and node:FindFirstChildOfClass("Humanoid") then return end
+                node=node.Parent
+            end
+            local part=obj:IsA("BasePart") and obj or obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart",true)
+            if not part or not part:IsDescendantOf(World) or not part.CanQuery then return end
+            if obj:GetAttribute("Unbreakable")==true or obj:GetAttribute("Breakable")==false
+                or obj:GetAttribute("Mineable")==false then return end
+            local hp=observedTreeHealth(obj,part)
+            local dims=part.Size
+            local cube=math.min(dims.X,dims.Y,dims.Z)>=0.5 and math.max(dims.X,dims.Y,dims.Z)<=16
+                and math.max(dims.X,dims.Y,dims.Z)/math.min(dims.X,dims.Y,dims.Z)<=2.5
+            local materialStone=stoneMaterial(part) and cube
+            local name=explicit or knownName
+            if not name and materialStone then name="Pedra" end
+            if not name and (tagged or inFolder) and n~="part" and n~="model" and n~="block" then name=obj.Name end
+            if not name or not (explicit or tagged or (inFolder and cube) or (cube and knownName) or materialStone or (cube and hp~=nil)) then return end
+            if type(hp)=="number" and hp<=0 then return end
+            return name,part
+        end
+        local function scan(epoch)
+            local groups,seen,byPart,byObject={},{},{},{}
+            -- Percorre a arvore em pequenas fatias sem GetDescendants global.
+            -- Cada pilha guarda a lista de filhos e o proximo indice.
+            local stack={{children=World:GetChildren(),index=1}}
+            local memo={}
+            local function lookup(obj)
+                local result=memo[obj]
+                if result==nil then
+                    local name,part=candidate(obj)
+                    result=name and {name,part} or false
+                    memo[obj]=result
+                end
+                if result then return result[1],result[2] end
+            end
+            local sliceAt=os.clock()
+            local processed=0
+            while #stack>0 do
+                if not running or category~="blocks" or epoch~=scanEpoch then return nil end
+                local top=stack[#stack]
+                local raw=top.children[top.index]
+                if not raw then
+                    stack[#stack]=nil
+                else
+                    top.index+=1
+                    if raw:IsDescendantOf(World) and raw~=platform
+                        and not raw:IsA("Tool") and not (raw:IsA("Model") and raw:FindFirstChildOfClass("Humanoid")) then
+                        local name,part=lookup(raw)
+                        if name and part then
+                            local obj=raw
+                            if raw:IsA("BasePart") then
+                                local parent=raw:FindFirstAncestorOfClass("Model")
+                                if parent then
+                                    local pn,pp=lookup(parent)
+                                    if pn and pp then obj,name,part=parent,pn,pp end
+                                end
+                            end
+                            if not seen[obj] then
+                                seen[obj]=true
+                                groups[name]=groups[name] or {}
+                                local item={obj=obj,part=part,name=name}
+                                table.insert(groups[name],item)
+                                byPart[part]=item;byObject[obj]=item
+                            end
+                        end
+                        local children=raw:GetChildren()
+                        if #children>0 then table.insert(stack,{children=children,index=1}) end
+                    end
+                end
+                processed+=1
+                if processed>=96 or os.clock()-sliceAt>=0.0015 then
+                    Run.Heartbeat:Wait()
+                    processed=0;sliceAt=os.clock()
+                end
+            end
+            return groups,byPart,byObject
+        end
+        function ui.requestScan()
+            if scanning or scanRequested or category~="blocks" then return false end
+            scanRequested=true
+            return true
+        end
+        function ui.leave()
+            scanEpoch+=1
+            scanRequested=false
+        end
+        -- Um unico indexador cooperativo; nenhuma varredura em callbacks do HUD.
+        task.spawn(function()
+            while running do
+                if category=="blocks" and not scanning and scanRequested then
+                    scanning=true;scanRequested=false
+                    local epoch=scanEpoch
+                    local ok,result,byPart,byObject=pcall(scan,epoch)
+                    scanning=false
+                    if running and category=="blocks" and epoch==scanEpoch then
+                        if ok and result then
+                            cachedGroups=result
+                            cachedParts,cachedObjects=byPart,byObject
+                            hasScanned=true
+                            ui.refresh(true)
+                            if not active then say("BLOCOS: lista atualizada. Selecione blocos e ferramenta.") end
+                        elseif not ok then
+                            warn("[Kuro V118] indexacao de blocos:",result)
+                            if not active then say("BLOCOS: falha ao atualizar. Tente novamente.") end
+                        end
+                    end
+                end
+                task.wait(0.25)
+            end
+        end)
+        local function draw(list,entries,caption,chosen,onSelect,empty)
+            for _,child in ipairs(list:GetChildren()) do
+                if child:IsA("TextButton") or child:IsA("TextLabel") then child:Destroy() end
+            end
+            if #entries==0 then
+                local msg=Instance.new("TextLabel")
+                msg.Size=UDim2.new(1,-8,0,32);msg.BackgroundTransparency=1
+                msg.Text=empty;msg.TextColor3=Color3.fromRGB(183,174,207);msg.TextSize=12;msg.Parent=list
+            end
+            for i,entry in ipairs(entries) do
+                local row=Instance.new("TextButton")
+                row.Size=UDim2.new(1,-8,0,32);row.LayoutOrder=i;row.Text=caption(entry)
+                row.TextColor3=Color3.fromRGB(247,244,255);row.TextSize=12
+                row.TextTruncate=Enum.TextTruncate.AtEnd;row.Font=Enum.Font.GothamBold
+                row.BackgroundColor3=chosen(entry) and Color3.fromRGB(119,84,220) or Color3.fromRGB(48,43,65)
+                row.BorderSizePixel=0;row.Parent=list
+                Instance.new("UICorner",row).CornerRadius=UDim.new(0,6)
+                row.Activated:Connect(function()
+                    if running and category=="blocks" and not active then onSelect(entry) end
+                end)
+            end
+        end
+        function ui.refresh(force)
+            if category~="blocks" then return end
+            if savedSelection~=preferences.blockSelection then
+                savedSelection=preferences.blockSelection
+                selectedTypes=savedSelection.types
+                selectedTool=nil;force=true
+            end
+            local groups=cachedGroups
+            local busy=scanning or scanRequested
+            typeTitle.Text=busy and "BLOCOS: INDEXANDO..." or "BLOCOS CARREGADOS"
+            refreshButton.Text=busy and "ATUALIZANDO..." or "ATUALIZAR"
+            refreshButton.AutoButtonColor=not busy
+            local names,signature={},{}
+            for name,items in pairs(groups) do table.insert(names,name) end
+            table.sort(names,function(a,b)
+                local ac,bc=#groups[a],#groups[b]
+                if ac==bc then return a:lower()<b:lower() end
+                return ac>bc
+            end)
+            for _,name in ipairs(names) do table.insert(signature,name..":"..#groups[name]) end
+            local key=table.concat(signature,"|")..(busy and ":busy" or hasScanned and ":ready" or ":initial")
+            if force or key~=lastTypes then
+                lastTypes=key
+                draw(typeList,names,function(name) return name.." ("..#groups[name]..")" end,
+                    function(name) return selectedTypes[name]==true end,function(name)
+                        selectedTypes[name]=not selectedTypes[name] or nil
+                        save();ui.refresh(true)
+                    end,busy and "Indexando mapa..." or (hasScanned and "Nenhum bloco reconhecido" or "Toque em ATUALIZAR"))
+            end
+            local items=listItems()
+            if selectedTool and not table.find(items,selectedTool) and not active then selectedTool=nil;force=true end
+            local ambiguous=false
+            if not selectedTool and not active and savedSelection.itemName then
+                local match
+                for _,item in ipairs(items) do
+                    if item.Name==savedSelection.itemName and itemLabel(item)==savedSelection.itemLabel then
+                        if match then ambiguous=true;break end
+                        match=item
+                    end
+                end
+                if match and not ambiguous then selectedTool=match;force=true end
+            end
+            if force or not lastTools or not sameList(items,lastTools) then
+                lastTools=items
+                draw(toolList,items,itemLabel,function(item) return item==selectedTool end,function(item)
+                    selectedTool=item
+                    savedSelection.itemName=item.Name
+                    savedSelection.itemLabel=itemLabel(item)
+                    save();ui.refresh(true)
+                end,"Nenhuma ferramenta")
+            end
+            toolTitle.Text=selectedTool and ("USAR: "..itemLabel(selectedTool))
+                or (ambiguous and "ITENS IGUAIS: SELECIONE UM" or (savedSelection.itemLabel and ("AUSENTE: "..savedSelection.itemLabel) or "ESCOLHA A FERRAMENTA"))
+            startButton.Text=active and "QUEBRAR: ON" or "QUEBRAR: OFF"
+            startButton.BackgroundColor3=active and Color3.fromRGB(42,120,91) or Color3.fromRGB(119,84,220)
+        end
+        -- Rota observada no video: sair pela borda, descer no apoio e
+        -- caminhar pelo lado inferior, sem atravessar os blocos.
+        local function underRoute(token,c,h,r,obj,part,route)
+            if not route.valid() then return false end
+            keepPlatform()
+            if not platform or not supportY then return false end
+            local offset=floorOffset(c,h,r)
+            local head=c:FindFirstChild("Head")
+            local eyeOffset=head and math.clamp(head.Position.Y-r.Position.Y,0.5,3) or 1.5
+            local p=rayParams(c)
+            local overlap=OverlapParams.new()
+            overlap.FilterType=Enum.RaycastFilterType.Exclude
+            overlap.FilterDescendantsInstances={c,platform}
+            overlap.RespectCanCollide=true
+            overlap.MaxParts=1
+            local deadline=os.clock()+45
+            local function valid()
+                return route.valid() and platform and platform.Parent and supportY and os.clock()<deadline
+            end
+            local function freeBox(center,size)
+                return #World:GetPartBoundsInBox(CFrame.new(center),size,overlap)==0
+            end
+            local function flat(v) return Vector3.new(v.X,0,v.Z) end
+            local function visibleFrom(eye)
+                local delta=part.Position-eye
+                if delta.Magnitude<0.1 then return false end
+                local query=rayParams(c);query.RespectCanCollide=false
+                local hit=World:Raycast(eye,delta.Unit*6,query)
+                return hit and (hit.Instance==part or hit.Instance==obj or hit.Instance:IsDescendantOf(obj)) or false
+            end
+            local function horizontalFree(from,to)
+                local delta=flat(to-from)
+                if delta.Magnitude<0.2 then return true end
+                local body=Vector3.new(2.6,math.max(3,offset+eyeOffset),2.6)
+                local center=from+Vector3.new(0,(eyeOffset-offset)*0.5,0)
+                return not World:Blockcast(CFrame.new(center),body,delta,p)
+            end
+            local function walkSupport(dest)
+                if not valid() then return false end
+                if not horizontalFree(r.Position,dest) then return false end
+                crossing=true
+                releaseSprint()
+                goalCharacter=c;goal=dest
+                local last,best=os.clock(),math.huge
+                while valid() do
+                    local d=flat(dest-r.Position).Magnitude
+                    if d<=0.65 then
+                        goal=nil;goalCharacter=nil;crossing=false;h:Move(Vector3.zero,false)
+                        return true
+                    end
+                    if d<best-0.2 then best=d;last=os.clock() end
+                    if os.clock()-last>2.5 or r.Position.Y-offset<supportY-1.5 then break end
+                    if not horizontalFree(r.Position,r.Position+flat(dest-r.Position).Unit*math.min(2,d)) then break end
+                    task.wait(0.04)
+                end
+                if route.owns() then
+                    goal=nil;goalCharacter=nil;crossing=false;h:Move(Vector3.zero,false)
+                end
+                return false
+            end
+            local function lowerTo(y)
+                if not valid() or y<World.FallenPartsDestroyHeight+15 or y>supportY+0.5 then return false end
+                local drop=supportY-y
+                if drop<=0.35 then return true end
+                -- Confere toda a coluna da plataforma e do personagem.
+                local top=r.Position.Y+eyeOffset+0.6
+                if not freeBox(Vector3.new(r.Position.X,(top+y-0.5)*0.5,r.Position.Z),
+                    Vector3.new(8.2,top-y+0.5,8.2)) then return false end
+                platform:SetAttribute("KuroBlockSupportY",y)
+                say("BLOCOS: descendo pela borda | "..math.floor(drop).." studs")
+                while valid() do
+                    if supportY<=y+0.1 and math.abs(r.Position.Y-offset-supportY)<0.8
+                        and math.abs(r.AssemblyLinearVelocity.Y)<3 then
+                        platform:SetAttribute("KuroBlockSupportY",nil)
+                        return true
+                    end
+                    if r.Position.Y-offset<supportY-1.5 then break end
+                    task.wait(0.05)
+                end
+                if route.owns() and platform then platform:SetAttribute("KuroBlockSupportY",nil) end
+                return false
+            end
+            -- A face inferior precisa estar realmente exposta; nao mira
+            -- em pedra enterrada atras de outra. Usa o ponto central abaixo.
+            local bottom=part.Position.Y-part.Size.Y*0.5
+            local rootY=bottom-eyeOffset-1.5
+            local target=Vector3.new(part.Position.X,rootY,part.Position.Z)
+            local supportTarget=rootY-offset-0.1
+            if supportTarget<World.FallenPartsDestroyHeight+15 or supportTarget>supportY+0.6 then return false end
+            if not visibleFrom(target+Vector3.new(0,eyeOffset,0)) then return false end
+            if not freeBox(target+Vector3.new(0,(eyeOffset-offset)*0.5,0),
+                Vector3.new(2.8,math.max(3,offset+eyeOffset),2.8)) then return false end
+            -- Se ja estiver por baixo, nao volta a superficie.
+            if math.abs(supportY-supportTarget)<=0.8 and horizontalFree(r.Position,target) then
+                return walkSupport(target) and route.arrived()
+            end
+            -- Se ja estiver no vazio, desce onde esta em vez de procurar outra borda.
+            if supportTarget<supportY-0.8 then
+                local lowerRoot=Vector3.new(r.Position.X,rootY,r.Position.Z)
+                if horizontalFree(lowerRoot,target) then
+                    local top=r.Position.Y+eyeOffset+0.6
+                    if freeBox(Vector3.new(r.Position.X,(top+supportTarget-0.5)*0.5,r.Position.Z),
+                        Vector3.new(8.6,top-supportTarget+0.5,8.6)) then
+                        if lowerTo(supportTarget) then return walkSupport(target) and route.arrived() end
+                        return false
+                    end
+                end
+            end
+            -- Pesquisa virtual a partir do jogador, em aneis crescentes.
+            -- Nao move o personagem ate confirmar uma saida utilizavel.
+            local origin=r.Position
+            local topY=origin.Y+eyeOffset+1
+            local candidates,seenEdges={},{}
+            local function edgeKey(v)
+                return math.floor(v.X/4+0.5)..":"..math.floor(v.Y/4+0.5)..":"..math.floor(v.Z/4+0.5)
+            end
+            local function addEdge(xz,dir)
+                local key=edgeKey(Vector3.new(xz.X,origin.Y,xz.Z))
+                if seenEdges[key] or (failedEdges[key] or 0)>os.clock() then return end
+                seenEdges[key]=true
+                local shaft=Vector3.new(xz.X,(topY+supportTarget-0.5)*0.5,xz.Z)
+                local lowerRoot=Vector3.new(xz.X,rootY,xz.Z)
+                if not freeBox(shaft,Vector3.new(8.6,topY-supportTarget+0.5,8.6))
+                    or not horizontalFree(lowerRoot,target) then return end
+                -- O vazio precisa estar livre ate a altura de destino,
+                -- nao somente um buraco raso no piso.
+                for inward=5,23,3 do
+                    local rimXZ=xz-dir*inward
+                    local hit=World:Raycast(Vector3.new(rimXZ.X,origin.Y+4,rimXZ.Z),
+                        Vector3.new(0,-(offset+10),0),p)
+                    if hit and hit.Normal.Y>=0.5 then
+                        local rim=hit.Position+Vector3.new(0,offset,0)
+                        local outside=Vector3.new(xz.X,rim.Y,xz.Z)
+                        if math.abs(rim.Y-origin.Y)<=6 and horizontalFree(rim,outside) then
+                            table.insert(candidates,{rim=rim,outside=outside,key=key,dir=dir,
+                                score=(rim-origin).Magnitude+inward+(lowerRoot-target).Magnitude*0.3})
+                            return
+                        end
+                    end
+                end
+            end
+            if lastEdge and math.abs(lastEdge.outside.Y-origin.Y)<=8
+                and flat(lastEdge.outside-origin).Magnitude<=180 then
+                addEdge(lastEdge.outside,lastEdge.dir)
+            end
+            if #candidates==0 then
+                say("BLOCOS: localizando borda sem caminhar")
+                local away=flat(origin-part.Position)
+                local startAngle=away.Magnitude>0.2 and math.atan2(away.Z,away.X) or 0
+                local sliceAt=os.clock()
+                -- Sonda oito direcoes com raios baratos antes dos testes
+                -- volumetricos: acha a transicao piso/vazio sem percorrer aneis.
+                local probes={}
+                local function floorAt(point)
+                    return World:Raycast(Vector3.new(point.X,origin.Y+4,point.Z),
+                        Vector3.new(0,-(offset+10),0),p)
+                end
+                for i=0,7 do
+                    local angle=startAngle+i*math.pi/4
+                    local dir=Vector3.new(math.cos(angle),0,math.sin(angle))
+                    local lastSolid=0
+                    for _,distance in ipairs({6,12,24,40,60,90,130,180}) do
+                        if not valid() then return false end
+                        local hit=floorAt(origin+dir*distance)
+                        if not hit then
+                            local lo,hi=lastSolid,distance
+                            for _=1,5 do
+                                local mid=(lo+hi)*0.5
+                                if floorAt(origin+dir*mid) then lo=mid else hi=mid end
+                            end
+                            table.insert(probes,{dir=dir,distance=hi})
+                            break
+                        end
+                        lastSolid=distance
+                        if os.clock()-sliceAt>=0.0015 then Run.Heartbeat:Wait();sliceAt=os.clock() end
+                    end
+                end
+                table.sort(probes,function(a,b) return a.distance<b.distance end)
+                for _,probe in ipairs(probes) do
+                    if not valid() then return false end
+                    for _,extra in ipairs({5,8,12}) do
+                        local distance=probe.distance+extra
+                        if distance<=180 then addEdge(origin+probe.dir*distance,probe.dir) end
+                        if #candidates>0 then break end
+                    end
+                    if #candidates>0 then break end
+                    if os.clock()-sliceAt>=0.0015 then Run.Heartbeat:Wait();sliceAt=os.clock() end
+                end
+                -- Busca detalhada somente se as sondas rapidas nao funcionarem.
+                if #candidates==0 then
+                for radius=6,180,6 do
+                    if not valid() then return false end
+                    local count=math.clamp(math.ceil(2*math.pi*radius/10),8,72)
+                    for i=0,count-1 do
+                        if not valid() then return false end
+                        local angle=startAngle+i*2*math.pi/count
+                        local dir=Vector3.new(math.cos(angle),0,math.sin(angle))
+                        addEdge(origin+dir*radius,dir)
+                        if os.clock()-sliceAt>=0.0015 then Run.Heartbeat:Wait();sliceAt=os.clock() end
+                    end
+                    -- A primeira faixa com borda valida ja basta.
+                    if #candidates>0 then break end
+                    Run.Heartbeat:Wait();sliceAt=os.clock()
+                end
+                end
+            end
+            table.sort(candidates,function(a,b) return a.score<b.score end)
+            for i=1,math.min(3,#candidates) do
+                if not valid() then return false end
+                local edge=candidates[i]
+                local function atRim()
+                    return valid() and flat(r.Position-edge.rim).Magnitude<=1.2 and math.abs(r.Position.Y-edge.rim.Y)<=2
+                end
+                local rimRoute={valid=valid,owns=route.owns,arrived=atRim,harvest=true}
+                if not atRim() then
+                    -- Anda imediatamente se o piso ate a borda estiver livre.
+                    -- Pathfinding continua como alternativa para obstaculos.
+                    local delta=flat(edge.rim-r.Position)
+                    local direct=math.abs(edge.rim.Y-r.Position.Y)<=2 and horizontalFree(r.Position,edge.rim)
+                    if direct and delta.Magnitude>0.2 then
+                        local from=r.Position
+                        for d=0,delta.Magnitude,3 do
+                            local sample=from+delta.Unit*d
+                            local floor=World:Raycast(sample+Vector3.new(0,2,0),Vector3.new(0,-(offset+4),0),p)
+                            if not floor or floor.Normal.Y<0.5 or math.abs(floor.Position.Y-(from.Y-offset))>1.5 then direct=false;break end
+                        end
+                    end
+                    if direct then
+                        say("BLOCOS: andando direto para a borda")
+                        walkSupport(edge.rim)
+                        if not route.owns() then return false end
+                        stopWalk()
+                    end
+                end
+                if not atRim() then
+                    local path=Pathfinding:CreatePath({AgentRadius=2,AgentHeight=math.max(4,offset+1.5),
+                        AgentCanJump=true,AgentCanClimb=true,WaypointSpacing=3})
+                    local ok=pcall(function() path:ComputeAsync(r.Position,edge.rim-Vector3.new(0,offset-0.1,0)) end)
+                    if ok and valid() and path.Status==Enum.PathStatus.Success then
+                        local points=path:GetWaypoints()
+                        if #points>0 then walkPath(token,c,h,r,obj,part,path,points,rimRoute) else path:Destroy() end
+                    else path:Destroy() end
+                    if not route.owns() then return false end
+                    stopWalk()
+                end
+                if atRim() then
+                    say("BLOCOS: saindo pela borda")
+                    if walkSupport(edge.outside) and lowerTo(supportTarget) then
+                        lastEdge=edge
+                        say("BLOCOS: aproximando por baixo")
+                        return walkSupport(target) and route.arrived()
+                    end
+                    -- Nao tenta outra borda depois de uma descida parcial.
+                    failedEdges[edge.key]=os.clock()+60
+                    return false
+                end
+                failedEdges[edge.key]=os.clock()+60
+            end
+            return false
+        end
+        -- Consulta espacial limitada: nao percorre o mapa inteiro entre
+        -- dois blocos vizinhos. Prioriza um alvo ja visivel em alcance.
+        local function nearbyTarget(c,r)
+            local overlap=OverlapParams.new()
+            overlap.FilterType=Enum.RaycastFilterType.Exclude
+            overlap.FilterDescendantsInstances=platform and {c,platform} or {c}
+            overlap.RespectCanCollide=false
+            overlap.MaxParts=128
+            local head=c:FindFirstChild("Head")
+            local eye=head and head.Position or r.Position+Vector3.new(0,1.5,0)
+            local p=rayParams(c);p.RespectCanCollide=false
+            local seen={}
+            local best,bestDistance,near,nearDistance
+            for _,raw in ipairs(World:GetPartBoundsInRadius(r.Position,12,overlap)) do
+                local item=cachedParts[raw] or cachedObjects[raw]
+                if not item then
+                    local model=raw:FindFirstAncestorOfClass("Model")
+                    item=model and cachedObjects[model]
+                end
+                if item and not seen[item.obj] and selectedTypes[item.name] then
+                    seen[item.obj]=true
+                    if item.obj:IsDescendantOf(World) and item.part:IsDescendantOf(World)
+                        and (retry[item.obj] or 0)<=os.clock() then
+                        local distance=surfaceDistance(item.part,r.Position)
+                        if not nearDistance or distance<nearDistance then near,nearDistance=item,distance end
+                        if distance<=5 and (not bestDistance or distance<bestDistance) then
+                            local part=item.part
+                            local q=part.CFrame:PointToObjectSpace(eye)
+                            local half=part.Size*0.46
+                            local point=part.CFrame:PointToWorldSpace(Vector3.new(
+                                math.clamp(q.X,-half.X,half.X),math.clamp(q.Y,-half.Y,half.Y),math.clamp(q.Z,-half.Z,half.Z)))
+                            for _,pos in ipairs({point,part.Position}) do
+                                local delta=pos-eye
+                                if delta.Magnitude>0.05 then
+                                    local hit=World:Raycast(eye,delta.Unit*6,p)
+                                    if hit and (hit.Instance==part or hit.Instance==item.obj or hit.Instance:IsDescendantOf(item.obj)) then
+                                        best,bestDistance=item,distance
+                                        break
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            return best or near
+        end
+        local function work(token,tool)
+            local broken=0
+            local confirmedTool
+            local nextStrikeAt=0
+            while current(token) and category=="blocks" do
+                local c,h,r=character()
+                if not c or not table.find(listItems(),tool) then return "Ferramenta ou personagem indisponivel." end
+                local function owns() return current(token) and category=="blocks" and me.Character==c and h.Health>0 end
+                local groups=cachedGroups
+                local entry=nearbyTarget(c,r)
+                local bestDistance
+                local origin=r.Position
+                local sliceAt=os.clock()
+                local checked=0
+                if not entry then
+                for name,items in pairs(groups) do
+                    if selectedTypes[name] then
+                        for _,item in ipairs(items) do
+                            if not owns() then return "Cancelado." end
+                            if item.obj:IsDescendantOf(World) and item.part:IsDescendantOf(World)
+                                and (retry[item.obj] or 0)<=os.clock() then
+                                local distance=surfaceDistance(item.part,origin)
+                                if not bestDistance or distance<bestDistance then
+                                    entry={obj=item.obj,part=item.part,name=name}
+                                    bestDistance=distance
+                                end
+                            end
+                            checked+=1
+                            if checked>=128 or os.clock()-sliceAt>=0.0015 then
+                                Run.Heartbeat:Wait()
+                                checked=0;sliceAt=os.clock()
+                            end
+                        end
+                    end
+                end
+                end
+                if not owns() then return "Cancelado." end
+                if not entry then
+                    stopWalk();say("BLOCOS: "..broken.." quebrados | use ATUALIZAR se faltarem alvos")
+                    task.wait(1);continue
+                end
+                local obj,part=entry.obj,entry.part
+                local liveName,livePart=candidate(obj)
+                if liveName~=entry.name or livePart~=part then
+                    retry[obj]=os.clock()+20
+                    task.wait(0.03)
+                    continue
+                end
+                -- O alvo fica fixo neste ciclo; atualizacoes do indice nao o substituem.
+                local function valid() return owns() and obj:IsDescendantOf(World) and part:IsDescendantOf(World) end
+                local function destroyed()
+                    local hp=observedTreeHealth(obj,part)
+                    return not obj:IsDescendantOf(World) or not part:IsDescendantOf(World)
+                        or (type(hp)=="number" and hp<=0)
+                end
+                local function hitTarget(hit)
+                    return hit and (hit.Instance==part or hit.Instance==obj or hit.Instance:IsDescendantOf(obj))
+                end
+                local function aimPoints(eye)
+                    local half=part.Size*0.5
+                    local q=part.CFrame:PointToObjectSpace(eye)
+                    local nearest=Vector3.new(math.clamp(q.X,-half.X*0.92,half.X*0.92),
+                        math.clamp(q.Y,-half.Y*0.92,half.Y*0.92),math.clamp(q.Z,-half.Z*0.92,half.Z*0.92))
+                    local points={part.CFrame:PointToWorldSpace(nearest),part.Position}
+                    for _,v in ipairs({Vector3.xAxis,-Vector3.xAxis,Vector3.yAxis,-Vector3.yAxis,Vector3.zAxis,-Vector3.zAxis}) do
+                        table.insert(points,part.CFrame:PointToWorldSpace(v*half*0.90))
+                    end
+                    return points
+                end
+                local function visiblePoint(eye)
+                    local p=rayParams(c);p.RespectCanCollide=false
+                    for _,point in ipairs(aimPoints(eye)) do
+                        local delta=point-eye
+                        if delta.Magnitude>0.05 and hitTarget(World:Raycast(eye,delta.Unit*6,p)) then
+                            return point
+                        end
+                    end
+                end
+                local function arrived()
+                    if not valid() or surfaceDistance(part,r.Position)>5 then return false end
+                    local head=c:FindFirstChild("Head")
+                    local eye=head and head.Position or r.Position+Vector3.new(0,1.5,0)
+                    return visiblePoint(eye)~=nil
+                end
+                local route={valid=valid,owns=owns,arrived=arrived,harvest=true}
+                local function recover(attempt)
+                    if arrived() then return true end
+                    travelCamera()
+                    -- A partir de baixo, tenta o acesso inferior antes de procurar piso superior.
+                    local lower=r.Position.Y<part.Position.Y-part.Size.Y*0.5
+                    local below=part.Position.Y+part.Size.Y*0.5<r.Position.Y-floorOffset(c,h,r)-0.5
+                    local stoneBelow=entry.name=="Pedra" and part.Position.Y<r.Position.Y-floorOffset(c,h,r)
+                    if lower or below or stoneBelow then
+                        say("BLOCOS: acesso inferior direto | alvo fixo "..entry.name)
+                        if underRoute(token,c,h,r,obj,part,route) then stopWalk();return arrived() end
+                        if not owns() then return false end
+                        stopWalk()
+                        -- Nao circula repetidamente no piso acima de pedra enterrada.
+                        if below then return false end
+                    end
+                    for i=1,2 do
+                        if not valid() then return false end
+                        local path,points=approach(token,c,h,r,obj,part,(attempt+i)%2+1,route)
+                        if path and walkPath(token,c,h,r,obj,part,path,points,route) then break end
+                        if not owns() then return false end
+                        stopWalk()
+                    end
+                    if not owns() then return false end
+                    stopWalk()
+                    if not arrived() and valid() and not lower then
+                        say("BLOCOS: acesso inferior | alvo fixo "..entry.name)
+                        underRoute(token,c,h,r,obj,part,route)
+                        if not owns() then return false end
+                        stopWalk()
+                    end
+                    return arrived()
+                end
+                say("BLOCOS: alvo fixo "..entry.name.." | "..broken.." quebrados")
+                local sent=0
+                local lastReason="sem rota"
+                local hp=observedTreeHealth(obj,part)
+                local recovery=0
+                local noProgressAt=os.clock()
+                local lockedPoint
+                while valid() and not destroyed() and recovery<3 do
+                    if not arrived() then
+                        recovery+=1
+                        lockedPoint=nil
+                        say("BLOCOS: recuperando mesmo alvo | "..recovery.."/3")
+                        if not recover(recovery) then
+                            lastReason="sem acesso ao alvo"
+                            task.wait(0.12)
+                            continue
+                        end
+                        noProgressAt=os.clock()
+                    end
+                    if not valid() or destroyed() then break end
+                    if confirmedTool~=tool then
+                        if not harvest.selectTool(token,c,tool) then return "Ferramenta selecionada nao confirmada na hotbar." end
+                        confirmedTool=tool
+                    elseif equipped(c)~=tool then
+                        return "Ferramenta mudou; modo pausado."
+                    end
+                    if me.CameraMode~=Enum.CameraMode.LockFirstPerson and not travelCamera(true) then lastReason="camera indisponivel";break end
+                    local cam=World.CurrentCamera
+                    if not cam then lastReason="camera indisponivel";break end
+                    local point=visiblePoint(cam.CFrame.Position)
+                    if point and (not lockedPoint or (lockedPoint-point).Magnitude>0.15) then
+                        if harvest.aimAt(token,c,point) then
+                            lockedPoint=point
+                            Run.RenderStepped:Wait()
+                            Run.RenderStepped:Wait()
+                        else lockedPoint=nil end
+                    end
+                    if not owns() then return "Cancelado." end
+                    if equipped(c)~=tool then return "Ferramenta mudou; modo pausado." end
+                    cam=World.CurrentCamera
+                    local hit
+                    if point and lockedPoint and cam and me.CameraMode==Enum.CameraMode.LockFirstPerson then
+                        local x,y=math.floor(cam.ViewportSize.X/2+0.5),math.floor(cam.ViewportSize.Y/2+0.5)
+                        pcall(function() vim:SendMouseMoveEvent(x,y,game) end)
+                        Run.RenderStepped:Wait()
+                        if not valid() or equipped(c)~=tool then break end
+                        cam=World.CurrentCamera
+                        if cam and me.CameraMode==Enum.CameraMode.LockFirstPerson then
+                            local ray=cam:ViewportPointToRay(cam.ViewportSize.X/2,cam.ViewportSize.Y/2)
+                            local p=rayParams(c);p.RespectCanCollide=false
+                            hit=World:Raycast(ray.Origin,ray.Direction*6,p)
+                        end
+                        if hitTarget(hit) and os.clock()>=nextStrikeAt then
+                            reticleColor(Color3.fromRGB(70,255,145))
+                            local press={x=x,y=y};heldAttack=press
+                            local ok=pcall(function() vim:SendMouseButtonEvent(x,y,0,true,game,0) end)
+                            local releaseAt=os.clock()+CLICK_HOLD
+                            repeat Run.Heartbeat:Wait() until os.clock()>=releaseAt or not owns() or destroyed()
+                            releaseAttack(press)
+                            nextStrikeAt=os.clock()+CLICK_GAP
+                            if not owns() then return "Cancelado." end
+                            if ok then sent+=1 else lastReason="falha de clique" end
+                            -- Se a quebra ocorrer durante o intervalo, sai no
+                            -- mesmo Heartbeat. O proximo alvo pode ser mirado
+                            -- imediatamente, mantendo o intervalo de golpes.
+                            while os.clock()<nextStrikeAt and owns() and not destroyed() do
+                                Run.Heartbeat:Wait()
+                            end
+                        end
+                    end
+                    if not owns() then return "Cancelado." end
+                    if destroyed() then break end
+                    local now=observedTreeHealth(obj,part)
+                    if type(now)=="number" and type(hp)=="number" and now<hp then
+                        noProgressAt=os.clock()
+                        recovery=0
+                    end
+                    hp=now
+                    if not hitTarget(hit) then
+                        lockedPoint=nil
+                        lastReason="mira bloqueada"
+                        -- Uma falha de raio nao troca o alvo: tenta outra face
+                        -- e concede tempo para a camera estabilizar.
+                        task.wait(0.10)
+                    end
+                    if os.clock()-noProgressAt>=15 then
+                        recovery+=1
+                        lockedPoint=nil
+                        stopWalk()
+                        lastReason="sem progresso apos 15s"
+                        if recovery<3 then
+                            say("BLOCOS: retomando mesmo alvo | "..recovery.."/3 | "..sent.." cliques")
+                            recover(recovery)
+                            if not owns() then return "Cancelado." end
+                        end
+                        noProgressAt=os.clock()
+                    end
+                end
+                if not owns() then return "Cancelado." end
+                if destroyed() then
+                    -- Libera input e mira sem voltar a terceira pessoa.
+                    -- A proxima rota so muda a camera se precisar caminhar.
+                    harvest.cleanup()
+                    releaseAttack(heldAttack)
+                    goal=nil;goalCharacter=nil;crossing=false;routeDescending=false
+                    releaseSprint()
+                    h:Move(Vector3.zero,false)
+                    if platform then platform:SetAttribute("KuroBlockSupportY",nil) end
+                    broken+=1
+                    retry[obj]=os.clock()+20
+                    say("BLOCOS: "..entry.name.." quebrado | total "..broken)
+                else
+                    stopWalk()
+                    retry[obj]=os.clock()+60
+                    say("BLOCOS: alvo liberado apos recuperacoes | "..lastReason.." | "..sent.." cliques")
+                end
+            end
+            return "Blocos desativado."
+        end
+        function ui.stop(message)
+            generation+=1;active=false
+            stopWalk();removePlatform();paint()
+            if category=="blocks" then ui.refresh(true) end
+            if message then say(message) end
+        end
+        connect(refreshButton.Activated,function()
+            if ui.requestScan() then
+                ui.refresh(false)
+                if not active then say("BLOCOS: atualizando indice uma vez...") end
+            end
+        end)
+        connect(startButton.Activated,function()
+            if category~="blocks" or not running then return end
+            if active then ui.stop("Blocos desativado.");return end
+            if not hasScanned then say("Toque em ATUALIZAR para carregar os blocos.");return end
+            local chosen=false
+            for _,value in pairs(selectedTypes) do if value then chosen=true;break end end
+            if not chosen or not selectedTool then say("Selecione blocos e uma ferramenta.");return end
+            if not vim then say("Virtual Input indisponivel.");return end
+            generation+=1;active=true;paint()
+            say("BLOCOS: localizando alvo e acesso...")
+            local token,tool=generation,selectedTool
+            ui.refresh(false)
+            task.spawn(function()
+                local ok,result=pcall(work,token,tool)
+                if current(token) then ui.stop(ok and result or ("Erro blocos: "..tostring(result))) end
+            end)
+        end)
+        return ui
+    end
+    local blocks=initializeBlocks()
+    selectCategory=function(nextCategory)
+        if nextCategory~="trees" and nextCategory~="delivery" and nextCategory~="blocks" then return end
+        if category~=nextCategory then
+            if active then
+                if category=="blocks" then blocks.stop() else toggle() end
+            end
+            if delivering and cancelDelivery then cancelDelivery() end
+            if category=="blocks" then blocks.leave() end
+            category=nextCategory
+            say(category=="delivery" and "Selecione jogador e item para entregar."
+                or category=="blocks" and "Use ATUALIZAR para carregar ou renovar a lista."
+                or "Árvores desativado. Ative quando desejar.")
+        end
+        local treeMode=category=="trees"
+        for _,control in ipairs(treeControls) do control.Visible=treeMode end
+        for _,control in ipairs(deliveryControls) do control.Visible=category=="delivery" end
+        for _,control in ipairs(blocks.controls) do control.Visible=category=="blocks" end
+        treeTab.BackgroundColor3=treeMode and Color3.fromRGB(119,84,220) or Color3.fromRGB(35,31,52)
+        blockTab.BackgroundColor3=category=="blocks" and Color3.fromRGB(119,84,220) or Color3.fromRGB(35,31,52)
+        deliveryTab.BackgroundColor3=category=="delivery" and Color3.fromRGB(119,84,220) or Color3.fromRGB(35,31,52)
+        sprint.Position=UDim2.fromOffset(12,treeMode and 138 or 88)
+        key.Position=UDim2.fromOffset(152,treeMode and 138 or 88)
+        frame.Size=UDim2.fromOffset(300,treeMode and 414 or 548)
+        status.Position=UDim2.fromOffset(12,treeMode and 302 or 440)
+        footer.Position=UDim2.fromOffset(12,treeMode and 384 or 520)
+        clampHUD();paintDelivery()
+        if category=="delivery" then refreshLists(true) end
+        if category=="blocks" then blocks.refresh(true) end
+    end
+    connect(blockTab.Activated,function() selectCategory("blocks") end)
+    connect(treeTab.Activated,function() selectCategory("trees") end)
+    connect(deliveryTab.Activated,function() selectCategory("delivery") end)
+    selectCategory("trees")
+    task.spawn(function()
+        while running do
+            task.wait(0.5)
+            if running and category=="delivery" and not delivering then refreshLists(false) end
+            if running and category=="blocks" then blocks.refresh(false) end
+        end
+    end)
+    local runId=0
+    local pressedKey
+    local function releaseKey()
+        local code=pressedKey
+        pressedKey=nil
+        if code and vim then return pcall(function() vim:SendKeyEvent(false,code,false,game) end) end
+        return true
+    end
+    cancelDelivery=function(message)
+        runId+=1
+        delivering=false;deliveryWalking=false
+        releaseKey()
+        stopWalk();removePlatform();paint()
+        deliveryMode=nil;paintDelivery()
+        if message then say(message) end
+        if category=="delivery" then refreshLists(true) end
+    end
+    local function targetRoot(p)
+        if p.Parent~=Players then return nil end
+        local c=p.Character
+        local h=c and c:FindFirstChildOfClass("Humanoid")
+        local r=c and c:FindFirstChild("HumanoidRootPart")
+        if h and r and h.Health>0 then return r,c,h end
+    end
+    local function isNear(c,r,tr,tc)
+        local delta=tr.Position-r.Position
+        if delta.Magnitude>5 or math.abs(delta.Y)>3 then return false end
+        local p=rayParams(c)
+        local excluded=p.FilterDescendantsInstances
+        table.insert(excluded,tc)
+        p.FilterDescendantsInstances=excluded
+        return not World:Raycast(r.Position,delta,p)
+    end
+    local function valid(id,c,target)
+        return running and delivering and runId==id and me.Character==c
+            and target.Parent==Players and not UIS:GetFocusedTextBox()
+    end
+    local function tap(id,c,target,code,hold)
+        if not valid(id,c,target) then return false end
+        pressedKey=code
+        local ok=pcall(function() vim:SendKeyEvent(true,code,false,game) end)
+        task.wait(hold or 0.12)
+        if runId~=id then return false end
+        local up=releaseKey()
+        return ok and up
+    end
+    local function walkToPlayer(id,c,h,r,target)
+        local deadline=os.clock()+60
+        local failures=0
+        local attempt=0
+        local function owns()
+            return running and delivering and runId==id
+        end
+        local function alive()
+            return valid(id,c,target) and h.Health>0 and os.clock()<deadline
+        end
+        local function arrived()
+            local tr,tc=targetRoot(target)
+            return tr and isNear(c,r,tr,tc) or false
+        end
+        while alive() do
+            local tr,tc=targetRoot(target)
+            if not tr then return false,"Jogador indisponivel." end
+            if arrived() then return true end
+            attempt+=1
+            local initialTarget=tr.Position
+            local initialPosition=r.Position
+            local route={owns=owns,arrived=arrived}
+            route.valid=function()
+                local liveRoot,liveChar=targetRoot(target)
+                return alive() and liveRoot==tr and liveChar==tc and (tr.Position-initialTarget).Magnitude<=4
+            end
+            say("Entrega: rota "..attempt.." | "..target.Name.." | "..math.floor((tr.Position-r.Position).Magnitude).." studs")
+            local path,points=approach(id,c,h,r,tc,tr,attempt%2==1 and 1 or 2,route)
+            if not owns() then if path then path:Destroy() end;return false,"Cancelado." end
+            if path then
+                if walkPath(id,c,h,r,tc,tr,path,points,route) then return true end
+            elseif route.valid() then
+                local dest,why=bridgeDestination(id,c,h,r,tc,tr,route)
+                if dest then
+                    walkBridge(id,c,h,r,tc,tr,dest,route)
+                else
+                    say("Entrega: procurando outro acesso | "..tostring(why))
+                end
+            end
+            if not owns() then return false,"Cancelado." end
+            goal=nil;goalCharacter=nil;routeDescending=false;crossing=false
+            releaseSprint();h:Move(Vector3.zero,false)
+            if arrived() then return true end
+            if (r.Position-initialPosition).Magnitude>2 or not route.valid() then
+                failures=0
+            else
+                failures+=1
+            end
+            if failures>=3 then return false,"Sem rota segura ate jogador." end
+            task.wait(0.05)
+        end
+        return false,"Tempo de percurso excedido ou cancelado."
+    end
+    local function deliveryWorker(id,target,chosenItem,c,h,r,mode)
+        say("Entrega: indo ate "..target.Name)
+        deliveryWalking=true;paint()
+        local arrived,why=walkToPlayer(id,c,h,r,target)
+        if runId~=id then return "Cancelado." end
+        deliveryWalking=false
+        stopWalk();removePlatform();paint()
+        if not arrived then return why end
+        if not valid(id,c,target) then return "Cancelado." end
+        local function closeToTarget()
+            local tr,tc=targetRoot(target)
+            return valid(id,c,target) and h.Health>0 and tr and isNear(c,r,tr,tc)
+        end
+        if not closeToTarget() then return "Jogador se afastou." end
+        local function stillOwned()
+            local backpack=me:FindFirstChildOfClass("Backpack")
+            return chosenItem.Parent==c or (backpack and chosenItem.Parent==backpack)
+        end
+        if not stillOwned() then return "Item selecionado nao esta mais no inventario." end
+        local keys={Enum.KeyCode.One,Enum.KeyCode.Two,Enum.KeyCode.Three,Enum.KeyCode.Four,Enum.KeyCode.Five,Enum.KeyCode.Six,Enum.KeyCode.Seven,Enum.KeyCode.Eight,Enum.KeyCode.Nine}
+        local confirmedKey
+        local function stableEquipped()
+            local started=os.clock()
+            repeat
+                if not closeToTarget() or equipped(c)~=chosenItem then return false end
+                task.wait(0.05)
+            until os.clock()-started>=0.45
+            return closeToTarget() and equipped(c)==chosenItem
+        end
+        local function selectByHotbar()
+            if stableEquipped() then return true end
+            for _,code in ipairs(keys) do
+                if not closeToTarget() or not stillOwned() then return false end
+                say("Entrega: procurando "..itemLabel(chosenItem).." | "..code.Name)
+                if not tap(id,c,target,code,0.12) then return false end
+                task.wait(0.25)
+                if stableEquipped() then confirmedKey=code;return true end
+            end
+            return false
+        end
+        say("Entrega: selecionando "..itemLabel(chosenItem))
+        if not selectByHotbar() then return "Item nao confirmado na hotbar 1-9. Nenhum Q enviado." end
+        local item=chosenItem
+        local count=0
+        local function counter()
+            return tostring(count)..(mode=="test" and "/10" or "")
+        end
+        local function observedAmount()
+            local amount=item:FindFirstChild("Amount")
+            if amount and (amount:IsA("IntValue") or amount:IsA("NumberValue")) then
+                return amount.Value
+            end
+            local value=item:GetAttribute("Amount")
+            if type(value)=="number" then return value end
+        end
+        local previousAmount=observedAmount()
+        local unchanged=0
+        local lastProgress=os.clock()
+        while (mode=="all" or count<10) and closeToTarget() do
+            local amount=observedAmount()
+            if not stillOwned() or (type(amount)=="number" and amount<=0) then
+                return "Entrega: "..counter().." Q; item acabou ou saiu do inventario."
+            end
+            if equipped(c)~=item then
+                if not stillOwned() or not confirmedKey or not tap(id,c,target,confirmedKey,0.12) then
+                    return "Entrega: "..counter().." Q; item mudou ou acabou."
+                end
+                task.wait(0.25)
+                if not stableEquipped() then return "Entrega: "..counter().." Q; item nao confirmado." end
+            end
+            if not closeToTarget() or equipped(c)~=item then break end
+            -- Conta a tentativa antes do envio; nunca repete uma falha.
+            count+=1
+            if not tap(id,c,target,Enum.KeyCode.Q,0.12) then return "Entrega interrompida: "..counter().." tentativas Q." end
+            if not valid(id,c,target) then return "Cancelado." end
+            say("Entrega "..target.Name.." | "..item.Name.." | Q "..counter())
+            local releasedAt=os.clock()
+            repeat
+                task.wait(0.025)
+                if not valid(id,c,target) then return "Cancelado." end
+            until os.clock()-releasedAt>=preferences.dropInterval/1000
+            local newAmount=observedAmount()
+            if type(newAmount)=="number" and type(previousAmount)=="number" then
+                if newAmount<previousAmount then unchanged=0;lastProgress=os.clock() else unchanged+=1 end
+                if mode=="all" and unchanged>=20 and os.clock()-lastProgress>=5 then
+                    return "Entrega pausada: "..counter().." Q, sem reducao observada do estoque."
+                end
+            end
+            previousAmount=newAmount
+        end
+        return "Entrega finalizada: "..counter().." Q enviados (itens nao confirmados)."
+    end
+    local function startDelivery(mode)
+        if not running then return end
+        if delivering then cancelDelivery("Entrega cancelada.");return end
+        if category~="delivery" then return end
+        local target=selectedPlayer
+        if not target or target.Parent~=Players then say("Selecione um jogador na lista.");return end
+        local chosenItem=selectedItem
+        if not chosenItem or not table.find(listItems(),chosenItem) then say("Selecione um item na lista.");return end
+        if not vim then say("Virtual Input indisponivel.");return end
+        local c,h,r=character()
+        if not c then say("Personagem indisponivel.");return end
+        if active then toggle() end
+        delivering=true;deliveryMode=mode;runId+=1
+        local id=runId
+        paintDelivery()
+        task.spawn(function()
+            local ok,result=pcall(deliveryWorker,id,target,chosenItem,c,h,r,mode)
+            if delivering and runId==id then cancelDelivery(ok and result or ("Erro entrega: "..tostring(result))) end
+        end)
+    end
+    connect(deliveryButton.Activated,function() startDelivery("test") end)
+    connect(allButton.Activated,function() startDelivery("all") end)
+end
+initializeDelivery()
+end
+-- Cancelamento de emergencia invalida o worker antes de liberar a camera,
+-- evitando que a automacao volte imediatamente a LockFirstPerson.
+local function emergencyCamera()
+    if not running then return end
+    if delivering and cancelDelivery then cancelDelivery() end
+    generation+=1
+    active=false
+    stopWalk()
+    removePlatform()
+    -- Nao restaura um LockFirstPerson antigo: P sempre tenta Classic.
+    cameraSession=nil
+    pcall(function()
+        me.CameraMode=Enum.CameraMode.Classic
+        setZoom(math.max(5,me.CameraMinZoomDistance),math.max(12,me.CameraMaxZoomDistance,me.CameraMinZoomDistance))
+    end)
+    local _,h,r=character()
+    local cam=World.CurrentCamera
+    if cam and h and r then
+        pcall(function()
+            cam.CameraSubject=h
+            cam.CameraType=Enum.CameraType.Custom
+            local focus=r.Position+Vector3.new(0,2,0)
+            local eye=focus-r.CFrame.LookVector*8+Vector3.new(0,2,0)
+            cam.CFrame=CFrame.lookAt(eye,focus)
+            cam.Focus=CFrame.new(focus)
+        end)
+    end
+    pcall(function() UIS.MouseBehavior=Enum.MouseBehavior.Default; UIS.MouseIconEnabled=true end)
+    paint()
+    say("P: câmera liberada. Automações pausadas.")
+end
+connect(UIS.InputBegan,function(input)
+    if input.KeyCode==Enum.KeyCode.P and not UIS:GetFocusedTextBox() then
+        emergencyCamera()
+    end
+end)
+connect(trees.Activated,toggle)
+connect(me.CharacterAdded,function()
+    if delivering and cancelDelivery then cancelDelivery("Entrega cancelada: respawn.") end
+    if category=="blocks" then active=false;generation+=1;paint() end
+    stopWalk();removePlatform()
+end)
+stop=function()
+    if not running then return end
+    preferences.hudPosition=hudPosition()
+    if delivering and cancelDelivery then cancelDelivery() end
+    running=false;active=false;generation+=1
+    stopWalk();removePlatform();releaseSpeed();save()
+    Run:UnbindFromRenderStep(bindName)
+    Run:UnbindFromRenderStep(aimBindName)
+    for _,c in ipairs(connections) do c:Disconnect() end
+    table.clear(connections)
+    gui:Destroy()
+    reticleGui:Destroy()
+    if env.KuroKeyControllerStop==stop then
+        env.KuroKeyControllerStop=nil
+        env.KuroUniversalGetState=nil
+        env.KuroUniversalApplyState=nil
+    end
+end
+env.KuroKeyControllerStop=stop
+-- Estado em memoria apenas para troca de versao. Nunca liga sozinho em uma nova sessao.
+env.KuroUniversalGetState=function()
+    return {active=active and category=="trees",category=category,blockSelection=validBlockSelection(preferences.blockSelection),harvestStages=validatedHarvestStages(preferences.harvestStages),deliverySelection=table.clone(preferences.deliverySelection),dropInterval=preferences.dropInterval,position=hudPosition(),sprint=preferences.sprint,key=preferences.key,method=preferences.method,cutSchema=78,speedEnabled=preferences.speedEnabled,speedValue=preferences.speedValue,toolCompatibility=preferences.toolCompatibility}
+end
+env.KuroUniversalApplyState=function(state)
+    if not running or type(state)~="table" then return end
+    if type(state.sprint)=="boolean" then preferences.sprint=state.sprint end
+    if validDropInterval(state.dropInterval) then preferences.dropInterval=state.dropInterval end
+    if type(state.deliverySelection)=="table" and state.deliverySelection.placeId==game.PlaceId then preferences.deliverySelection=validDeliverySelection(state.deliverySelection) end
+    if type(state.blockSelection)=="table" and state.blockSelection.placeId==game.PlaceId then preferences.blockSelection=validBlockSelection(state.blockSelection) end
+    if type(state.harvestStages)=="table" and state.harvestStages.placeId==game.PlaceId then preferences.harvestStages=validatedHarvestStages(state.harvestStages) end
+    if state.key=="LeftShift" or state.key=="LeftControl" then preferences.key=state.key end
+    if state.cutSchema==78 and methodLabels[state.method] then preferences.method=state.method end
+    if type(state.toolCompatibility)=="table" then preferences.toolCompatibility=validatedCompatibility(state.toolCompatibility) end
+    if type(state.speedEnabled)=="boolean" then
+        releaseSpeed()
+        preferences.speedEnabled=state.speedEnabled
+        if type(state.speedValue)=="number" and state.speedValue>=1 and state.speedValue<=100 then preferences.speedValue=state.speedValue end
+    end
+    restoreHUD(state.position)
+    preferences.hudPosition=hudPosition()
+    save()
+    if selectCategory then selectCategory(state.active==true and "trees" or (state.category=="delivery" and "delivery" or state.category=="blocks" and "blocks" or "trees")) end
+    if type(state.active)=="boolean" and state.active~=active then toggle() else paint() end
+end
+connect(x.Activated,stop)
+print("[Kuro Universal V118] ARVORES experimental. Equipar ferramenta manualmente. X encerra tudo.")
