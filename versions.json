@@ -26,5 +26,15 @@
       "ref": "0490bf0736f36a1602aced0d92e32f8dfbdcf937",
       "note": "Animacao de caminhada automatica no orbit"
     }
-  ]
+  ],
+  "hudTheme": {
+    "background": "#14121F",
+    "surface": "#231F34",
+    "accent": "#7754DC",
+    "text": "#F7F4FF",
+    "muted": "#B7AECF",
+    "success": "#2A785B",
+    "danger": "#97304E",
+    "warning": "#E9B75B"
+  }
 }
