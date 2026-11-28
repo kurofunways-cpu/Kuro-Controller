@@ -19,12 +19,14 @@
 -- CONTEXTO DE CONTINUIDADE DO PROJETO (para manutencao em um novo chat)
 -- Repositorio oficial: https://github.com/kurofunways-cpu/Kuro-Controller
 -- Loader: https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/main/loader.lua
--- Leia README.md, CHANGELOG.md e versions.json atuais antes de editar.
+-- Leia REQUIREMENTS.md, README.md, CHANGELOG.md e versions.json atuais antes de editar.
+-- REQUIREMENTS.md centraliza os requisitos cumulativos, pendencias e checklist.
+-- Regras mais recentes nesse arquivo prevalecem sobre o resumo historico abaixo.
 -- O loader e apenas o gerenciador; a logica das funcoes fica em versions/Vn.lua.
 -- Consulte o maior ID numerico no manifesto para localizar a versao mais nova.
 -- Leia o arquivo dessa versao e o historico dos testes antes de alterar.
 --
--- OBJETIVO ATUAL (registrado em 2026-11-28, V58 experimental):
+-- CONTEXTO HISTORICO (registrado em 2026-11-28, V58 experimental):
 -- Kuro Universal para Roblox/Luau, ambiente Delta, independente de Pilgrammed.
 -- V40-V47 pertencem a linha antiga especifica de Pilgrammed; V48+ a linha universal.
 -- Primeira categoria do HUD: ARVORES. Novas categorias podem ser acrescentadas.
