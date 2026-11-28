@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V176",
+      "channel": "test",
+      "ref": "84348839dcfd33ee3a99151d60106e85a4054653",
+      "note": "Universal: procura de minérios elevados e rotas locais durante patrulha"
+    },
+    {
       "id": "V175",
       "channel": "test",
       "ref": "c63e0f310d076318ea847da85ef85376614ebccb",
