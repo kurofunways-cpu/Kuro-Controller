@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V160",
+      "channel": "test",
+      "ref": "1a2fa001553d23b126414fb09ffee9df961927b5",
+      "note": "Universal: Pet verifica LastPet antes da rota, intervalo observado de 660s"
+    },
+    {
       "id": "V159",
       "channel": "test",
       "ref": "d65891040baa3ce1f897798e30f645a09b26c9e7",
