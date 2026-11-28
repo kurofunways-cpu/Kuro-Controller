@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V76",
+      "channel": "test",
+      "ref": "5829d181e47381f41e5c94ae8589ac327457d843",
+      "note": "Universal: TOOL fixo 600ms, intervalo maior e diagnostico separado de animacao e dano"
+    },
+    {
       "id": "V75",
       "channel": "test",
       "ref": "6498a929992c6b6e30951e4cfdde051b00c452f6",
