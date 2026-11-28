@@ -454,3 +454,7 @@ Exige sinal positivo de colheita antes de selecionar um arbusto: atributos/BoolV
 ## V145 TESTE — Reconhecimento de frutos vermelhos
 
 Detecta partes vermelhas visíveis do BerryBrush mesmo com nomes genéricos, grupos de frutos nomeados, contadores positivos e sinais de F Harvest associados ao alvo. Frutos ocultos sem evidência positiva permanecem em espera. A aparência é uma heurística de aproximação; F Harvest continua obrigatório antes da coleta. HUD informa o motivo da maturidade/espera. A textura de uma malha única pode não expor a cor dos frutos como BasePart.Color, e os sinais reais do jogo não foram inspecionados. Verificação léxica aprovada; sem teste Delta. V144 preservada; V40 estável.
+
+## V146 TESTE — Aprendizado de maturidade BerryBrush
+
+Relato do HUD: nomes 1, alvos 1, partes 1, elegíveis 0, sem sinal de fruto. Reconhece F Harvest quando o usuário aproxima e mira um arbusto, por alvo do mouse ou raio central associado. Com Berry ON, a coleta confirmada pode aprender a assinatura replicada antes/depois (malha, textura, cor, transparência, atributos de estado e filhos relevantes). Armazena estados maduros/vazios distintos por PlaceId, preservando no Auto Reload; assinaturas ambíguas não são usadas isoladamente. Sem evidência positiva, não visita arbustos às cegas. Se a aparência não mudar em propriedades replicadas ou a coleta não for confirmada, não há garantia de reconhecer maturidade à distância. Verificação léxica aprovada; sem compilação/teste Delta. V145 preservada; V40 estável.
