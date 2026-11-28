@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V56",
+      "channel": "test",
+      "ref": "231b7d351ec50f80db18680e264c96da4bb8d787",
+      "note": "Universal: prioridade horizontal ao tronco, mira na altura dos olhos e validacao de clique"
+    },
+    {
       "id": "V55",
       "channel": "test",
       "ref": "de46be2c2ebe8effcfbd41e080b66e5a59a164f6",
