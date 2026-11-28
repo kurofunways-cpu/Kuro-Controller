@@ -9,7 +9,7 @@ Gerenciador de versoes e arquivo historico de scripts Lua. Use apenas em ambient
 - `versions/`: arquivos originais arquivados. Nao sobrescreva uma versao publicada; crie um novo ID.
 - `CHANGELOG.md`: historico, testes e regras de compatibilidade.
 
-Padrao: V40 estavel (confirmada pelo usuario em teste de montaria), V45/V46/V47 experimentais. Auto Update e Auto Reload ligados; verificacao a cada 120 segundos enquanto o loader estiver aberto. Apenas a versao designada como estavel e instalada automaticamente. Selecionar uma versao na lista fixa seu ID e commit; para voltar a acompanhar o canal estavel, clique SEGUIR ESTAVEL. Verificar agora consulta o manifesto e pode aplicar uma nova estavel; para apenas consultar sem executar, abra versions.json no navegador.
+Padrao: V40 estavel (confirmada pelo usuario em teste de montaria), V45/V46/V47 experimentais. Auto Update e Auto Reload ligados; verificacao a cada 5 segundos enquanto o loader estiver aberto. Apenas a versao designada como estavel e instalada automaticamente. Selecionar uma versao na lista fixa seu ID e commit; para voltar a acompanhar o canal estavel, clique SEGUIR ESTAVEL. Verificar agora consulta o manifesto e pode aplicar uma nova estavel; para apenas consultar sem executar, abra versions.json no navegador.
 
 ## Publicar uma nova versao
 
