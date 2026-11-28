@@ -1,9 +1,9 @@
--- Kuro Controller | Version Manager v4 - consulta redundante e diagnostico
+-- Kuro Controller | Version Manager v5 - auto reload da ultima versao e continuidade
 -- HUD lista automaticamente apenas as cinco maiores versoes numericas, em ordem decrescente.
 -- Arquivos antigos e canal estavel continuam disponiveis para recuperacao no GitHub.
 -- Consulta ao manifesto usa identificador de tempo para tentar evitar cache; nao garante 5s de propagacao.
 -- Cores em versions.json (hudTheme) sao aplicadas ao consultar o manifesto.
--- Execute o loader V4 uma vez para substituir o V3; comportamento dos cores preservado.
+-- Execute o loader V5 uma vez para substituir o V4; novos cores exigem hooks de continuidade.
 -- DOCUMENTACAO: README.md, CHANGELOG.md, versions.json no repositorio.
 -- Este HUD e independente do HUD de diagnostico das versoes antigas.
 -- As versoes originais ficam intactas, cada uma fixada a um commit Git.
@@ -23,7 +23,7 @@
 -- Consulte o maior ID numerico no manifesto para localizar a versao mais nova.
 -- Leia o arquivo dessa versao e o historico dos testes antes de alterar.
 --
--- OBJETIVO ATUAL (registrado em 2026-11-28, V56 experimental):
+-- OBJETIVO ATUAL (registrado em 2026-11-28, V58 experimental):
 -- Kuro Universal para Roblox/Luau, ambiente Delta, independente de Pilgrammed.
 -- V40-V47 pertencem a linha antiga especifica de Pilgrammed; V48+ a linha universal.
 -- Primeira categoria do HUD: ARVORES. Novas categorias podem ser acrescentadas.
@@ -38,7 +38,9 @@
 --   Ao detectar destruicao/esgotamento, ir imediatamente para a proxima arvore.
 --   P: desbloqueio de emergencia da camera, cancela automacao e libera cursor.
 --   X: encerra tudo, inclusive conexoes, movimento, input e plataforma.
---   Ferramenta de corte equipada manualmente; modo inicia desligado.
+--   Ferramenta de corte equipada manualmente; modo inicia desligado em nova sessao.
+--   V58+: hooks KuroUniversalGetState/ApplyState transferem ARVORES e posicao dos HUDs.
+--   HUDs limitados a area util da tela e ajustados a resolucoes menores.
 -- Preferencias universais: Kuro_Universal_Trees_Settings.json (separado do legado).
 -- Evidencias: usuario confirmou que V48 chegou a arvore, mas nao cortou.
 -- Usuario relatou mira desviada e camera presa em primeira pessoa nas iteracoes
@@ -56,8 +58,9 @@
 -- 5. Confirmar arquivos e manifesto no GitHub antes de informar publicacao.
 -- V40 e stable historica; nao promover versao experimental sem teste/aprovacao.
 -- HUD mostra as 5 versoes mais recentes, maior ID no topo; antigas ficam arquivadas.
--- Auto Update consulta a cada 5s; cache/rede podem atrasar. Auto Reload acompanha
--- apenas stable; uma versao selecionada manualmente fica fixada no ID e commit.
+-- Auto Update consulta a cada 5s; cache/rede podem atrasar. Auto Reload ON acompanha
+-- maior ID (inclusive test). Escolha manual vale ate surgir novo ID; stable desliga reload.
+-- Preserve hooks V58+ e estado durante a troca; nunca reative por arquivo em nova sessao.
 -- Alteracoes no proprio loader exigem reexecucao; novos cores entram pelo manifesto.
 -- Cores do HUD podem mudar via hudTheme; nao apagar configuracoes do usuario.
 -- Este resumo e um ponto de partida, nao substitui os arquivos atuais do repo.
@@ -118,6 +121,11 @@ end
 local pref = clone(env.KuroVersionManagerPrefs) or decode(diskRead(PREF)) or {}
 if pref.autoUpdate == nil then pref.autoUpdate = true end
 if pref.autoReload == nil then pref.autoReload = true end
+if pref.loaderSchema~=5 then
+    pref.lastLoaded=pref.pin
+    pref.pin=nil;pref.pinAt=nil
+    pref.loaderSchema=5
+end
 local function savePref()
     env.KuroVersionManagerPrefs = clone(pref)
     return writeJSON(PREF, pref)
@@ -177,15 +185,52 @@ local function stopCore()
     return true
 end
 
--- Encerra o gerenciador anterior antes de criar o novo HUD.
-if type(env.KuroVersionManagerStop) == "function" then
-    pcall(env.KuroVersionManagerStop)
-end
-
 local parent = me:WaitForChild("PlayerGui")
 if type(gethui) == "function" then
     local ok, value = pcall(gethui)
     if ok and value then parent = value end
+end
+local function positionOf(frame)
+    local p=frame.Position
+    local size=frame.Parent.AbsoluteSize
+    return {x=p.X.Scale*size.X+p.X.Offset,y=p.Y.Scale*size.Y+p.Y.Offset}
+end
+local function getCoreState()
+    if type(env.KuroUniversalGetState)=="function" then
+        local ok,state=pcall(env.KuroUniversalGetState)
+        if ok and type(state)=="table" then return state end
+    end
+    -- Migracao unica de V48-V57: HUD antigo nao tinha hooks.
+    for _,g in ipairs(parent:GetChildren()) do
+        if g:IsA("ScreenGui") and g.Name:match("^KuroUniversalV%d+$") then
+            local frame=g:FindFirstChildWhichIsA("Frame")
+            if frame then
+                for _,b in ipairs(frame:GetChildren()) do
+                    if b:IsA("TextButton") and (b.Text=="ÁRVORES: ON" or b.Text=="ÁRVORES: OFF") then
+                        return {active=b.Text=="ÁRVORES: ON",position=positionOf(frame)}
+                    end
+                end
+            end
+        end
+    end
+end
+local function captureCore()
+    local ok,state=pcall(getCoreState)
+    if ok and type(state)=="table" then return state end
+end
+local initialState=captureCore()
+local oldGui=parent:FindFirstChild("KuroVersionManager")
+if oldGui then
+    local oldPanel=oldGui:FindFirstChildWhichIsA("Frame")
+    if oldPanel and oldPanel.Name=="HudBounds" then oldPanel=oldPanel:FindFirstChildWhichIsA("Frame") end
+    if oldPanel then
+        local ok,pos=pcall(positionOf,oldPanel)
+        if ok then pref.hudPosition=pos end
+    end
+end
+-- Captura estado ANTES de encerrar o loader anterior.
+if type(env.KuroVersionManagerStop) == "function" then
+    pcall(env.KuroVersionManagerStop)
 end
 local gui = Instance.new("ScreenGui")
 gui.Name = "KuroVersionManager"
@@ -222,7 +267,34 @@ panel.Position = UDim2.new(0, 12, 0.25, 0)
 panel.BackgroundColor3 = palette.background
 panel.BorderSizePixel = 0
 panel.Active = true
-panel.Parent = gui
+local bounds=Instance.new("Frame")
+bounds.Name="HudBounds"
+bounds.Size=UDim2.fromScale(1,1)
+bounds.BackgroundTransparency=1
+bounds.Active=false
+bounds.Parent=gui
+panel.Parent=bounds
+local hudScale=Instance.new("UIScale",panel)
+local function clampHUD(x,y)
+    local size=bounds.AbsoluteSize
+    if size.X<=0 or size.Y<=0 then return end
+    local height=panel.Size.Y.Offset
+    local scale=math.min(1,size.X/320,size.Y/height)
+    hudScale.Scale=scale
+    local p=panel.Position
+    x=x or p.X.Scale*size.X+p.X.Offset
+    y=y or p.Y.Scale*size.Y+p.Y.Offset
+    panel.Position=UDim2.fromOffset(math.clamp(x,0,math.max(0,size.X-320*scale)),math.clamp(y,0,math.max(0,size.Y-height*scale)))
+end
+local function saveHUD()
+    pref.hudPosition=positionOf(panel)
+    savePref()
+end
+local p=pref.hudPosition
+if type(p)=="table" and type(p.x)=="number" and type(p.y)=="number" and math.abs(p.x)<1e6 and math.abs(p.y)<1e6 then
+    panel.Position=UDim2.fromOffset(p.x,p.y)
+end
+clampHUD()
 Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 14)
 local border = Instance.new("UIStroke", panel)
 border.Thickness = 1.5
@@ -260,7 +332,8 @@ local function connect(sig, callback)
     table.insert(links, c)
     return c
 end
-local title = label("KURO  /  VERSOES V4", UDim2.fromOffset(12,0), UDim2.fromOffset(220,40))
+connect(bounds:GetPropertyChangedSignal("AbsoluteSize"),function() clampHUD() end)
+local title = label("KURO  /  VERSOES V5", UDim2.fromOffset(12,0), UDim2.fromOffset(220,40))
 title.Active = true
 title.Font = Enum.Font.GothamBold
 title.TextSize = 16
@@ -300,10 +373,10 @@ end
 local function showPrefs()
     update.Text = "AUTO UPDATE: " .. (pref.autoUpdate and "ON" or "OFF")
     reload.Text = "AUTO RELOAD: " .. (pref.autoReload and "ON" or "OFF")
-    stable.Text = pref.pin and "VOLTAR AO CANAL ESTAVEL" or "CANAL ESTAVEL ATIVO"
+    stable.Text = "CANAL ESTAVEL (PAUSAR RELOAD)"
     update.BackgroundColor3 = pref.autoUpdate and palette.success or palette.surface
     reload.BackgroundColor3 = pref.autoReload and palette.success or palette.surface
-    stable.BackgroundColor3 = pref.pin and palette.surface or palette.success
+    stable.BackgroundColor3 = not pref.autoReload and pref.pin and pref.pin.channel=="stable" and palette.success or palette.surface
 end
 local function applyTheme(theme)
     readPalette(theme)
@@ -327,24 +400,25 @@ applyTheme(nil)
 connect(hide.Activated, function()
     collapsed = not collapsed
     panel.Size = UDim2.fromOffset(320, collapsed and 40 or 430)
+    clampHUD();saveHUD()
     hide.Text = collapsed and "+" or "-"
     for _, v in ipairs({status,update,reload,check,stable,diagnostic,caption,list}) do v.Visible = not collapsed end
 end)
 local drag, start, original
 connect(title.InputBegan, function(i)
     if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
-        drag, start, original = i, i.Position, panel.Position
+        drag, start, original = i, i.Position, positionOf(panel)
     end
 end)
 connect(UIS.InputChanged, function(i)
     if drag and (i == drag or (drag.UserInputType == Enum.UserInputType.MouseButton1
         and i.UserInputType == Enum.UserInputType.MouseMovement)) then
         local d = i.Position-start
-        panel.Position = UDim2.new(original.X.Scale,original.X.Offset+d.X,original.Y.Scale,original.Y.Offset+d.Y)
+        clampHUD(original.x+d.X,original.y+d.Y)
     end
 end)
 connect(UIS.InputEnded, function(i)
-    if i == drag then drag = nil end
+    if i == drag then drag = nil;saveHUD() end
 end)
 
 -- URLs sempre limitadas ao repositorio e a commits hexadecimais completos.
@@ -454,11 +528,32 @@ local function fetchSource(v)
     return code, fn
 end
 local redraw
+local function newestVersion()
+    local latest
+    for _,v in ipairs(manifest and manifest.versions or {}) do
+        if not latest or tonumber(v.id:sub(2))>tonumber(latest.id:sub(2)) then latest=v end
+    end
+    return latest
+end
+local function remember(v,pin)
+    pref.pin=pin and clone(v) or nil
+    local newest=newestVersion()
+    pref.pinAt=pin and newest and tonumber(newest.id:sub(2)) or nil
+    pref.lastLoaded=clone(v)
+    savePref()
+end
+local function transfer(state)
+    if not state then return true end
+    if type(env.KuroUniversalApplyState)~="function" then return false end
+    local ok,err=pcall(env.KuroUniversalApplyState,state)
+    if not ok then warn("[Kuro V5] continuidade:",err) end
+    return ok
+end
 local function switch(v, pin)
     if busy or not running or not valid(v) then return end
     if same(active,v) and type(env.KuroKeyControllerStop) == "function" then
-        pref.pin = pin and clone(v) or nil
-        savePref(); showPrefs(); say("Atual: " .. v.id)
+        remember(v,pin)
+        showPrefs(); say("Atual: " .. v.id)
         return
     end
     busy = true
@@ -473,6 +568,7 @@ local function switch(v, pin)
         busy = false; return
     end
     local old, oldSource = active, activeSource
+    local continuity=captureCore() or initialState
     local snapshot, archive = preserve()
     local stopped, err = stopCore()
     if not stopped then
@@ -487,9 +583,10 @@ local function switch(v, pin)
     end
     if ok and type(env.KuroKeyControllerStop) == "function" then
         active, activeSource = clone(v), code
-        pref.pin = pin and clone(v) or nil
-        savePref()
-        say("Atual: " .. v.id .. (pin and " | FIXADA" or " | ESTAVEL"))
+        local resumed=transfer(continuity)
+        initialState=nil
+        remember(v,pin)
+        say("Atual: " .. v.id .. (pin and " | MANUAL" or " | AUTO") .. (continuity and continuity.active and (resumed and " | ARVORES ON" or " | SEM RETOMADA") or ""))
     else
         -- Rollback somente da inicializacao detectavel. Nao detecta
         -- automaticamente bugs de jogo apos o script iniciar.
@@ -503,6 +600,7 @@ local function switch(v, pin)
                 local restored = pcall(previous)
                 if restored and type(env.KuroKeyControllerStop) == "function" then
                     active, activeSource = old, oldSource
+                    transfer(continuity)
                 else stopCore() end
             end
         end
@@ -550,26 +648,38 @@ local function refresh(manual, initial, follow)
     manifest = m
     applyTheme(m.hudTheme)
     redraw()
-    if follow then pref.pin = nil; savePref(); showPrefs() end
-    local desired = pref.pin
-    if not valid(desired) then desired = s end
-    if initial or follow then
-        switch(desired, valid(pref.pin))
-    elseif pref.pin then
-        say("Versao fixada: " .. tostring(pref.pin.id))
-    elseif not same(active,s) then
-        if (manual or pref.autoReload) and not blocked[s.ref] then
-            switch(s,false)
-        else
-            say("Nova estavel: " .. s.id .. " | selecione na lista")
-        end
-    else say("Atualizado: " .. s.id) end
+    local newest=newestVersion() or s
+    if follow then
+        pref.autoReload=false
+        savePref();showPrefs()
+        switch(s,true)
+        return
+    end
+    local desired=newest
+    local pinValid=valid(pref.pin)
+    if not pref.autoReload then
+        if pinValid then desired=pref.pin
+        elseif valid(pref.lastLoaded) then desired=pref.lastLoaded
+        else desired=newest end
+    elseif pinValid and tonumber(newest.id:sub(2))<=(tonumber(pref.pinAt) or -1) then
+        desired=pref.pin
+    end
+    if not active or (pref.autoReload and not same(active,desired)) then
+        if not blocked[desired.ref] then switch(desired,pinValid and same(desired,pref.pin)) end
+    elseif same(active,desired) then
+        say("Atual: "..active.id .. (pref.autoReload and " | AUTO RELOAD ON" or " | MANUAL"))
+    else
+        say("Nova versao: "..newest.id.." | RELOAD OFF")
+    end
 end
 connect(update.Activated,function()
     pref.autoUpdate = not pref.autoUpdate; savePref(); showPrefs()
 end)
 connect(reload.Activated,function()
-    pref.autoReload = not pref.autoReload; savePref(); showPrefs()
+    pref.autoReload = not pref.autoReload
+    if pref.autoReload then pref.pin=nil;pref.pinAt=nil end
+    savePref(); showPrefs()
+    if pref.autoReload then task.spawn(refresh,true,false,false) end
 end)
 connect(check.Activated,function() table.clear(blocked); task.spawn(refresh,true,false,false) end)
 connect(stable.Activated,function() table.clear(blocked); task.spawn(refresh,true,false,true) end)
@@ -578,7 +688,7 @@ close = function()
     running = false
     serial += 1
     preserve()
-    savePref()
+    saveHUD()
     stopCore()
     for _, c in ipairs(links) do pcall(function() c:Disconnect() end) end
     table.clear(links)
