@@ -1,0 +1,527 @@
+-- KURO UNIVERSAL V49 TESTE
+-- Primeira categoria: ARVORES. Independente do Pilgrammed e dos controladores V40-V47.
+-- Use somente em experiencias que autorizam automacao.
+-- Detecao heuristica: nomes/tags/atributos replicados. Nao existe API universal de corte.
+-- Caminhada normal via PathfindingService e Humanoid:Move; sem teleporte.
+-- Equipar ferramenta manualmente: nao altera Backpack, hotbar ou inventario.
+-- Sprint opcional via tecla configuravel, nao modifica WalkSpeed.
+-- Plataforma local sob os pes enquanto modo ativo; servidor pode limitar colisao.
+-- Preferencias separadas das versoes antigas. Modo inicia desligado.
+-- Hook KuroKeyControllerStop: necessario ao loader para trocar versoes e fechar tudo.
+-- V49: mira no tronco e clique direcionado como padrao; modo TOOL alternativo.
+-- A ativacao enviada nao confirma dano. Nao combina clique e Activate no mesmo golpe.
+-- Nao acessa remotes privados; inventario continua manual.
+-- README.md / CHANGELOG.md documentam o projeto e as limitacoes.
+local Players = game:GetService("Players")
+local Run = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local Pathfinding = game:GetService("PathfindingService")
+local Collection = game:GetService("CollectionService")
+local Http = game:GetService("HttpService")
+local World = game:GetService("Workspace")
+local me = Players.LocalPlayer
+local env = type(getgenv) == "function" and getgenv() or _G
+if type(env.KuroKeyControllerStop) == "function" then
+    pcall(env.KuroKeyControllerStop)
+end
+
+local PREF = "Kuro_Universal_Trees_Settings.json"
+local preferences = {sprint=false,key="LeftShift",method="click"}
+if type(readfile) == "function" then
+    pcall(function()
+        local d = Http:JSONDecode(readfile(PREF))
+        if type(d)=="table" then
+            preferences.sprint = d.sprint == true
+            if d.method=="tool" or d.method=="click" then preferences.method=d.method end
+            if d.key == "LeftShift" or d.key == "LeftControl" then
+                preferences.key = d.key
+            end
+        end
+    end)
+end
+local function save()
+    if type(writefile)=="function" then
+        pcall(function() writefile(PREF,Http:JSONEncode(preferences)) end)
+    end
+end
+local running, active = true, false
+local generation = 0
+local platform, supportY, platformCharacter
+local goal, goalCharacter
+local heldKey
+local connections = {}
+local ignored = setmetatable({}, {__mode="k"})
+local bindName = "KuroUniversalV49Walk_" .. tostring(me.UserId)
+local stop
+local function connect(sig,fn)
+    local c=sig:Connect(fn)
+    table.insert(connections,c)
+    return c
+end
+local function character()
+    local c = me.Character
+    local h = c and c:FindFirstChildOfClass("Humanoid")
+    local r = c and c:FindFirstChild("HumanoidRootPart")
+    if h and r and h.Health > 0 then return c,h,r end
+end
+local function current(token)
+    return running and active and generation == token
+end
+
+local gui=Instance.new("ScreenGui")
+gui.Name="KuroUniversalV49"
+gui.ResetOnSpawn=false
+gui.DisplayOrder=40
+local parent=me:WaitForChild("PlayerGui")
+if type(gethui)=="function" then
+    local ok,p=pcall(gethui)
+    if ok and p then parent=p end
+end
+gui.Parent=parent
+local frame=Instance.new("Frame")
+frame.Size=UDim2.fromOffset(300,290)
+frame.Position=UDim2.new(0,12,0.12,0)
+frame.BackgroundColor3=Color3.fromRGB(20,18,31)
+frame.BorderSizePixel=0
+frame.Active=true
+frame.Parent=gui
+Instance.new("UICorner",frame).CornerRadius=UDim.new(0,14)
+local border=Instance.new("UIStroke",frame)
+border.Color=Color3.fromRGB(119,84,220)
+border.Thickness=1.5
+local function label(text,x,y,w,h)
+    local a=Instance.new("TextLabel")
+    a.Text=text
+    a.Position=UDim2.fromOffset(x,y)
+    a.Size=UDim2.fromOffset(w,h)
+    a.BackgroundTransparency=1
+    a.TextColor3=Color3.fromRGB(247,244,255)
+    a.Font=Enum.Font.Gotham
+    a.TextSize=13
+    a.TextWrapped=true
+    a.Parent=frame
+    return a
+end
+local function button(text,x,y,w,h)
+    local b=Instance.new("TextButton")
+    b.Text=text
+    b.Position=UDim2.fromOffset(x,y)
+    b.Size=UDim2.fromOffset(w,h)
+    b.BackgroundColor3=Color3.fromRGB(35,31,52)
+    b.TextColor3=Color3.fromRGB(247,244,255)
+    b.Font=Enum.Font.GothamBold
+    b.TextSize=13
+    b.BorderSizePixel=0
+    b.Parent=frame
+    Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
+    return b
+end
+local title=label("KURO UNIVERSAL  /  V49",12,0,246,38)
+title.Font=Enum.Font.GothamBold
+title.TextXAlignment=Enum.TextXAlignment.Left
+title.Active=true
+local x=button("X",262,5,31,28)
+x.BackgroundColor3=Color3.fromRGB(151,48,78)
+local trees=button("ÁRVORES: OFF",12,44,276,42)
+local sprint=button("",12,94,134,34)
+local key=button("",152,94,136,34)
+local method=button("",12,136,276,34)
+local status=label("Equipe a ferramenta de corte e ative ÁRVORES.",12,178,276,78)
+status.BackgroundTransparency=0
+status.BackgroundColor3=Color3.fromRGB(35,31,52)
+Instance.new("UICorner",status).CornerRadius=UDim.new(0,8)
+local footer=label("Plataforma: OFF  |  TESTE UNIVERSAL",12,260,276,24)
+footer.TextColor3=Color3.fromRGB(183,174,207)
+footer.TextSize=11
+local function say(s)
+    if running then status.Text=s end
+end
+local function paint()
+    trees.Text="ÁRVORES: "..(active and "ON" or "OFF")
+    trees.BackgroundColor3=active and Color3.fromRGB(42,120,91) or Color3.fromRGB(119,84,220)
+    sprint.Text="CORRER: "..(preferences.sprint and "ON" or "OFF")
+    sprint.BackgroundColor3=preferences.sprint and Color3.fromRGB(42,120,91) or Color3.fromRGB(35,31,52)
+    key.Text=preferences.key=="LeftShift" and "TECLA: SHIFT" or "TECLA: CTRL"
+    method.Text="CORTE: "..(preferences.method=="click" and "CLIQUE NO TRONCO" or "TOOL:ACTIVATE")
+    footer.Text="Plataforma: "..(active and "ON" or "OFF").."  |  TESTE UNIVERSAL"
+end
+paint()
+connect(method.Activated,function()
+    preferences.method=preferences.method=="click" and "tool" or "click"
+    save();paint()
+end)
+
+local drag,origin,first
+connect(title.InputBegan,function(i)
+    if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+        drag,origin,first=i,i.Position,frame.Position
+    end
+end)
+connect(UIS.InputChanged,function(i)
+    if drag and (i==drag or (drag.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement)) then
+        local d=i.Position-origin
+        frame.Position=UDim2.new(first.X.Scale,first.X.Offset+d.X,first.Y.Scale,first.Y.Offset+d.Y)
+    end
+end)
+connect(UIS.InputEnded,function(i) if i==drag then drag=nil end end)
+
+-- A tecla e opcional: nao existe sprint universal. Nunca modifica velocidade.
+local vim
+pcall(function() vim=game:GetService("VirtualInputManager") end)
+local function releaseSprint()
+    if heldKey and vim then
+        pcall(function() vim:SendKeyEvent(false,heldKey,false,game) end)
+    end
+    heldKey=nil
+end
+local function setSprint(walking)
+    if not walking or not preferences.sprint then releaseSprint(); return end
+    if heldKey or not vim then return end
+    local code=Enum.KeyCode[preferences.key]
+    local ok=pcall(function() vim:SendKeyEvent(true,code,false,game) end)
+    if ok then heldKey=code end
+end
+connect(sprint.Activated,function()
+    preferences.sprint=not preferences.sprint
+    if not preferences.sprint then releaseSprint() end
+    save();paint()
+end)
+connect(key.Activated,function()
+    releaseSprint()
+    preferences.key=preferences.key=="LeftShift" and "LeftControl" or "LeftShift"
+    save();paint()
+end)
+
+local function removePlatform()
+    if platform then platform:Destroy();platform=nil end
+    supportY=nil
+    platformCharacter=nil
+end
+local function floorOffset(c,h,r)
+    local offset=h.HipHeight+r.Size.Y/2
+    if h.RigType==Enum.HumanoidRigType.R6 then
+        local leg=c:FindFirstChild("Left Leg")
+        if leg and leg:IsA("BasePart") then offset+=leg.Size.Y end
+    end
+    return math.max(1,offset)
+end
+local function rayParams(c)
+    local p=RaycastParams.new()
+    p.FilterType=Enum.RaycastFilterType.Exclude
+    p.FilterDescendantsInstances=platform and {c,platform} or {c}
+    p.RespectCanCollide=true
+    p.IgnoreWater=true
+    return p
+end
+local function keepPlatform()
+    if not active or not running then return end
+    local c,h,r=character()
+    if not c then removePlatform();return end
+    if platformCharacter~=c or not platform or not platform.Parent then
+        removePlatform()
+        platformCharacter=c
+        platform=Instance.new("Part")
+        platform.Name="KuroUniversalSafetyPlatform"
+        platform.Size=Vector3.new(8,0.5,8)
+        platform.Anchored=true
+        platform.CanCollide=true
+        platform.CanTouch=false
+        platform.Transparency=0.55
+        platform.Color=Color3.fromRGB(119,84,220)
+        platform.Material=Enum.Material.SmoothPlastic
+        supportY=r.Position.Y-floorOffset(c,h,r)-0.15
+        platform.CFrame=CFrame.new(r.Position.X,supportY-0.25,r.Position.Z)
+        platform.Parent=World
+    end
+    local foot=r.Position.Y-floorOffset(c,h,r)
+    local ground=World:Raycast(r.Position,Vector3.new(0,-(floorOffset(c,h,r)+2.5),0),rayParams(c))
+    -- No chao real acompanha a altura; no vazio conserva o nivel de apoio.
+    -- Nunca acompanha indefinidamente uma queda.
+    if ground and math.abs(ground.Position.Y-foot)<1.5 and r.AssemblyLinearVelocity.Y>=-8 then
+        supportY=math.min(foot,ground.Position.Y)-0.12
+    elseif foot>supportY+5 and r.AssemblyLinearVelocity.Y>=-1 and h.FloorMaterial~=Enum.Material.Air then
+        supportY=foot-0.15
+    end
+    platform.CFrame=CFrame.new(r.Position.X,supportY-0.25,r.Position.Z)
+end
+connect(Run.PreSimulation,function()
+    if active then
+        local ok,err=pcall(keepPlatform)
+        if not ok then warn("[Kuro V49] plataforma:",err) end
+    end
+end)
+
+local function stopWalk()
+    goal=nil;goalCharacter=nil
+    releaseSprint()
+    local _,h=character()
+    if h then h:Move(Vector3.zero,false) end
+end
+Run:BindToRenderStep(bindName,Enum.RenderPriority.Input.Value+1,function()
+    if not active or not running or not goal then return end
+    local c,h,r=character()
+    if c~=goalCharacter or not h then return end
+    local delta=goal-r.Position
+    local horizontal=Vector3.new(delta.X,0,delta.Z)
+    h:Move(horizontal.Magnitude>0.3 and horizontal.Unit or Vector3.zero,false)
+end)
+
+-- Nomes e tags comuns; somente objetos replicados. Nao assume RemoteEvents.
+local treeTags={"Tree","tree","HarvestableTree","ChoppableTree","WoodTree","Arvore"}
+local tagSet={}
+for _,t in ipairs(treeTags) do tagSet[t:lower()]=true end
+local function treeName(name)
+    local n=name:lower():gsub("[%s_%-]","")
+    if n=="trees" or n=="treefolder" or n=="treespawner" or n:find("treehouse",1,true) or n:find("stump",1,true) then return false end
+    return n:find("tree",1,true)~=nil or n:find("arvore",1,true)~=nil
+        or n:find("árvore",1,true)~=nil or n=="oak" or n=="pine" or n=="birch" or n=="palm"
+end
+local function namedOrTagged(obj)
+    if treeName(obj.Name) or obj:GetAttribute("IsTree")==true or obj:GetAttribute("ChoppableTree")==true then return true end
+    for _,t in ipairs(Collection:GetTags(obj)) do if tagSet[t:lower()] then return true end end
+    return false
+end
+local function usableTree(obj)
+    if not obj or not obj:IsDescendantOf(World) or ignored[obj] and ignored[obj]>os.clock() then return false end
+    if obj:GetAttribute("Chopped")==true or obj:GetAttribute("Harvested")==true or obj:GetAttribute("Depleted")==true then return false end
+    local hp=obj:GetAttribute("Health")
+    if typeof(hp)=="number" and hp<=0 then return false end
+    local ancestor=obj
+    while ancestor and ancestor~=World do
+        if ancestor:IsA("Model") and ancestor:FindFirstChildOfClass("Humanoid") then return false end
+        ancestor=ancestor.Parent
+    end
+    return true
+end
+local function trunk(obj)
+    if obj:IsA("BasePart") then return obj end
+    if not obj:IsA("Model") then return nil end
+    local best, score
+    for _,p in ipairs(obj:GetDescendants()) do
+        if p:IsA("BasePart") and p.Transparency<0.98 then
+            local n=p.Name:lower()
+            local explicit=n:find("trunk",1,true) or n=="log" or n=="stem" or n=="bark"
+            local isLeaf=n:find("leaf",1,true) or n:find("leaves",1,true) or n:find("foliage",1,true) or n:find("canopy",1,true)
+            if not isLeaf then
+                local v=(explicit and 10000 or 0)+math.min(50,p.Size.Y/math.max(0.1,p.Size.X,p.Size.Z))*10
+                if p==obj.PrimaryPart then v+=2 end
+                if p.CanCollide then v+=3 end
+                if not score or v>score then best,score=p,v end
+            end
+        end
+    end
+    return best or obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart",true)
+end
+local function nearest(c,r)
+    local best,bestPart,distance
+    local seen={}
+    for _,obj in ipairs(World:GetDescendants()) do
+        if (obj:IsA("Model") or obj:IsA("BasePart")) and namedOrTagged(obj) then
+            -- Se parte nomeada pertence a modelo de arvore, usa o modelo inteiro.
+            local a=obj:FindFirstAncestorOfClass("Model")
+            if a and namedOrTagged(a) then obj=a end
+            if not seen[obj] then
+                seen[obj]=true
+                if usableTree(obj) and not obj:IsDescendantOf(c) then
+                    local part=trunk(obj)
+                    if part then
+                        local d=(part.Position-r.Position).Magnitude
+                        if not distance or d<distance then best,bestPart,distance=obj,part,d end
+                    end
+                end
+            end
+        end
+    end
+    return best,bestPart
+end
+local function equipped(c)
+    return c:FindFirstChildOfClass("Tool")
+end
+-- Distancia ate a superficie, nao ate o centro de um tronco alto/largo.
+local function aimPoint(part,r)
+    local localPos=part.CFrame:PointToObjectSpace(r.Position)
+    local half=part.Size*0.5
+    return part.CFrame:PointToWorldSpace(Vector3.new(
+        math.clamp(localPos.X,-half.X,half.X),
+        math.clamp(localPos.Y,-half.Y+math.min(0.1,half.Y),half.Y-math.min(0.1,half.Y)),
+        math.clamp(localPos.Z,-half.Z,half.Z)
+    ))
+end
+local function approach(c,h,r,obj,part)
+    local horizontal=Vector3.new(r.Position.X-part.Position.X,0,r.Position.Z-part.Position.Z)
+    local outward=horizontal.Magnitude>0.1 and horizontal.Unit or Vector3.new(1,0,0)
+    local p=rayParams(c)
+    local excluded=p.FilterDescendantsInstances
+    table.insert(excluded,obj)
+    p.FilterDescendantsInstances=excluded
+    for _,angle in ipairs({0,90,-90,180}) do
+        local dir=CFrame.fromAxisAngle(Vector3.yAxis,math.rad(angle)):VectorToWorldSpace(outward)
+        local localDir=part.CFrame:VectorToObjectSpace(dir)
+        local edge=math.min(part.Size.X/2/math.max(0.0001,math.abs(localDir.X)),part.Size.Z/2/math.max(0.0001,math.abs(localDir.Z)))
+        local base=part.Position+dir*(edge+2.3)
+        local origin=Vector3.new(base.X,math.max(r.Position.Y,aimPoint(part,r).Y)+12,base.Z)
+        local hit=World:Raycast(origin,Vector3.new(0,-80,0),p)
+        if hit then
+            local dest=hit.Position+Vector3.new(0,0.1,0)
+            local path=Pathfinding:CreatePath({AgentRadius=2,AgentHeight=5,AgentCanJump=true})
+            local ok=pcall(function() path:ComputeAsync(r.Position,dest) end)
+            if ok and path.Status==Enum.PathStatus.Success then return path:GetWaypoints() end
+        end
+    end
+end
+local function rotateToward(r,point)
+    local d=Vector3.new(point.X-r.Position.X,0,point.Z-r.Position.Z)
+    if d.Magnitude>0.05 then
+        -- So rotacao: conserva a posicao, nao teleporta.
+        r.CFrame=CFrame.lookAt(r.Position,r.Position+d)
+    end
+end
+local function cutOnce(token,c,r,part,tool)
+    if not current(token) or me.Character~=c or tool.Parent~=c or not part.Parent then return false,"cancelado" end
+    local point=aimPoint(part,r)
+    if (point-r.Position).Magnitude>6 then return false,"longe do tronco" end
+    rotateToward(r,part.Position)
+    if preferences.method=="tool" then
+        if not tool.Enabled then return false,"ferramenta desativada" end
+        local ok=pcall(function() tool:Activate() end)
+        if not ok then return false,"Activate falhou" end
+        task.wait(0.12)
+        pcall(function() tool:Deactivate() end)
+        return true,"Activate"
+    end
+    -- Mouse.Hit/Target depende da mira. Projeta o ponto real do tronco.
+    if not vim then return false,"clique virtual indisponivel; use TOOL" end
+    local cam=World.CurrentCamera
+    if not cam then return false,"sem camera" end
+    local center=part.Position
+    local target=point:Lerp(center,0.08)
+    local projected,visible=cam:WorldToScreenPoint(target)
+    if not visible or projected.Z<=0 then
+        if (target-cam.CFrame.Position).Magnitude<0.01 then return false,"camera muito perto" end
+        cam.CFrame=CFrame.lookAt(cam.CFrame.Position,target)
+        projected,visible=cam:WorldToScreenPoint(target)
+    end
+    if not visible or projected.Z<=0 then return false,"tronco fora da tela" end
+    local xPos,yPos=math.floor(projected.X),math.floor(projected.Y)
+    local moved=pcall(function() vim:SendMouseMoveEvent(xPos,yPos,game) end)
+    if not moved then return false,"mira virtual indisponivel; use TOOL" end
+    if not current(token) or me.Character~=c then return false,"cancelado" end
+    -- Nunca chama Activate alem do clique: evita golpe duplicado.
+    local down=pcall(function() vim:SendMouseButtonEvent(xPos,yPos,0,true,game,0) end)
+    if not down then return false,"clique falhou; use TOOL" end
+    task.wait(0.12)
+    local up=pcall(function() vim:SendMouseButtonEvent(xPos,yPos,0,false,game,0) end)
+    return up,up and "clique" or "soltar clique falhou"
+end
+local function walkPath(token,c,h,r,obj,waypoints)
+    goalCharacter=c
+    for _,wp in ipairs(waypoints) do
+        if not current(token) or me.Character~=c or not usableTree(obj) then return false end
+        goal=wp.Position
+        if wp.Action==Enum.PathWaypointAction.Jump then h.Jump=true end
+        setSprint(true)
+        local start=os.clock()
+        repeat
+            if not current(token) or me.Character~=c or h.Health<=0 or not usableTree(obj) then return false end
+            local diff=goal-r.Position
+            if Vector3.new(diff.X,0,diff.Z).Magnitude<1.8 and math.abs(diff.Y)<6 then break end
+            if os.clock()-start>5 then return false end
+            task.wait(0.05)
+        until false
+    end
+    return true
+end
+local function worker(token)
+    while current(token) do
+        local c,h,r=character()
+        if not c then
+            stopWalk();say("Aguardando personagem...");task.wait(0.5)
+        elseif not equipped(c) then
+            stopWalk();say("Equipe um machado ou ferramenta de corte.");task.wait(0.6)
+        else
+            say("Procurando árvores...")
+            local obj,part=nearest(c,r)
+            if not current(token) then break end
+            if not obj or not part then
+                stopWalk();say("Nenhuma árvore reconhecida nesta área.");task.wait(2)
+            else
+                say("Caminhando até: "..obj.Name)
+                local points=approach(c,h,r,obj,part)
+                local reached=points and walkPath(token,c,h,r,obj,points)
+                if not current(token) then break end
+                stopWalk()
+                if reached and usableTree(obj) and part.Parent and me.Character==c then
+                    local deadline=os.clock()+12
+                    local sent=0
+                    local lastReason="nenhum golpe"
+                    local initialHealth=obj:GetAttribute("Health")
+                    while current(token) and me.Character==c and h.Health>0
+                        and usableTree(obj) and part.Parent and os.clock()<deadline do
+                        local tool=equipped(c)
+                        if not tool then lastReason="sem ferramenta equipada";break end
+                        local ok,reason=cutOnce(token,c,r,part,tool)
+                        if not current(token) then break end
+                        lastReason=reason
+                        if ok then sent+=1 end
+                        local hp=obj:GetAttribute("Health")
+                        local detail=typeof(hp)=="number" and (" | HP: "..tostring(hp)) or ""
+                        say(obj.Name.." / "..tool.Name.."\n"..reason.." | golpes enviados: "..sent..detail)
+                        if not ok and reason~="ferramenta desativada" then break end
+                        task.wait(0.65)
+                    end
+                    if current(token) then
+                        if not usableTree(obj) or not part.Parent then
+                            say("Alvo removido ou esgotado: "..obj.Name)
+                        else
+                            local hp=obj:GetAttribute("Health")
+                            if typeof(initialHealth)=="number" and typeof(hp)=="number" and hp<initialHealth then
+                                say("Dano detectado: "..initialHealth.." -> "..hp)
+                            else
+                                say("Corte nao confirmado: "..lastReason.." | "..sent.." enviados")
+                            end
+                        end
+                        task.wait(1)
+                    end
+
+                end
+                if not current(token) then break end
+                ignored[obj]=os.clock()+30
+                task.wait(0.25)
+            end
+        end
+    end
+end
+local function toggle()
+    generation+=1
+    active=not active
+    paint()
+    if active then
+        local token=generation
+        task.spawn(function()
+            local ok,err=pcall(worker,token)
+            if current(token) then
+                active=false;generation+=1;stopWalk();removePlatform();paint()
+                say(ok and "Parado." or ("Erro: "..tostring(err)))
+            end
+        end)
+    else
+        stopWalk();removePlatform();say("Árvores desativado.")
+    end
+end
+connect(trees.Activated,toggle)
+connect(me.CharacterAdded,function()
+    stopWalk();removePlatform()
+end)
+stop=function()
+    if not running then return end
+    running=false;active=false;generation+=1
+    stopWalk();removePlatform();save()
+    Run:UnbindFromRenderStep(bindName)
+    for _,c in ipairs(connections) do c:Disconnect() end
+    table.clear(connections)
+    gui:Destroy()
+    if env.KuroKeyControllerStop==stop then env.KuroKeyControllerStop=nil end
+end
+env.KuroKeyControllerStop=stop
+connect(x.Activated,stop)
+print("[Kuro Universal V49] ARVORES experimental. Equipar ferramenta manualmente. X encerra tudo.")
