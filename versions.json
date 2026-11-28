@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V83",
+      "channel": "test",
+      "ref": "0a3c55e0a9145057584fcf09f440c33577be2dcc",
+      "note": "Universal: ajuste de intervalo Q e modo DROPAR TUDO com parada manual e verificacao de estoque"
+    },
+    {
       "id": "V82",
       "channel": "test",
       "ref": "1a3d993c29cacea70501663cd5af6d593150401b",
