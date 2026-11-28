@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V99",
+      "channel": "test",
+      "ref": "7792dbdd2715640b6446c6cb0de7de17cc1738e1",
+      "note": "Universal: primeira pessoa compartilhada com ARVORES durante colheita e replantio"
+    },
+    {
       "id": "V98",
       "channel": "test",
       "ref": "79867c1356e00e35fdded6345fd97205523b7cd6",
