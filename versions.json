@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V175",
+      "channel": "test",
+      "ref": "c63e0f310d076318ea847da85ef85376614ebccb",
+      "note": "Universal: patrulha contínua nos trilhos e busca de pedras durante caminhada"
+    },
+    {
       "id": "V174",
       "channel": "test",
       "ref": "06c8b22ff321903e74f0c0c43b956e0f35a4b729",
