@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V96",
+      "channel": "test",
+      "ref": "3503cd5f906e782fdd14aebe9978c6163be3129d",
+      "note": "Universal: confirma foco F, colheita e replantio; pausa se lote iniciado ficar incompleto"
+    },
+    {
       "id": "V95",
       "channel": "test",
       "ref": "1316653f8e8812fbb918edb328bc9248925d723d",
