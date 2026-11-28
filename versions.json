@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V109",
+      "channel": "test",
+      "ref": "8fa58d4b136738cf9592c499790893469c2befb0",
+      "note": "Universal: indexacao de blocos em fatias e HUD com cache para reduzir FPS drop"
+    },
+    {
       "id": "V108",
       "channel": "test",
       "ref": "9604365becb13af9a549c3005e66a48973250c3b",
