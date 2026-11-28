@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V120",
+      "channel": "test",
+      "ref": "6971a7cea3246cd5d961d9c094c1dd43f835923c",
+      "note": "Universal: preserva índice manual de BLOCOS durante troca de versões na mesma sessão"
+    },
+    {
       "id": "V119",
       "channel": "test",
       "ref": "e39d8af376468b377b5b4d76d92822a753dd50cc",
