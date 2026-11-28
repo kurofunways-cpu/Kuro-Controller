@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V64",
+      "channel": "test",
+      "ref": "c2414b331944cb22a539651adf62535e1b77ce00",
+      "note": "Universal: preserva ajuste WalkSpeed durante ragdoll/stun e reaplica apos recuperacao"
+    },
+    {
       "id": "V63",
       "channel": "test",
       "ref": "0422c20bb8b6d1f8ab303e32815d17ba87881d34",
