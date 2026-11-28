@@ -474,3 +474,7 @@ Nova categoria OBJETO: destaca localmente em verde o objeto sob o mouse e exibe,
 ## V150 TESTE — Inspeção de vizinhos e comparação de estados
 
 A aba OBJETO ganha ANTES / GRAVAR, DEPOIS / DIFF, VIZINHOS e MONITOR. Grava uma região fixa de raio 6 studs ao redor do alvo, incluindo partes com CanQuery desativado, propriedades de malhas/texturas, atributos, tags, valores e objetos de interação. Compara alterações de propriedades, adições e remoções por identidade de instância; histórico atualizado a cada segundo. Limites de 80 partes e 300 registros, com relatório resumido. Fixação preserva o centro mesmo se o objeto original desaparecer; sair da aba ou soltar a seleção limpa a captura. Apenas leitura de dados replicados ao cliente. Sem acesso a estados exclusivos do servidor. V149 preservada; V40 estável. Verificação léxica da criação aprovada; sem teste Delta.
+
+## V151 TESTE — BerryBush: maturidade pela fase real
+
+O relatório do inspetor fornecido pelo usuário revelou berryBush.stage (IntValue), malha stage-2 e Harvestable (BoolValue) true na fase atual, além de HarvestToStage=1. A seleção agora lê a fase atual e exige Harvestable=true no filho stage-N correspondente, sem depender de cor, assinatura aprendida ou sondagem de arbusto vazio. Revalida no percurso e antes de F; após F observa alteração de fase ou inventário. Se a fase/filho ainda não estiver replicado, aguarda. Exclui berryBush do corte de árvores. Mantém regra do trigo e inspetor V150. Verificação léxica aprovada, sem compilação/teste no Delta. V150 preservada, V40 estável.
