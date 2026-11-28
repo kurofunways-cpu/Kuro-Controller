@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V133",
+      "channel": "test",
+      "ref": "f1251adb5d673563d1fb5f6de620586584edd9b8",
+      "note": "Universal: COLHEITA gira e move o corpo para encontrar F Harvest"
+    },
+    {
       "id": "V132",
       "channel": "test",
       "ref": "141a634c1f4c3c676b32dfcebf29231ce4a1573a",
