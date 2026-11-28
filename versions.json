@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V128",
+      "channel": "test",
+      "ref": "152df40a4c1486bdb89acb05bf793c506a4c7ce7",
+      "note": "Universal: ENTREGA detecta coleta por frame/evento e adapta ritmo de Q"
+    },
+    {
       "id": "V127",
       "channel": "test",
       "ref": "33a9dcb66bf680cb353c0f6df887ba6d6b997bb9",
