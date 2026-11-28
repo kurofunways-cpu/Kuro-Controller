@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V124",
+      "channel": "test",
+      "ref": "c31c4f27b7dbf3c11a6fa195beae21d9b4a59ea2",
+      "note": "Universal: ENTREGA seleciona item pela mochila e confirma novo slot"
+    },
+    {
       "id": "V123",
       "channel": "test",
       "ref": "e8703252b9921cb8b617e3ddf882feb9bc83ff99",
