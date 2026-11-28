@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V164",
+      "channel": "test",
+      "ref": "528b2812e131428198b3588370ae9dafa0d549d8",
+      "note": "Universal: categoria Pedras com prioridades por tipo e lista negra persistente"
+    },
+    {
       "id": "V163",
       "channel": "test",
       "ref": "36283c79c5adf8d67d9bdf2f45baa4a89b21c123",
