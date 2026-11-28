@@ -4688,6 +4688,7 @@ local function initializeDelivery()
                 end
                 if not visible or not bar then continue end
                 local n=slot.Name:lower():gsub("[^%w]","")
+                if not (n:find("slot",1,true) or n:match("^[1-9]$") or slot:GetAttribute("SlotIndex")~=nil) then continue end
                 local empty=slot:GetAttribute("Empty")==true or slot:GetAttribute("IsEmpty")==true or slot:GetAttribute("Occupied")==false or n:match("^emptyslot%d*$")~=nil
                 local occupied=false
                 for _,v in ipairs(slot:GetDescendants()) do
