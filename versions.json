@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V153",
+      "channel": "test",
+      "ref": "15a4700eb7356a0390847e53be25235ff11adab5",
+      "note": "Universal: varredura 360 robusta e retomada de trigo restante do lote"
+    },
+    {
       "id": "V152",
       "channel": "test",
       "ref": "f30c2852311d46e93d5ef4332f19d694dc3c0cb1",
