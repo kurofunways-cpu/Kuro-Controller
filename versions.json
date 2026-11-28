@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V116",
+      "channel": "test",
+      "ref": "e4d8cb987efd79b1323941e0bd5855cb22d37a36",
+      "note": "Universal: atualização do índice de BLOCOS somente pelo botão ATUALIZAR"
+    },
+    {
       "id": "V115",
       "channel": "test",
       "ref": "326c4a710ba14cf86330e6eaba19d7ba163e99ff",
