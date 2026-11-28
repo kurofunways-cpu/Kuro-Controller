@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V148",
+      "channel": "test",
+      "ref": "ff1081fa6ae1bb2fe4b25342e45202521f610d46",
+      "note": "Universal: Berry sem sondagem de estados desconhecidos, maturidade estável"
+    },
+    {
       "id": "V147",
       "channel": "test",
       "ref": "a4aac115b371da4a861e94f5020f1167c8395fa3",
