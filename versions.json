@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V122",
+      "channel": "test",
+      "ref": "3f979fa79fb5128ccf7b83b41027e30c7e2f06eb",
+      "note": "Universal: ENTREGA com posicionamento frontal e corpo voltado ao destinatário"
+    },
+    {
       "id": "V121",
       "channel": "test",
       "ref": "25142472fa934f7a8986e788eda59db62e1ad3f0",
