@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V90",
+      "channel": "test",
+      "ref": "79657b3b5c56779751611c4ecea0836c3fb35d19",
+      "note": "Universal: colheita e replantio mais rapidos com cache de hotbar e confirmacoes responsivas"
+    },
+    {
       "id": "V89",
       "channel": "test",
       "ref": "8a99042c629d55ef60bf906aa7507f1aa346d57d",
