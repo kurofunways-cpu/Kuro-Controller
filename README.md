@@ -330,3 +330,7 @@ Novo caminho rapido inspirado na colheita manual: equipa Wheat Seeds e mantem du
 ## V116 TESTE — Atualização manual de BLOCOS
 
 O botão ATUALIZAR dispara uma única varredura em fatias; remove atualização automática a cada 15 segundos e ao entrar na aba. Cliques repetidos durante a indexação são ignorados. A lista e as quantidades permanecem no cache até novo clique; alvos são revalidados antes de quebrar. O HUD ainda sincroniza controles e ferramentas sem varrer o mapa. Na primeira abertura, é necessário tocar em ATUALIZAR. Mantém seleção persistente, ordenação por quantidade, navegação e colheita V115. Revisão estática, sem teste Delta. V115 preservada; V40 estável.
+
+## V117 TESTE — Inicio mais rapido rumo ao void
+
+Prioriza acesso inferior para pedra abaixo dos pes, sem aguardar rotas normais desnecessarias. Sonda oito direcoes com raycasts baratos em distancias crescentes e refina a transicao piso/vazio; valida coluna e corredor inferior antes de caminhar. Busca detalhada permanece como fallback. Usa caminhada direta se piso e corredor ate a borda estiverem livres, recorrendo ao Pathfinding em obstaculos. Se ja estiver em coluna livre no void, desce no local. Preserva atualizacao manual V116, selecoes salvas, alvo fixo, colheita V115 e entrega. Selecionar Pedra nao inicia automacao sozinho; exige QUEBRAR. Tempo depende de geometria, replicacao e disponibilidade de rota, sem garantia de inicio instantaneo. Revisao estatica sem teste Delta. V116 preservada; V40 estavel.
