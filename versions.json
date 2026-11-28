@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V53",
+      "channel": "test",
+      "ref": "f16e6a94f69fa6b3869d1688392bd36069c28e21",
+      "note": "Universal: mira central, clique no centro, verificacao por raycast e terceira pessoa durante percurso"
+    },
+    {
       "id": "V52",
       "channel": "test",
       "ref": "074fb18e027c8ac93b68dfd127cd82b13c0650bf",
