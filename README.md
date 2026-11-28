@@ -518,3 +518,7 @@ Corrige ANTES / GRAVAR que ligava VIZINHOS automaticamente e captura regional qu
 ## V160 TESTE — Pet com espera antes da caminhada
 
 Relatório V159 confirmou LastPet de 1795871332 para 1795871992 (660 segundos), aumento de Happiness e AnimalProductReady inalterado. Usa 660s como intervalo conservador observado, não mínimo confirmado. Compara LastPet com relógio do servidor (fallback os.time) antes de selecionar e durante a rota. Após F confirmado aplica espera local de 660s; sem prompt ou F incerto, espera 180s. Continua exigindo Pet visível. Mostra próxima verificação no status quando somente Pet está ativo. Mantém demais tarefas e inspetor. Sem teste em Delta.
+
+## V161 TESTE — Pet por disponibilidade direta
+
+Remove intervalo presumido de 660s. Seleciona vaca somente com ProximityPrompt Pet F ativo, BillboardGui do animal com [F] Pet visível, ou HUD [F] Pet visível com animal próximo e sob a mira. LastPet confirma a ação, não define maturidade. Bloqueia repetição enquanto o sinal permanece, reavalia após ausência e retorno. Mantém pausa curta de falha de rota/visita, não como cooldown de Pet. Inspetor registra PetSignal, PetGUI, PetAim e PetDistance, inclusive texto oculto encontrado em PlayerGui; o histórico registra transições de sinal e mira. Limitação: se o jogo só expõe Pet quando o jogador mira de perto, não inicia deslocamento a distância sem indicador replicado. Ausência de sinal não significa indisponibilidade real. Teste no Delta ainda pendente. Demais funções e loader preservados.
