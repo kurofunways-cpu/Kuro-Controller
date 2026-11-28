@@ -542,3 +542,7 @@ Todos os tipos de pedra começam OFF, inclusive novas descobertas e migração d
 ## V166 TESTE — Mira dinâmica de pedras
 
 Base V165 preservada. Recalcula CFrame e Size das partes atuais a cada frame de mira e antes de atacar. Prioriza Targettable verdadeiro, testa centro e pontos proporcionais às dimensões, permite olhar para baixo e exige raycast no próprio recurso. Reavalia peças substituídas durante dano sem considerar automaticamente a remoção de uma peça como fim do recurso. Tenta apoio mais próximo se necessário e mostra dimensão atual no status. Não garante correspondência de malha visual quando o servidor usa colisão fixa ou SpecialMesh sem mudança de Size; precisa de teste em Delta. Configurações de ativação, prioridades, lista negra e demais categorias preservadas.
+
+## V167 TESTE — Mira vermelha das pedras
+
+Corrige regressão possível da V166: Targettable falso reduz prioridade da peça, mas não invalida automaticamente um raio que atingiu a própria rocha. Busca dinâmica e mira central compartilham a validação de pertencimento e alcance; mantém ajuste proporcional ao tamanho e rejeita outras rochas e obstáculos. Remove bloqueio redundante por aimValid, ajusta orientação da câmera para ângulos verticais e mostra nome da peça atingida ou ausência de hit no status de falha. Causa exata ainda não confirmada no cliente. Demais categorias, prioridades e lista negra preservadas. Sem teste em Delta.
