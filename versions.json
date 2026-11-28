@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V97",
+      "channel": "test",
+      "ref": "b315f3f08dc4180db61e02087c4a5e5102885a62",
+      "note": "Universal: reconhecimento de Trigo/Colheita em portugues, mira multiponto e nova tentativa em falhas do lote"
+    },
+    {
       "id": "V96",
       "channel": "test",
       "ref": "3503cd5f906e782fdd14aebe9978c6163be3129d",
