@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V89",
+      "channel": "test",
+      "ref": "8a99042c629d55ef60bf906aa7507f1aa346d57d",
+      "note": "Universal: recupera deteccao de trigo com registro forte, busca complementar e diagnostico HUD"
+    },
+    {
       "id": "V88",
       "channel": "test",
       "ref": "739bdfafe8f0188ad2524c5b4d5a6e9892d7b988",
