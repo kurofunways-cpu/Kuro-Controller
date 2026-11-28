@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V100",
+      "channel": "test",
+      "ref": "e3d1cdb842257a4a0aacc94f37601384b924feb8",
+      "note": "Universal: verificacao inicial imediata e memoria persistente de trigo maduro"
+    },
+    {
       "id": "V99",
       "channel": "test",
       "ref": "7792dbdd2715640b6446c6cb0de7de17cc1738e1",
