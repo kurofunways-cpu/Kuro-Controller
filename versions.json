@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V82",
+      "channel": "test",
+      "ref": "1a3d993c29cacea70501663cd5af6d593150401b",
+      "note": "Universal: corrida na entrega e selecao por hotbar com confirmacao antes de Q"
+    },
+    {
       "id": "V81",
       "channel": "test",
       "ref": "7b46405bbe3e0a0bad4464fe5fee5bfde847b921",
