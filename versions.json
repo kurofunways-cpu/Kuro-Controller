@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V111",
+      "channel": "test",
+      "ref": "8956fcaff7ac4985f8fd6827f9410fbc8afce1f5",
+      "note": "Universal: acesso inferior a pedra pela borda e plataforma descendente"
+    },
+    {
       "id": "V110",
       "channel": "test",
       "ref": "14e20a116dcd6421cc1a2acd8aac181a856a9072",
