@@ -1,4 +1,6 @@
--- Kuro Controller | Version Manager v1
+-- Kuro Controller | Version Manager v2 - HUD tema dinamico
+-- Cores em versions.json (hudTheme) sao aplicadas ao consultar o manifesto.
+-- O loader v1 precisa ser executado novamente uma vez para receber esta funcao.
 -- DOCUMENTACAO: README.md, CHANGELOG.md, versions.json no repositorio.
 -- Este HUD e independente do HUD de diagnostico das versoes antigas.
 -- As versoes originais ficam intactas, cada uma fixada a um commit Git.
@@ -130,20 +132,49 @@ gui.Name = "KuroVersionManager"
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 50
 gui.Parent = parent
+-- Tema apenas de dados: nenhuma execucao de codigo para atualizar a aparencia.
+local defaultPalette = {
+    background = Color3.fromRGB(20, 18, 31),
+    surface = Color3.fromRGB(35, 31, 52),
+    accent = Color3.fromRGB(119, 84, 220),
+    text = Color3.fromRGB(247, 244, 255),
+    muted = Color3.fromRGB(183, 174, 207),
+    success = Color3.fromRGB(42, 120, 91),
+    danger = Color3.fromRGB(151, 48, 78),
+    warning = Color3.fromRGB(233, 183, 91)
+}
+local palette = table.clone(defaultPalette)
+local function readPalette(theme)
+    local nextPalette = table.clone(defaultPalette)
+    if type(theme) == "table" then
+        for k in pairs(defaultPalette) do
+            local hex = theme[k]
+            if type(hex) == "string" and hex:match("^#%x%x%x%x%x%x$") then
+                nextPalette[k] = Color3.fromRGB(tonumber(hex:sub(2,3),16),tonumber(hex:sub(4,5),16),tonumber(hex:sub(6,7),16))
+            end
+        end
+    end
+    palette = nextPalette
+end
 local panel = Instance.new("Frame")
-panel.Size = UDim2.fromOffset(290, 350)
+panel.Size = UDim2.fromOffset(320, 396)
 panel.Position = UDim2.new(0, 12, 0.25, 0)
-panel.BackgroundColor3 = Color3.fromRGB(25, 29, 40)
+panel.BackgroundColor3 = palette.background
+panel.BorderSizePixel = 0
 panel.Active = true
 panel.Parent = gui
-Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 10)
+Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 14)
+local border = Instance.new("UIStroke", panel)
+border.Thickness = 1.5
+border.Color = palette.accent
+border.Transparency = 0.25
 local function label(text, pos, size)
     local t = Instance.new("TextLabel")
     t.Text = text
     t.Size = size
     t.Position = pos
     t.BackgroundTransparency = 1
-    t.TextColor3 = Color3.new(1,1,1)
+    t.TextColor3 = palette.text
     t.Font = Enum.Font.Gotham
     t.TextSize = 13
     t.TextWrapped = true
@@ -155,12 +186,13 @@ local function button(text, pos, size, container)
     b.Text = text
     b.Size = size
     b.Position = pos
-    b.TextColor3 = Color3.new(1,1,1)
-    b.BackgroundColor3 = Color3.fromRGB(51, 66, 92)
+    b.TextColor3 = palette.text
+    b.BackgroundColor3 = palette.surface
+    b.BorderSizePixel = 0
     b.Font = Enum.Font.GothamBold
     b.TextSize = 13
     b.Parent = container or panel
-    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 9)
     return b
 end
 local function connect(sig, callback)
@@ -168,26 +200,35 @@ local function connect(sig, callback)
     table.insert(links, c)
     return c
 end
-local title = label("VERSOES | KURO", UDim2.fromOffset(8,0), UDim2.fromOffset(205,35))
+local title = label("KURO  /  VERSOES", UDim2.fromOffset(12,0), UDim2.fromOffset(220,40))
 title.Active = true
-local hide = button("-", UDim2.fromOffset(219,4), UDim2.fromOffset(30,28))
-local x = button("X", UDim2.fromOffset(254,4), UDim2.fromOffset(30,28))
-x.BackgroundColor3 = Color3.fromRGB(155,50,60)
-local status = label("Iniciando...", UDim2.fromOffset(8,40), UDim2.fromOffset(274,52))
-local update = button("", UDim2.fromOffset(8,96), UDim2.fromOffset(134,32))
-local reload = button("", UDim2.fromOffset(148,96), UDim2.fromOffset(134,32))
-local check = button("VERIFICAR AGORA", UDim2.fromOffset(8,134), UDim2.fromOffset(274,32))
-local stable = button("SEGUIR ESTAVEL", UDim2.fromOffset(8,172), UDim2.fromOffset(274,32))
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.TextXAlignment = Enum.TextXAlignment.Left
+local hide = button("-", UDim2.fromOffset(240,6), UDim2.fromOffset(32,28))
+local x = button("X", UDim2.fromOffset(278,6), UDim2.fromOffset(32,28))
+local status = label("Iniciando...", UDim2.fromOffset(12,48), UDim2.fromOffset(296,54))
+status.BackgroundTransparency = 0
+Instance.new("UICorner",status).CornerRadius = UDim.new(0,10)
+local update = button("", UDim2.fromOffset(12,110), UDim2.fromOffset(145,36))
+local reload = button("", UDim2.fromOffset(163,110), UDim2.fromOffset(145,36))
+local check = button("VERIFICAR AGORA", UDim2.fromOffset(12,154), UDim2.fromOffset(296,36))
+local stable = button("SEGUIR ESTAVEL", UDim2.fromOffset(12,196), UDim2.fromOffset(296,36))
+local caption = label("VERSOES DISPONIVEIS  /  " .. CHECK_SECONDS .. "s", UDim2.fromOffset(12,237), UDim2.fromOffset(296,23))
+caption.Font = Enum.Font.GothamBold
+caption.TextXAlignment = Enum.TextXAlignment.Left
+caption.TextSize = 11
 local list = Instance.new("ScrollingFrame")
-list.Size = UDim2.fromOffset(274,136)
-list.Position = UDim2.fromOffset(8,210)
+list.Size = UDim2.fromOffset(296,126)
+list.Position = UDim2.fromOffset(12,262)
+list.BorderSizePixel = 0
 list.BackgroundTransparency = 1
 list.ScrollBarThickness = 5
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.fromOffset(0,0)
 list.Parent = panel
 local layout = Instance.new("UIListLayout", list)
-layout.Padding = UDim.new(0,4)
+layout.Padding = UDim.new(0,6)
 local collapsed = false
 local function say(t)
     if running then status.Text = tostring(t) end
@@ -197,13 +238,33 @@ local function showPrefs()
     update.Text = "AUTO UPDATE: " .. (pref.autoUpdate and "ON" or "OFF")
     reload.Text = "AUTO RELOAD: " .. (pref.autoReload and "ON" or "OFF")
     stable.Text = pref.pin and "VOLTAR AO CANAL ESTAVEL" or "CANAL ESTAVEL ATIVO"
+    update.BackgroundColor3 = pref.autoUpdate and palette.success or palette.surface
+    reload.BackgroundColor3 = pref.autoReload and palette.success or palette.surface
+    stable.BackgroundColor3 = pref.pin and palette.surface or palette.success
 end
-showPrefs()
+local function applyTheme(theme)
+    readPalette(theme)
+    panel.BackgroundColor3 = palette.background
+    border.Color = palette.accent
+    title.TextColor3 = palette.text
+    status.TextColor3 = palette.text
+    status.BackgroundColor3 = palette.surface
+    caption.TextColor3 = palette.muted
+    hide.BackgroundColor3 = palette.surface
+    x.BackgroundColor3 = palette.danger
+    check.BackgroundColor3 = palette.accent
+    list.ScrollBarImageColor3 = palette.accent
+    for _, b in ipairs({hide,x,update,reload,check,stable}) do
+        b.TextColor3 = palette.text
+    end
+    showPrefs()
+end
+applyTheme(nil)
 connect(hide.Activated, function()
     collapsed = not collapsed
-    panel.Size = UDim2.fromOffset(290, collapsed and 36 or 350)
+    panel.Size = UDim2.fromOffset(320, collapsed and 40 or 396)
     hide.Text = collapsed and "+" or "-"
-    for _, v in ipairs({status,update,reload,check,stable,list}) do v.Visible = not collapsed end
+    for _, v in ipairs({status,update,reload,check,stable,caption,list}) do v.Visible = not collapsed end
 end)
 local drag, start, original
 connect(title.InputBegan, function(i)
@@ -323,8 +384,11 @@ redraw = function()
     if not manifest then return end
     for _, entry in ipairs(manifest.versions) do
         local v = clone(entry)
-        local b = button(v.id .. " | " .. (v.channel == "stable" and "ESTAVEL" or "TESTE")
-            .. (same(active,v) and " | ATUAL" or ""), UDim2.new(), UDim2.new(1,-6,0,34), list)
+        local current = same(active,v)
+        local b = button(v.id .. "   /   " .. (v.channel == "stable" and "ESTAVEL" or "TESTE")
+            .. (current and "   /   ATUAL" or ""), UDim2.new(), UDim2.new(1,-6,0,36), list)
+        b.BackgroundColor3 = current and palette.accent or palette.surface
+        b.TextColor3 = current and palette.text or (v.channel == "test" and palette.warning or palette.text)
         b.Activated:Connect(function() task.spawn(switch, v, true) end)
     end
 end
@@ -336,6 +400,7 @@ local function refresh(manual, initial, follow)
     if not running then return end
     if not m then say(tostring(s)); return end
     manifest = m
+    applyTheme(m.hudTheme)
     redraw()
     if follow then pref.pin = nil; savePref(); showPrefs() end
     local desired = pref.pin
