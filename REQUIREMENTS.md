@@ -1,0 +1,90 @@
+# REQUIREMENTS — Kuro-Controller
+
+Fonte central dos requisitos permanentes do projeto. Revisão inicial: 2026-11-28, base V177 experimental e Loader V8. Este documento descreve o comportamento **desejado**, não certifica que o código atual o cumpre. Use exclusivamente em experiências autorizadas.
+
+## 1. Continuidade entre chats e versões
+
+- Antes de analisar ou editar, leia este arquivo, README.md, CHANGELOG.md (incluindo entradas relevantes anteriores) e versions.json. Identifique a maior versão numérica e leia o código completo no SHA do manifesto. Não confunda o loader com o controlador.
+- Os requisitos são cumulativos. Uma correção pontual não autoriza remover, reduzir ou alterar outras funcionalidades, configurações ou regras de segurança. Uma exigência mais recente do usuário substitui a anterior conflitante; registre a mudança aqui e no histórico.
+- Toda nova exigência permanente deve ser acrescentada ou atualizada neste arquivo na mesma entrega. Registre também relatos de falha e testes em CHANGELOG.md. Não dependa da memória de um chat.
+- Antes de publicar, compare a versão com a base, analise efeitos indiretos entre módulos e execute as verificações possíveis da seção 10. Liste regressões, riscos, limitações e testes não realizados. Não declare uma correção confirmada sem evidência.
+- V40–V47: linha histórica Pilgrammed. V48+: linha universal. V40 é o canal estável histórico; não promova uma versão de teste sem aprovação.
+- Não introduza credenciais, remotes privados, nem alterações não solicitadas. A detecção depende de objetos replicados e das APIs disponíveis; universal não significa compatível com todo jogo.
+
+## 2. PEDRAS — requisitos prioritários
+
+- **PED-01 — Movimento contínuo:** enquanto PEDRAS estiver ON, houver tipo habilitado e ferramenta adequada, e o personagem estiver em condições de andar, procurar recursos e patrulhar continuamente a mina quando não houver minério pronto/acessível, inclusive durante a espera de respawn. Não ficar imóvel apenas esperando spawn, cooldown de um alvo ou falta de candidato. Reavaliar rotas e alternativas seguras; interromper a marcha para atacar, cancelar, aguardar condição indispensável ou quando não houver movimento seguro possível. Nunca forçar caminhada cega contra paredes ou para o vazio.
+- **PED-02 — Busca durante o percurso:** procurar minérios enquanto patrulha e enquanto caminha até outro alvo, inclusive os que acabaram de nascer; não passar por um recurso próximo e acessível sem considerar a prioridade. Patrulha da V175 verifica candidatos aproximadamente a cada 0,4s; V176 usa raio local de 45 studs. Evitar que planejamento prolongado paralise a exploração desnecessariamente.
+- **PED-03 — Minérios elevados:** incluir recursos no chão, paredes e acima do personagem. Considerar distância 3D à superfície das partes do recurso inteiro e altura da cabeça, sem descartar só por elevação ou distância ao centro. Procurar acesso/apoio em alturas diferentes.
+- **PED-04 — Câmera:** permanecer em terceira pessoa (Classic) durante caminhada e mineração. Orientar a câmera vertical e horizontalmente ao recurso e posicionar o cursor sobre o material; validar o raio no alvo antes do clique. Não forçar LockFirstPerson em PEDRAS. Ajustar o raio da câmera sem ampliar o alcance de ataque.
+- **PED-05 — Alcance:** 10 studs nominais, medidos do personagem à superfície do recurso, não da câmera. A hipótese raiz/cabeça da V176 precisa de validação no jogo. A distância de busca não é a distância de ataque.
+- **PED-06 — Seleção:** preservar tipos ON/OFF individuais, novos tipos OFF, lista negra (bloquear desativa, liberar mantém OFF), ordem editável e MAIS PERTO. MAIS PERTO ON ignora ordem dos tipos entre candidatos habilitados e acessíveis; OFF respeita ordem, com prioridade entre candidatos acessíveis. Não penalizar um alvo só porque foi abandonado em favor de outro melhor.
+- **PED-07 — Navegação:** aproveitar trilhos mapeados e caminhos terrestres, preferir caminhos sem salto; validar piso e espaço para o corpo, evitar escalada de parede, saltos inúteis, TP final e travessia artificial em PEDRAS. Plataforma normalmente não colidível na mina. Reavaliar falhas e tentar outros acessos em vez de repetir um trajeto inválido. Conservar a preferência global de SPEED, sem sprint automático nesse percurso.
+- **PED-08 — Ataque:** equipar picareta adequada, reavaliar geometria que muda durante dano, confirmar visada e pertencimento do raio ao recurso, rejeitar outros objetos; distinguir envio de clique de dano confirmado. Ao esgotar alvo, procurar outro sem pausa artificial. Falhas temporárias não devem virar blacklist permanente.
+- **PED-09 — Estado:** manter preferências, prioridades, blacklist, ativação e MAIS PERTO no Auto Reload e no armazenamento disponível. Não ativar por arquivo em nova sessão.
+
+## 3. ÁRVORES e tarefas associadas
+
+- **ARV-01:** reconhecer árvores por sinais replicados e escolher a mais próxima acessível pela superfície 3D; reavaliar durante percurso, procurar novos recursos após corte, liberar alvo e voltar a considerá-lo após crescimento. Excluir BerryBush e suportes de árvore indevidos.
+- **ARV-02:** equipar Axe automaticamente quando necessário (V132+), confirmar ferramenta; caminhada em terceira pessoa, primeira pessoa durante corte, mira central validada e cor verde/vermelha; aproximação final curta somente dentro dos limites e verificações já existentes. Preservar plataforma local e regras de travessia seguras da categoria; sem estender essa lógica a PEDRAS.
+- **ARV-03:** preservar os quatro métodos manuais de ataque (Virtual Input padrão, mouse1click, mouse1press/release, Tool:Activate fixo); não combinar métodos no mesmo golpe nem mudar escolha salva silenciosamente. V78: usuário confirmou Virtual Input.
+- **ARV-04:** manter prioridades editáveis e ON/OFF individuais de trigo, Berry, árvores e Vaca (Pet), com preferências persistentes. Tarefa indisponível permite tarefas inferiores; recuperação de solo pendente tem precedência de segurança. Não interromper uma ação incerta para duplicá-la.
+- **TRI-01:** colher apenas trigo maduro confirmado; novos lotes exigem maturidade integral do canteiro. Autorizações de plantas restantes não se transferem às mudas novas. Preservar caminho rápido F + clique em primeira pessoa olhando para baixo (V118+), sementes durante lote e retorno ao machado.
+- **TRI-02:** replantar exatamente no solo original, verificar nova muda/consumo; não repetir F nem clique incerto sem evidência de solo vazio estável. Registrar pendência antes de F e recuperar sem limite definitivo, com espera progressiva, revalidação de solo/ilha e transferência de pendências por Auto Reload (V171). Não plantar em buracos desconhecidos sem registro. Pendências em memória não persistem após reinício completo.
+- **BER-01:** BerryBush apenas quando estágio atual e Harvestable ou interação real confirmarem maturidade (V151); não visitar repetidamente arbusto vazio/desconhecido; revalidar antes de F e observar resultado.
+- **VAC-01:** tarefa de vaca é carinho Pet, não leite. Usar disponibilidade/LastPet quando replicado e confirmar prompt Pet antes de F; confirmar alteração e evitar repetição. 300s é hipótese documentada, não confirmação do servidor. Em desníveis validar apoio, visada e rota de retorno, sem TP novo.
+
+## 4. BLOCOS
+
+- Aba independente, múltiplos tipos e ferramenta exata; ordenar por quantidade, preservar seleção. ATUALIZAR inicia uma varredura manual parcelada, sem varredura automática periódica ou ao abrir. Revalidar alvos do cache antes de agir.
+- Preservar índice entre versões compatíveis na mesma sessão (PlaceId, JobId, UserId e schema); não serializar instâncias em JSON. Nova sessão requer nova coleta.
+- Fixar alvo durante a quebra, confirmar raio e destruição/HP, recuperar falhas e manter ON até comando de parada. Preservar acesso inferior/retorno com validações existentes, sem ampliar TP ou colisões indevidamente.
+- Bloquear troca automática de versão enquanto BLOCOS estiver ativo; não retomar BLOCOS automaticamente depois de reload. P/X e troca de categoria cancelam.
+
+## 5. ENTREGA
+
+- Seleção persistente de destinatário e item exato; confirmar ferramenta/slot. Buscar posição frontal a 6 studs, sem alterar câmera; manter ponto e direção fixos durante entrega, sem seguir destinatário, ancorar ou teleportar. Pausar se o ponto for deslocado ou destinatário sair do alcance.
+- Não substituir slots ocupados intencionalmente. Preservar cache de slots confirmado e revalidar instância. Se interface não permitir seleção segura, solicitar ação manual.
+- TESTE até 10 Q; modo contínuo até estoque acabar. Até três drops pendentes, repor uma vaga após desaparecimento confirmado, com ritmo adaptativo. Não enviar Q extra quando evidência é ambígua; desaparecimento não prova coleta pelo destinatário. Após possível envio, não reiniciar lote automaticamente nem duplicar contagem.
+- Manter ON em falhas recuperáveis e ao aguardar comando após conclusão/ação incerta, conforme V131. Cancelamento libera movimento, inputs, AutoRotate e observadores.
+
+## 6. SPEED, CORRER e inventário
+
+- SPEED independente, adaptativo e persistente, inicia solicitando 100 ao ligar; respeitar limites observados e restaurar quando aplicável. Não calibrar com sprint, salto, obstáculos ou estados temporários; não disputar controle durante stun/ragdoll. Não confundir limite de caminhada automatizada com limite do jogo.
+- CORRER opcional por Shift/Ctrl; não depender de alterar WalkSpeed. Manter cache de hotbar 1–9 por PlaceId, nome e rótulo, somente após confirmação; invalidar e procurar novamente se mudar. Não reorganizar slots sem necessidade.
+
+## 7. HUD, câmera e ciclo de vida
+
+- Abas separadas: ÁRVORES, PEDRAS, BLOCOS, ENTREGA, OBJETO. Troca de categoria encerra operação anterior. Modos começam OFF em nova sessão; recuperação de falhas não desliga automaticamente o modo, salvo parada explícita ou condições de segurança documentadas.
+- P libera câmera/cursor e cancela automação; X encerra controlador e gerenciador, desconecta eventos, libera teclas/cliques, restaura câmera e remove plataforma/destaques. Preservar recuperação após respawn e proteger contra workers antigos.
+- OBJETO é inspeção local somente de dados replicados: parte/modelo, fixação L, copiar, vizinhos, antes/depois e monitor. Limpar destaque ao sair/fechar/reload.
+- Anti-AFK existente é independente, sem botão, com limpeza ao fechar; usar apenas em ambiente autorizado.
+- Preservar posição dos HUDs, cores, escala e limites da tela. Minimizar gerenciador oculta HUDs/mira sincronizados sem pausar tarefas; restaurar visibilidade anterior.
+
+## 8. Loader e publicação
+
+- Loader V8: cinco maiores versões numéricas, Auto Update consulta a cada 5s (sem promessa de propagação), Auto Reload ON segue maior ID inclusive test; seleção manual fixa até nova ID, canal estável desliga reload. Manter proteção durante BLOCOS.
+- Preservar hooks KuroKeyControllerStop, KuroUniversalGetState/ApplyState e preferências (Kuro_Universal_Trees_Settings.json, configurações do loader e legado separados); transferir estado de categorias compatíveis e HUD em memória, nunca iniciar modo ativo de arquivo.
+- Preservar versões publicadas, criar novo versions/Vn.lua, registrar SHA completo no manifesto, canal test, atualizar README, CHANGELOG e este arquivo quando necessário; verificar conteúdo no GitHub antes de anunciar. V40 continua stable até aprovação.
+- Revisar alterações antes de Auto Reload; código remoto requer confiança no manifesto. Mudanças executáveis no loader exigem reexecução; edição de comentários/documentação não exige.
+
+## 9. Pendências conhecidas — V177 (não confirmadas como corrigidas)
+
+- Relato atual: personagem voltou a ficar parado esperando minérios. A função de patrulha da V177 é igual à V176; ainda existe caminho de parada quando nenhum trecho seguro é localizado, e planejamento local interrompe movimento. PED-01 e PED-02 exigem revisão; causa exata em jogo não confirmada.
+- Minérios elevados: V177 solicita terceira pessoa durante ataque, mas seleção inicial ainda testa visada da cabeça; cursor e validação real precisam de teste. Verificar PED-03/04/05.
+- Revisão estática anterior: possível acesso inválido a path.railGraph em Path nativo; cooldown de 30–300s por falhas de recurso; alteração de tamanho não renova prazo geral de ataque; possível interação entre SPEED e mineração; comandos do loader podem ser ignorados enquanto ocupado. Investigar, não tratar hipóteses como bugs confirmados em execução.
+- V177 não foi validada no Delta. Não afirmar que testes em jogo foram feitos. Registre novas evidências e marque pendências resolvidas somente com indicação clara da verificação realizada.
+
+## 10. Checklist antes de publicar (obrigatório)
+
+- [ ] Ler requisitos, histórico relevante, manifesto e base completa; verificar conflitos entre versões.
+- [ ] Comparar diff: nenhuma regressão não solicitada; preservar hooks, categorias, preferências e versões arquivadas.
+- [ ] PEDRAS: com zero recursos disponíveis, continua patrulhando quando há caminho seguro; recurso nasce durante caminhada e é considerado; minério próximo/elevado; terceira pessoa no ataque; alcance a partir do personagem; ON/OFF, blacklist e MAIS PERTO.
+- [ ] Testar ou revisar cancelamento P/X, respawn, troca de aba, Auto Reload, proteção BLOCOS e limpeza de input/câmera/plataforma.
+- [ ] Revisar fluxos de árvores, trigo/replantio, Berry, Pet, blocos, entrega, SPEED e inspetor que possam ser afetados.
+- [ ] Verificar sintaxe/compilação Luau se ferramenta disponível; separar verificação estática de teste em Roblox/Delta. Declarar o que não foi possível testar.
+- [ ] Atualizar documentação e pendências, conferir SHA/manifesto e manter canal test até aprovação.
+
+## 11. Mensagem para novo chat
+
+"Continue meu projeto Kuro-Controller: https://github.com/kurofunways-cpu/Kuro-Controller. Leia REQUIREMENTS.md, README.md, CHANGELOG.md e versions.json no GitHub. Analise a versão mais recente completa, confira todos os requisitos e preserve as funcionalidades anteriores. Registre novos requisitos permanentes no REQUIREMENTS.md. Não publique alterações até eu pedir."
