@@ -1974,11 +1974,11 @@ local function createHarvest()
     connect(World.DescendantAdded,register)
     connect(World.DescendantRemoving,function(instance) registered[instance]=nil;berries[instance]=nil end)
     -- Reconhecimento direto, independente das heuristicas de trigo e do registro antigo.
-    local function discoverBerry(instance)
+    local function discoverBerry(instance,countRaw)
         local named=berryName(instance.Name)
         if not named and instance:IsA("StringValue") then named=berryName(instance.Value) end
         if not named then return end
-        api.berryRaw=(api.berryRaw or 0)+1
+        if countRaw then api.berryRaw=(api.berryRaw or 0)+1 end
         local node=instance
         local target
         while node and node~=World do
@@ -1992,13 +1992,15 @@ local function createHarvest()
                     local part=node:FindFirstChildWhichIsA("BasePart",true)
                     if part then
                         -- Pastas podem agrupar muitos arbustos: registra cada modelo/parte.
+                        local found=false
                         for _,child in ipairs(node:GetChildren()) do
-                            if child:IsA("Model") and child:FindFirstChildWhichIsA("BasePart",true) then
+                            if child:IsA("Model") and child:FindFirstChildWhichIsA("BasePart",true)
+                                and not child:FindFirstChildOfClass("Humanoid") then
                                 local size=child:GetExtentsSize()
-                                if math.max(size.X,size.Y,size.Z)<=24 then berries[child]=true end
-                            elseif child:IsA("BasePart") then berries[child]=true end
+                                if math.max(size.X,size.Y,size.Z)<=24 then berries[child]=true;found=true end
+                            end
                         end
-                        if not next(berries) then target=part end
+                        if found then berries[node]=nil else target=part end
                     end
                 end
             elseif node:IsA("Model") and berryName(node.Name) then
@@ -2024,7 +2026,7 @@ local function createHarvest()
             if not ok then api.registryError=tostring(err) end
         end
         for _,instance in ipairs(objects) do
-            local ok,err=pcall(discoverBerry,instance)
+            local ok,err=pcall(discoverBerry,instance,true)
             if not ok then api.registryError=tostring(err) end
         end
         local pg=me:FindFirstChildOfClass("PlayerGui")
