@@ -1787,7 +1787,7 @@ do
                         if os.clock()-progressAt>2.2 then blocked=true;break end
                         task.wait(0.04)
                     end
-                    if arrived or blocked or not valid(id,c,target) or h.Health<=0 then break end
+                    if arrived or blocked or not valid(id,c,target) or h.Health<=0 or os.clock()>=deadline then break end
                 end
                 conn:Disconnect();path:Destroy()
                 if not valid(id,c,target) then return false,"Cancelado." end
@@ -1811,17 +1811,20 @@ do
             return valid(id,c,target) and h.Health>0 and tr and isNear(c,r,tr,tc)
         end
         if not closeToTarget() then return "Jogador se afastou." end
+        local previousItem=equipped(c)
         say("Entrega: selecionando slot "..chosenSlot)
         if not tap(id,c,target,keys[chosenSlot]) then return "Falha ao selecionar slot." end
         task.wait(0.35)
         if not closeToTarget() then return "Jogador se afastou." end
         local item=equipped(c)
-        if not item then
+        if previousItem and item==previousItem then return "Slot nao confirmado: desequipe o item e tente novamente." end
+        if not item and previousItem then
             -- Se o slot ja estava equipado, a primeira tecla pode desequipa-lo.
             if not tap(id,c,target,keys[chosenSlot]) then return "Falha ao selecionar slot." end
             task.wait(0.35)
             item=equipped(c)
         end
+        if not closeToTarget() then return "Jogador se afastou." end
         if not item then return "Slot sem ferramenta equipada." end
         local count=0
         while count<10 and closeToTarget() do
