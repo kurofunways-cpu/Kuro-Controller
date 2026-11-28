@@ -506,3 +506,7 @@ Base V156 preservada, inclusive anti-AFK. Nova tarefa Vaca (Leite) na lista de p
 ## Loader V8 — Minimização sincronizada
 
 O botão − do gerenciador oculta também o HUD Universal, a mira e o KuroMountMonitor das versões antigas, preservando a visibilidade original para restaurar com +. As tarefas e Anti-AFK continuam; novos HUDs são ocultados durante Auto Reload. Não altera versões arquivadas nem o manifesto. Execute loader.lua novamente uma vez para substituir o loader anterior; o Auto Reload de controladores não atualiza o próprio loader. Sem teste em Delta.
+
+## V158 TESTE — Vaca (Pet)
+
+Corrige a finalidade da tarefa V157: somente carinho (Pet), não leite. Acompanha o animal em movimento, exige interação explícita Pet e mira no animal, confirma alteração de LastPet e evita F repetido. Intervalos experimentais locais: 60s após confirmação, 120s se incerto, 30s sem prompt; o intervalo real do jogo não foi confirmado. Mantém outras tarefas, Anti-AFK e compatibilidade com Loader V8. Sem teste em Delta.
