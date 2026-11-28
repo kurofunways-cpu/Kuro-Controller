@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V162",
+      "channel": "test",
+      "ref": "4e9422df9b3670a23d30485deddeebba10795a4d",
+      "note": "Universal: Pet elegível à distância por LastPet e regra documentada de 300s"
+    },
+    {
       "id": "V161",
       "channel": "test",
       "ref": "ce35eefe6e1969543dd2f55ead1d644fffd932fa",
