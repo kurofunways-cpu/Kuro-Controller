@@ -538,3 +538,7 @@ Nova categoria PEDRAS, independente de ÁRVORES, com equipagem de Pickaxe/Mattoc
 ## V165 TESTE — Ativação individual de pedras
 
 Todos os tipos de pedra começam OFF, inclusive novas descobertas e migração da V164 sem estado de ativação. ON/OFF ao lado de NEGRA/LIBERAR; bloquear desativa, liberar mantém OFF até ativação manual. Prioridade, ativação e lista negra persistem nas preferências e nos hooks de Auto Reload. Outras categorias não alteradas. Sem teste em Delta.
+
+## V166 TESTE — Mira dinâmica de pedras
+
+Base V165 preservada. Recalcula CFrame e Size das partes atuais a cada frame de mira e antes de atacar. Prioriza Targettable verdadeiro, testa centro e pontos proporcionais às dimensões, permite olhar para baixo e exige raycast no próprio recurso. Reavalia peças substituídas durante dano sem considerar automaticamente a remoção de uma peça como fim do recurso. Tenta apoio mais próximo se necessário e mostra dimensão atual no status. Não garante correspondência de malha visual quando o servidor usa colisão fixa ou SpecialMesh sem mudança de Size; precisa de teste em Delta. Configurações de ativação, prioridades, lista negra e demais categorias preservadas.
