@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V55",
+      "channel": "test",
+      "ref": "de46be2c2ebe8effcfbd41e080b66e5a59a164f6",
+      "note": "Universal: deteccao ampliada, rotas longas, recalculo e saltos adaptativos"
+    },
+    {
       "id": "V54",
       "channel": "test",
       "ref": "f6e7d994ca23de0b8993ab8ddcd65688c6cd6a3b",
