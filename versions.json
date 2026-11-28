@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V140",
+      "channel": "test",
+      "ref": "fa0b4ffc6606074ec61f0e5f5ab7032fb176bf50",
+      "note": "Universal: ON/OFF individual na lista de prioridades"
+    },
+    {
       "id": "V139",
       "channel": "test",
       "ref": "6fc399cf0d2d53f4cbcf2f82798abbeeaa9d4e56",
