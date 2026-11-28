@@ -115,3 +115,7 @@ Usuario relatou que WalkSpeed 100 funcionava andando, mas voltava ao normal ao p
 ## V66 TESTE — WalkSpeed apos skills e alteracoes temporarias
 
 Usuario confirmou que uso de skill restaura velocidade normal e exige desligar/ligar manualmente. V66 preserva ajuste salvo em alteracoes temporarias, pausa durante sinais comuns de skill/casting e stun/ragdoll, e tenta restaurar apos recuperacao. Sem sinal explicito, aguarda divergencia por 0,8s; permite uma tentativa em repouso e ate duas durante caminhada com intervalo minimo de 2,5s. So aceita valor menor persistente apos tentativas esgotadas, mais 3s e condicoes de caminhada livre. Nao insiste continuamente nem altera velocidade durante incapacitacao detectada. HUD informa RESTAURANDO, AJUSTE GUARDADO ou LIMITE OBSERVADO. Mantem reset/respawn e hooks V58+. Nao garante identificar skills personalizadas, nem recuperar 100 se experiencia rejeitar. Sem teste no Delta. V65 preservada.
+
+## V67 TESTE — Retomada rapida do WalkSpeed
+
+Usuario relatou pequeno atraso ao comecar a andar. V67 verifica a velocidade em intervalos de aproximadamente 50ms (antes 200ms) e permite a primeira tentativa de restauracao ao detectar a transicao para movimento, sem esperar os 0,8s da divergencia normal. Mantem verificacoes de solo, travessia, sprint, skill e ragdoll, limites de tentativas e calibracao V66. Nao garante resposta instantanea se a experiencia controlar velocidade ou a protecao temporaria estiver ativa. Sem teste no Delta; V66 preservada.
