@@ -1,4 +1,7 @@
--- Kuro Controller | Version Manager v2 - HUD tema dinamico
+-- Kuro Controller | Version Manager v3 - 5 versoes mais recentes
+-- HUD lista automaticamente apenas as cinco maiores versoes numericas, em ordem decrescente.
+-- Arquivos antigos e canal estavel continuam disponiveis para recuperacao no GitHub.
+-- Consulta ao manifesto usa identificador de tempo para tentar evitar cache; nao garante 5s de propagacao.
 -- Cores em versions.json (hudTheme) sao aplicadas ao consultar o manifesto.
 -- O loader v1 precisa ser executado novamente uma vez para receber esta funcao.
 -- DOCUMENTACAO: README.md, CHANGELOG.md, versions.json no repositorio.
@@ -25,6 +28,7 @@ local PREF = "Kuro_Version_Manager_Settings.json"
 local CORE = "Kuro_Key_Controller_V7_Settings.json"
 local BACKUP = "Kuro_Version_Manager_CoreBackup.json"
 local CHECK_SECONDS = 5
+local MAX_VISIBLE_VERSIONS = 5
 local running, busy = true, false
 local active, activeSource, manifest
 local links = {}
@@ -214,7 +218,7 @@ local update = button("", UDim2.fromOffset(12,110), UDim2.fromOffset(145,36))
 local reload = button("", UDim2.fromOffset(163,110), UDim2.fromOffset(145,36))
 local check = button("VERIFICAR AGORA", UDim2.fromOffset(12,154), UDim2.fromOffset(296,36))
 local stable = button("SEGUIR ESTAVEL", UDim2.fromOffset(12,196), UDim2.fromOffset(296,36))
-local caption = label("VERSOES DISPONIVEIS  /  " .. CHECK_SECONDS .. "s", UDim2.fromOffset(12,237), UDim2.fromOffset(296,23))
+local caption = label("ULTIMAS " .. MAX_VISIBLE_VERSIONS .. " VERSOES  /  " .. CHECK_SECONDS .. "s", UDim2.fromOffset(12,237), UDim2.fromOffset(296,23))
 caption.Font = Enum.Font.GothamBold
 caption.TextXAlignment = Enum.TextXAlignment.Left
 caption.TextSize = 11
@@ -229,6 +233,7 @@ list.CanvasSize = UDim2.fromOffset(0,0)
 list.Parent = panel
 local layout = Instance.new("UIListLayout", list)
 layout.Padding = UDim.new(0,6)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
 local collapsed = false
 local function say(t)
     if running then status.Text = tostring(t) end
@@ -294,7 +299,12 @@ local function same(a,b)
     return a and b and a.id == b.id and a.ref == b.ref
 end
 local function fetchManifest()
-    local ok, raw = pcall(function() return game:HttpGet(MANIFEST, true) end)
+    local ok, raw = pcall(function()
+        return game:HttpGet(MANIFEST .. "?t=" .. tostring(DateTime.now().UnixTimestampMillis), true)
+    end)
+    if not ok or not decode(raw) then
+        ok, raw = pcall(function() return game:HttpGet(MANIFEST, true) end)
+    end
     local m = ok and decode(raw)
     if not m or m.schema ~= 1 or type(m.versions) ~= "table" then
         return nil, "manifesto inacessivel/invalido"
@@ -382,11 +392,16 @@ redraw = function()
         if child:IsA("TextButton") then child:Destroy() end
     end
     if not manifest then return end
-    for _, entry in ipairs(manifest.versions) do
-        local v = clone(entry)
+    local newest = table.clone(manifest.versions)
+    table.sort(newest, function(a,b)
+        return tonumber(a.id:sub(2)) > tonumber(b.id:sub(2))
+    end)
+    for i = 1, math.min(MAX_VISIBLE_VERSIONS, #newest) do
+        local v = clone(newest[i])
         local current = same(active,v)
         local b = button(v.id .. "   /   " .. (v.channel == "stable" and "ESTAVEL" or "TESTE")
             .. (current and "   /   ATUAL" or ""), UDim2.new(), UDim2.new(1,-6,0,36), list)
+        b.LayoutOrder = i
         b.BackgroundColor3 = current and palette.accent or palette.surface
         b.TextColor3 = current and palette.text or (v.channel == "test" and palette.warning or palette.text)
         b.Activated:Connect(function() task.spawn(switch, v, true) end)
