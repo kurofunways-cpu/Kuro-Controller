@@ -522,3 +522,7 @@ Relatório V159 confirmou LastPet de 1795871332 para 1795871992 (660 segundos), 
 ## V161 TESTE — Pet por disponibilidade direta
 
 Remove intervalo presumido de 660s. Seleciona vaca somente com ProximityPrompt Pet F ativo, BillboardGui do animal com [F] Pet visível, ou HUD [F] Pet visível com animal próximo e sob a mira. LastPet confirma a ação, não define maturidade. Bloqueia repetição enquanto o sinal permanece, reavalia após ausência e retorno. Mantém pausa curta de falha de rota/visita, não como cooldown de Pet. Inspetor registra PetSignal, PetGUI, PetAim e PetDistance, inclusive texto oculto encontrado em PlayerGui; o histórico registra transições de sinal e mira. Limitação: se o jogo só expõe Pet quando o jogador mira de perto, não inicia deslocamento a distância sem indicador replicado. Ausência de sinal não significa indisponibilidade real. Teste no Delta ainda pendente. Demais funções e loader preservados.
+
+## V162 TESTE — Pet à distância por LastPet
+
+Usa LastPet replicado e relógio do servidor (fallback os.time) para calcular elegibilidade sem depender da câmera ou de aproximação. Regra de 300 segundos documentada pela wiki comunitária https://robloxislands.fandom.com/wiki/Cow#Petting, ainda não validada em Delta; não é um flag real de disponibilidade. F continua condicionado ao prompt Pet real. Falha de confirmação espera 120s antes de nova visita, falha de rota 60s. Inspetor preserva diagnóstico PetSignal e inclui PetRemote para comparar elegibilidade calculada com o prompt. V161 preservada, demais funções mantidas. Sem teste em Delta.
