@@ -8,7 +8,7 @@
 | V45 | test | Verifica modelo de montaria e posicao antes de ativar; HUD de diagnostico. |
 | V46 | test | .mount usa slot 9; spin experimental com velocidade configuravel e status. |
 | V47 | test | Caminhada automatica durante orbit; sem comandos walk. Ainda nao validada pelo usuario. |
-| Loader v1 | test | Selecao por HUD, consulta 120s, fixacao de commits, persistencia e tentativa de rollback. Nao testado no Delta. |
+| Loader v1 | test | Selecao por HUD, consulta 5s, fixacao de commits, persistencia e tentativa de rollback. Nao testado no Delta. |
 
 ## Comandos e compatibilidade
 
