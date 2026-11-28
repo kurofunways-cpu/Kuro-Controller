@@ -3346,8 +3346,13 @@ local function createHarvest()
         end
         local function soilCandidates()
             local result={}
-            for _,offset in ipairs({Vector3.zero,Vector3.new(0.32,0,0),Vector3.new(-0.32,0,0),
-                Vector3.new(0,0,0.32),Vector3.new(0,0,-0.32)}) do
+            local offsets={Vector3.zero}
+            -- Centro primeiro; se obstruido, varre um circulo no mesmo solo.
+            for step=0,7 do
+                local angle=step*math.pi/4
+                offsets[#offsets+1]=Vector3.new(math.cos(angle)*0.32,0,math.sin(angle)*0.32)
+            end
+            for _,offset in ipairs(offsets) do
                 local hit=soilSurface(soil+offset)
                 if hit then table.insert(result,hit) end
             end
