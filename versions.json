@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V65",
+      "channel": "test",
+      "ref": "b20fb51b0523ac72cd66c503096c348d7c2c80a4",
+      "note": "Universal: preserva ajuste WalkSpeed parado e reaplica ao parar/retomar movimento"
+    },
+    {
       "id": "V64",
       "channel": "test",
       "ref": "c2414b331944cb22a539651adf62535e1b77ce00",
