@@ -37,6 +37,12 @@
       "channel": "test",
       "ref": "7a3d30af9bf999744077b3c9cdc69ddbd97d8d06",
       "note": "Universal: mira no tronco, clique direcionado ou Tool:Activate, diagnostico de corte"
+    },
+    {
+      "id": "V50",
+      "channel": "test",
+      "ref": "08c48ffe4229c3be2f629df0a593d1eca92dd7f6",
+      "note": "Universal: cliques continuos e camera fixada no tronco durante corte"
     }
   ],
   "hudTheme": {
