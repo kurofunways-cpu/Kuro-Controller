@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V79",
+      "channel": "test",
+      "ref": "edaf3e2306e037972815e9ecbe8374ef75be5ef0",
+      "note": "Universal: entrega manual a jogador, caminhada e slot 1–9, limite de 10 tentativas Q"
+    },
+    {
       "id": "V78",
       "channel": "test",
       "ref": "c44a3ab5eb82c7a793117ea7647eaf96201c6b6f",
