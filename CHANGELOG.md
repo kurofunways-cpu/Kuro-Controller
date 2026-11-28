@@ -31,3 +31,7 @@ Evite presumir que Tool:Activate confirma invocacao, ou que a ordem de Backpack 
 ## Loader v2 - teste visual
 
 HUD escuro roxo, borda, indicadores ON/OFF, versao selecionada destacada e cores de canal. Tema editavel via `hudTheme` em `versions.json`, aplicado na consulta de 5s sem recarregar o controlador. V40 continua estavel e V45/V46/V47 continuam experimentais. Nenhum arquivo de controlador alterado. Necessario executar o loader v2 uma vez; sem teste no Delta.
+
+## V48 TESTE - Universal
+
+Primeira funcao ARVORES: deteccao heuristica por nomes/tags/atributos, navega a pe com PathfindingService e Humanoid:Move, tenta cortar com ferramenta ja equipada via Tool:Activate, ignora alvos sem resultado apos 12s de corte por 30s. Sprint opcional (Shift/Ctrl), sem alterar WalkSpeed. Plataforma local de 8x8 sob os pes enquanto ativa, com altura conservada no vazio; nao garante colisao no servidor. Configuracoes separadas, X encerra tudo. Sem dependencia do Pilgrammed, nao inclui os comandos dos controladores antigos. V40 permanece estavel. V48 registrada como teste, nao instalada automaticamente pelo canal estavel. Nao testada no Delta.
