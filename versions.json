@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V61",
+      "channel": "test",
+      "ref": "5a7648df6249ebdd6cef00b47a9a432a8b1e4b21",
+      "note": "Universal: SPEED opcional de 100, reducao adaptativa e persistencia apos respawn"
+    },
+    {
       "id": "V60",
       "channel": "test",
       "ref": "79f315b77e0d449e04084562a5969dade007c942",
