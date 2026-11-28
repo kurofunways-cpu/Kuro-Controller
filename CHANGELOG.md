@@ -151,3 +151,7 @@ A analise anterior da V73 indicou eventos Activate sem dano e reducao de HP com 
 ## V75 TESTE — Tool:Activate fixo
 
 Solicitado manter TOOL sem alternar para clique. Modo TOOL:ACTIVATE FIXO executa exclusivamente Activate/Deactivate nos golpes; ignora a memoria de compatibilidade antiga, que permanece armazenada para retorno a V74. Mantem diagnostico de evento e reducoes de HP observadas, intervalo e limite de 15s sem progresso por alvo; sem HP replicado o dano nao pode ser confirmado. Modo CLIQUE selecionado manualmente conserva seu fallback anterior para TOOL se o clique falhar. Nenhuma mudanca em WalkSpeed, navegacao ou hooks de continuidade. Revisao estatica; nao executado no Delta. V74 preservada, V40 estavel inalterada.
+
+## V76 TESTE — Ativacao prolongada e diagnostico de animacao
+
+Usuario relata evento de ativacao sem golpe real. TOOL fixo mantem Activate por ate 600ms, observa por mais ate 150ms apos Deactivate e usa intervalo de 300ms entre tentativas; preserva cancelamento por alvo removido, personagem, ferramenta ou encerramento. HUD distingue envios/eventos, tentativas com nova animacao de prioridade Action ou superior e reducoes de HP observadas. Animacao pode nao corresponder ao machado e nao confirma dano; HP pode nao ser replicado. Mudanca de tempo e experimental, nao garante compatibilidade. Sem fallback TOOL para clique, sem invocar remotes privados ou alterar scripts da experiencia. Modo CLIQUE e demais funcoes preservados. Revisao estatica, sem teste Delta; V75 preservada, V40 estavel.
