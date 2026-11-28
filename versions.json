@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V81",
+      "channel": "test",
+      "ref": "7b46405bbe3e0a0bad4464fe5fee5bfde847b921",
+      "note": "Universal: ENTREGA usa aproximacao, waypoints, descidas e travessia de ARVORES"
+    },
+    {
       "id": "V80",
       "channel": "test",
       "ref": "e59178f8c0625348f56e10a21fe0e101ccabd0be",
