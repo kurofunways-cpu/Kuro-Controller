@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V145",
+      "channel": "test",
+      "ref": "1fdbefb5e597ecc6526d4e237e4627378438e8ff",
+      "note": "Universal: reconhece frutos vermelhos visíveis do BerryBrush"
+    },
+    {
       "id": "V144",
       "channel": "test",
       "ref": "bdaf82129f74f250d14aeb6f460c6daf3b91e52b",
