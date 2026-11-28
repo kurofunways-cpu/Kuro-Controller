@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V73",
+      "channel": "test",
+      "ref": "63ec22943a21a43c8b45c488ecf030ed9449a90a",
+      "note": "Universal: distingue envios e dano observado, testa clique mesmo sem HP replicado"
+    },
+    {
       "id": "V72",
       "channel": "test",
       "ref": "e1c10dbeeb0c2a4e6e42b747ba27f9e994b92102",
