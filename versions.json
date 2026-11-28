@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V170",
+      "channel": "test",
+      "ref": "bc996a7b3c27dc20e77f6a63e909aa3be2cbd51a",
+      "note": "Universal: recuperação de parede, falhas de rota e descida de árvores"
+    },
+    {
       "id": "V169",
       "channel": "test",
       "ref": "b0446ea1cce3c2542c3dae7894b39f9e7b0849e2",
