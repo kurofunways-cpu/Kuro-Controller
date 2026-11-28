@@ -2,6 +2,10 @@
 
 Gerenciador de versoes e arquivo historico de scripts Lua. Use apenas em ambientes em que voce tem autorizacao para executar os scripts. O repositorio e publico; nao inclua credenciais, tokens ou configuracoes pessoais.
 
+## Continuidade obrigatória entre chats
+
+Antes de analisar, corrigir ou publicar uma versão, leia **[REQUIREMENTS.md](REQUIREMENTS.md)**, o manifesto `versions.json`, o histórico `CHANGELOG.md` e o código completo da maior versão numérica no SHA indicado pelo manifesto. O arquivo de requisitos é a referência permanente do comportamento desejado, com checklist e pendências conhecidas; regras mais recentes prevalecem sobre descrições históricas. Registre nele toda nova exigência permanente e preserve as anteriores. Veja a mensagem pronta para um novo chat na seção 11 desse arquivo.
+
 ## Gerenciador de versoes
 
 - `loader.lua`: HUD independente **VERSOES**. Mostra a versao ativa, lista de versoes, Auto Update, Auto Reload, Verificar agora e Seguir estavel. X encerra o gerenciador e o controlador.
@@ -35,7 +39,7 @@ As URLs dos scripts sao construidas somente a partir deste repositorio e do SHA 
 
 V40: base que o usuario aprovou para mount. V45: confirmacao por modelo e HUD. V46: restaura spin experimental e altera comando mount. V47: animacao automatica durante orbit, experimental.
 
-Leia o cabecalho do arquivo especifico antes de alterar comportamento. Consulte CHANGELOG.md para comandos, evidencias de testes e restricoes conhecidas. O jogo pode mudar suas implementacoes internas.
+Leia REQUIREMENTS.md e o cabecalho do arquivo especifico antes de alterar comportamento. Consulte CHANGELOG.md para comandos, evidencias de testes e restricoes conhecidas. O jogo pode mudar suas implementacoes internas.
 
 ## Seguranca
 
