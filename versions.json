@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V85",
+      "channel": "test",
+      "ref": "18a1f2e83f4dfe5e43d726baa4f8d63a8dad55f9",
+      "note": "Universal: separa escopo local de ENTREGA para corrigir limite de 200 registradores Luau"
+    },
+    {
       "id": "V84",
       "channel": "test",
       "ref": "74c08eebd1fd7fda15969cd9c9b15190ce6d447a",
