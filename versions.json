@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V59",
+      "channel": "test",
+      "ref": "cf55517e5f6ebc1625bf1ea33bbc26a184bbaa5f",
+      "note": "Universal: prioriza arvore mais proxima por distancia 3D e rota valida entre ilhas carregadas"
+    },
+    {
       "id": "V58",
       "channel": "test",
       "ref": "7b0c7bb1879c9e9c5b5cfb1dea46c832e12e5051",
