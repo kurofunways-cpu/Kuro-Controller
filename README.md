@@ -526,3 +526,7 @@ Remove intervalo presumido de 660s. Seleciona vaca somente com ProximityPrompt P
 ## V162 TESTE — Pet à distância por LastPet
 
 Usa LastPet replicado e relógio do servidor (fallback os.time) para calcular elegibilidade sem depender da câmera ou de aproximação. Regra de 300 segundos documentada pela wiki comunitária https://robloxislands.fandom.com/wiki/Cow#Petting, ainda não validada em Delta; não é um flag real de disponibilidade. F continua condicionado ao prompt Pet real. Falha de confirmação espera 120s antes de nova visita, falha de rota 60s. Inspetor preserva diagnóstico PetSignal e inclui PetRemote para comparar elegibilidade calculada com o prompt. V161 preservada, demais funções mantidas. Sem teste em Delta.
+
+## V163 TESTE — Pet em buracos e desníveis
+
+Base V162 preservada. Procura piso na altura da vaca, com múltiplas distâncias e ângulos, verifica espaço para o corpo e visada, evita chegada falsa pelo piso superior. Para descida, exige rota de retorno calculada e reduz a plataforma de apoio temporariamente; permite queda curta até 7 studs quando corredor e piso são validados. Tenta retornar ao piso superior após a visita, inclusive falha de Pet. Se o fundo não for acessível, pode tentar pela borda com visada e F Pet confirmados. Sem teleporte novo; sem garantia de retorno se geometria mudar ou pathfinding falhar. Intervalo LastPet de V162 e demais tarefas preservados. Sem teste em Delta.
