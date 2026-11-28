@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V138",
+      "channel": "test",
+      "ref": "ed9f8d92ca167b1878ecc0a773963533bf552000",
+      "note": "Universal: lista editável de prioridades de Trigo, Berry e Árvores"
+    },
+    {
       "id": "V137",
       "channel": "test",
       "ref": "df602c227b74f64d477861f2a4810b8b84a4d491",
