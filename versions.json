@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V163",
+      "channel": "test",
+      "ref": "36283c79c5adf8d67d9bdf2f45baa4a89b21c123",
+      "note": "Universal: Pet em buracos, piso inferior e rota de retorno"
+    },
+    {
       "id": "V162",
       "channel": "test",
       "ref": "4e9422df9b3670a23d30485deddeebba10795a4d",
