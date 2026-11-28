@@ -22,7 +22,7 @@ local MANIFEST = ROOT .. "main/versions.json"
 local PREF = "Kuro_Version_Manager_Settings.json"
 local CORE = "Kuro_Key_Controller_V7_Settings.json"
 local BACKUP = "Kuro_Version_Manager_CoreBackup.json"
-local CHECK_SECONDS = 120
+local CHECK_SECONDS = 5
 local running, busy = true, false
 local active, activeSource, manifest
 local links = {}
