@@ -510,3 +510,7 @@ O botão − do gerenciador oculta também o HUD Universal, a mira e o KuroMount
 ## V158 TESTE — Vaca (Pet)
 
 Corrige a finalidade da tarefa V157: somente carinho (Pet), não leite. Acompanha o animal em movimento, exige interação explícita Pet e mira no animal, confirma alteração de LastPet e evita F repetido. Intervalos experimentais locais: 60s após confirmação, 120s se incerto, 30s sem prompt; o intervalo real do jogo não foi confirmado. Mantém outras tarefas, Anti-AFK e compatibilidade com Loader V8. Sem teste em Delta.
+
+## V159 TESTE — Inspetor isolado e diagnóstico Pet
+
+Corrige ANTES / GRAVAR que ligava VIZINHOS automaticamente e captura regional que ignorava OFF. OFF registra exclusivamente o alvo e descendentes; animais com EntityUUID e LastPet são selecionados como modelo completo, com centro atualizado. Capturas isoladas a cada 0,25s; mudanças de posição das peças omitidas do diff para reduzir ruído, posição do modelo antes/agora preservada. Resumo e histórico Pet priorizam LastPet, Happiness e AnimalStatus. Trocar escopo reinicia comparação; alvo descarregado preserva baseline e exige nova seleção se a instância não voltar. V158 Pet automático e seus intervalos não foram alterados. Sem teste em Delta.
