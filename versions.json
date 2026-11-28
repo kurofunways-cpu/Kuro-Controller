@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V101",
+      "channel": "test",
+      "ref": "55d77cdd3b4133472725fe4a20c7495d8c9d6627",
+      "note": "Universal: recalcula solo original e muda posicao a pe se replantio falhar"
+    },
+    {
       "id": "V100",
       "channel": "test",
       "ref": "e3d1cdb842257a4a0aacc94f37601384b924feb8",
