@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V144",
+      "channel": "test",
+      "ref": "bdaf82129f74f250d14aeb6f460c6daf3b91e52b",
+      "note": "Universal: Berry somente quando há sinal positivo de maturidade"
+    },
+    {
       "id": "V143",
       "channel": "test",
       "ref": "cbaf36b0c6f5554c58f673d353a92e6607906a89",
