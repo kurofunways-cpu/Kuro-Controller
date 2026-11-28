@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V98",
+      "channel": "test",
+      "ref": "79867c1356e00e35fdded6345fd97205523b7cd6",
+      "note": "Universal: distingue niveis de crescimento e aprende maturidade para evitar visitas prematuras"
+    },
+    {
       "id": "V97",
       "channel": "test",
       "ref": "b315f3f08dc4180db61e02087c4a5e5102885a62",
