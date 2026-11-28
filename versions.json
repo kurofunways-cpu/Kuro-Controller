@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V106",
+      "channel": "test",
+      "ref": "4563a463866f6c039c9009ecd748d0c2c98c77da",
+      "note": "Universal: elimina trocas de camera e esperas redundantes entre plantas proximas"
+    },
+    {
       "id": "V105",
       "channel": "test",
       "ref": "eca2b91c331ff988e758dd98dae714b5c3a90c6e",
