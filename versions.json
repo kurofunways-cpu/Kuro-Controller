@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V139",
+      "channel": "test",
+      "ref": "6fc399cf0d2d53f4cbcf2f82798abbeeaa9d4e56",
+      "note": "Universal: BerryBrush com elegibilidade própria, aproximação e diagnóstico"
+    },
+    {
       "id": "V138",
       "channel": "test",
       "ref": "ed9f8d92ca167b1878ecc0a773963533bf552000",
