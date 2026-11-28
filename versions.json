@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V102",
+      "channel": "test",
+      "ref": "078f949f472e2d94c4bc0515d8305189b31c411b",
+      "note": "Universal: mantem sementes ate confirmar clique e nova muda antes de reequipar machado"
+    },
+    {
       "id": "V101",
       "channel": "test",
       "ref": "55d77cdd3b4133472725fe4a20c7495d8c9d6627",
