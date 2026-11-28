@@ -54,3 +54,7 @@ A V48 e independente dos controladores especificos do Pilgrammed. Primeira categ
 ## V49 TESTE — Corte universal
 
 Usuario confirmou que V48 chegou a arvore, mas nao cortou. V49 prioriza troncos, calcula alcance ate a superficie, vira o personagem sem mudar a posicao e oferece CORTE: CLIQUE NO TRONCO (padrao) ou TOOL:ACTIVATE, sem combinar os dois no mesmo golpe. Exibe ferramenta, golpes enviados e HP quando replicado; envio de input nao confirma dano. Mantem sprint opcional, plataforma local e inventario manual. Preferencia method salva no mesmo JSON universal. Clique depende do executor, camera e controles do jogo; pode exigir mover HUD para nao cobrir alvo. Nao testada no Delta. V48 preservada, V49 experimental.
+
+## V50 TESTE — Clique continuo e camera
+
+Base V49 preservada. Durante corte, camera olha continuamente para a superficie do tronco a cada frame (apos atualizacao normal da camera), preserva posicao/zoom e nao altera CameraType. Clique direcionado com 70ms pressionado e 100ms de intervalo (cerca de 6 cliques/s, sujeito ao cliente); TOOL continua alternativa. Para ao esgotar alvo ou apos 15s sem progresso observavel; queda de HP replicado renova prazo. Libera mira e input ao desligar, fechar, trocar alvo ou respawn. Caminhada, sprint, plataforma e configuracoes mantidos. Se HUD cobrir centro da tela, mova-o/minimize o gerenciador. Sem validacao em Delta; envio de cliques nao garante dano. V50 experimental, V40 estavel inalterada.
