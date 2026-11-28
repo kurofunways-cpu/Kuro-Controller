@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V103",
+      "channel": "test",
+      "ref": "596d2a79f62cf114a4489a6d10321229fc8bdd7f",
+      "note": "Universal: mira em cinco pontos do solo original, aceita camadas e preserva verificacao inicial"
+    },
+    {
       "id": "V102",
       "channel": "test",
       "ref": "078f949f472e2d94c4bc0515d8305189b31c411b",
