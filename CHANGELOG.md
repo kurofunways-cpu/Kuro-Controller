@@ -27,3 +27,7 @@
 Logs enviados pelo usuario: Rat Flute ativada e modelo Workspace.Mounts.11908692852_Mount apareceu cerca de 0,24-0,43s depois em tentativas bem-sucedidas. VehicleSeat observado. Formato UserId_Mount e uma hipotese de identificacao, nao uma API oficial garantida. Intervalo observado entre ativacoes para reinvocar: pelo menos 2s (V40 usa 2,1s). Obstaculo pode impedir invocacao. Em V44, primeira tentativa nao confirmou modelo; as seguintes reinvocaram com intervalos de cerca de 2,24s. Usuario atribuiu primeira falha a ativacao antes da chegada. V45 tentou corrigir isso. V40 ficou como referencia estavel.
 
 Evite presumir que Tool:Activate confirma invocacao, ou que a ordem de Backpack coincide com a hotbar. Nao introduza repeticoes cegas que alternem a montaria ou a arma. Nao alegue que um script foi testado no jogo sem evidencia. Preservar V40, e testar novas funcoes em versoes separadas. Identificadores de versoes e notas nao garantem compatibilidade com atualizacoes do jogo.
+
+## Loader v2 - teste visual
+
+HUD escuro roxo, borda, indicadores ON/OFF, versao selecionada destacada e cores de canal. Tema editavel via `hudTheme` em `versions.json`, aplicado na consulta de 5s sem recarregar o controlador. V40 continua estavel e V45/V46/V47 continuam experimentais. Nenhum arquivo de controlador alterado. Necessario executar o loader v2 uma vez; sem teste no Delta.
