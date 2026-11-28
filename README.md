@@ -142,3 +142,7 @@ Usuario relatou retorno a velocidade normal ao alternar WASD rapidamente. V68 in
 ## V69 TESTE — Recuperacao na inversao de direcao
 
 Video da V68 mostrou ajuste 100 preservado, mas WalkSpeed alternando entre 100 e 16 durante S/W. V69 adiciona tentativa rapida se o valor ajustado esteve presente por pelo menos 0,10s e a divergencia surgiu junto a troca recente de tecla/direcao. Uma tentativa por divergencia, intervalo minimo de 0,15s e maximo de cinco por janela de 2s. Mantem limites de recuperacao normal, pausas de skills/stun/sprint, calibracao em direcao estavel e persistencia. Evita gravar novamente configuracao se valor nao mudou. HUD indica TROCA DE DIRECAO. Nao garante eliminar oscilacao se o jogo sobrescrever velocidade continuamente; sem teste no Delta. V68 preservada.
+
+## V70 TESTE — Recuperacao apos salto e dano
+
+Usuario confirmou melhora da V69, mas relatou atraso apos dano ou salto. V70 pausa calibracao durante salto e dano recente, preserva ajuste e tenta restaurar ao detectar aterrissagem ou fim da reacao ao dano. Janela de recuperacao apos sair de estado de incapacitacao reduzida de 0,8s para 0,25s; tentativa adicional apos evento recente respeita intervalo de 1,5s, solo, sprint e restricoes detectadas. HUD indica SALTO, DANO, ATERRISSOU ou POS-DANO. Nao cancela ragdoll/stun nem altera velocidade durante incapacitacao detectada. Mantem V69 e limites de adaptacao. Sem teste no Delta; V69 preservada.
