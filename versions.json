@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V171",
+      "channel": "test",
+      "ref": "a88359cd4aa54b96c3f42a2f2d134a70ce64e3e2",
+      "note": "Universal: recuperação contínua de replantio e pendências no Auto Reload"
+    },
+    {
       "id": "V170",
       "channel": "test",
       "ref": "bc996a7b3c27dc20e77f6a63e909aa3be2cbd51a",
