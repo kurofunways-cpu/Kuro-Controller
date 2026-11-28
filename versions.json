@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V179",
+      "channel": "test",
+      "ref": "aa718db2cafd5b570d7dd30a04d8b7e47dc5517c",
+      "note": "BLOCOS: descida rápida, proteção de apoios e margem de profundidade"
+    },
+    {
       "id": "V178",
       "channel": "test",
       "ref": "9694e2075dfccaceaf59e26e1c1dab3330777620",
