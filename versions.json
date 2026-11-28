@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V125",
+      "channel": "test",
+      "ref": "37996db9f3ec358a5601f4d0f2db1d602a71e776",
+      "note": "Universal: ENTREGA tenta mover item para slot vazio e mantém 6 studs"
+    },
+    {
       "id": "V124",
       "channel": "test",
       "ref": "c31c4f27b7dbf3c11a6fa195beae21d9b4a59ea2",
