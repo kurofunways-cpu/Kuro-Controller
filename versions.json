@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V93",
+      "channel": "test",
+      "ref": "5d6a5fbd6feb7d23d922e6b9e324185f2c605127",
+      "note": "Universal: contorna blocos e desníveis a pe para recuperar posicao de corte"
+    },
+    {
       "id": "V92",
       "channel": "test",
       "ref": "93c888c1a4ce3cc0457f622d313b1ddf2dd13707",
