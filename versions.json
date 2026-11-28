@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V146",
+      "channel": "test",
+      "ref": "6a9c47bc4f3fdc76c12b857b7c4d7d6644e99451",
+      "note": "Universal: aprendizado de maturidade BerryBrush após colheita confirmada"
+    },
+    {
       "id": "V145",
       "channel": "test",
       "ref": "1fdbefb5e597ecc6526d4e237e4627378438e8ff",
