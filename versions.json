@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V110",
+      "channel": "test",
+      "ref": "14e20a116dcd6421cc1a2acd8aac181a856a9072",
+      "note": "Universal: reconhecimento de pedra por nomes, metadados e material, com indexacao leve"
+    },
+    {
       "id": "V109",
       "channel": "test",
       "ref": "8fa58d4b136738cf9592c499790893469c2befb0",
