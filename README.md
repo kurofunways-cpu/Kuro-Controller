@@ -494,3 +494,7 @@ Relatório do inspetor confirma a existência de wheat.CollisionBoxes.Part.Targe
 ## V155 TESTE — Recuperação de replantio do trigo
 
 Base V154 preservada. Registra recuperação após F incerto e evita saída prematura por falha inicial da câmera. Valida presença do solo e do grupo original, verifica culturas no mesmo ponto e prioriza stage inicial como evidência. Após clique incerto, permite até duas recuperações adicionais apenas com solo original observado vazio continuamente por 0,6s, sem repetir F. Se o solo ou ilha descarregar, permanece pendente. Não garante replicação completa nem plantio no servidor; sem teste no Delta. Canal test; V40 permanece stable.
+
+## V156 TESTE — Anti-AFK automático
+
+Base V155 preservada. Anti-AFK pelo evento Idled, sem botão, opção ou alteração de layout no HUD. Conexão encerrada pelo X e na troca de versão. Depende da disponibilidade de VirtualUser no cliente; não testado no Delta. V40 permanece stable.
