@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V62",
+      "channel": "test",
+      "ref": "30bd4e942ad5f47b9819c58c6767e2064b19b5fd",
+      "note": "Universal: desembarque na borda da ilha, rota normal apos travessia e diagnostico de bloqueios"
+    },
+    {
       "id": "V61",
       "channel": "test",
       "ref": "5a7648df6249ebdd6cef00b47a9a432a8b1e4b21",
