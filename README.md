@@ -58,3 +58,7 @@ Usuario confirmou que V48 chegou a arvore, mas nao cortou. V49 prioriza troncos,
 ## V50 TESTE — Clique continuo e camera
 
 Base V49 preservada. Durante corte, camera olha continuamente para a superficie do tronco a cada frame (apos atualizacao normal da camera), preserva posicao/zoom e nao altera CameraType. Clique direcionado com 70ms pressionado e 100ms de intervalo (cerca de 6 cliques/s, sujeito ao cliente); TOOL continua alternativa. Para ao esgotar alvo ou apos 15s sem progresso observavel; queda de HP replicado renova prazo. Libera mira e input ao desligar, fechar, trocar alvo ou respawn. Caminhada, sprint, plataforma e configuracoes mantidos. Se HUD cobrir centro da tela, mova-o/minimize o gerenciador. Sem validacao em Delta; envio de cliques nao garante dano. V50 experimental, V40 estavel inalterada.
+
+## V51 TESTE — Aproximacao final e troca imediata
+
+Base V50 preservada. Caminha ate ficar a 5,5 studs da superficie do tronco; tenta TP final para 1,6 studs da superficie horizontal, limitado a 7 studs de deslocamento e 3 de altura. Verifica solo, obstaculos e espaco do personagem; se nao houver posicao segura detectada, permanece no local. Reposiciona plataforma junto ao TP. Camera e cliques continuos mantidos. Ao detectar alvo removido/esgotado, libera mira e procura a proxima arvore sem pausa artificial; alvos sem progresso continuam com limite de 15s. Deteccao depende de estado replicado, TP pode ser recusado pelo jogo. Sem teste no Delta. V51 experimental; V40 continua estavel.
