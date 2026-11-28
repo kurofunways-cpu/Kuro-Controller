@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V165",
+      "channel": "test",
+      "ref": "0373f251e02b2c27bfc0fb85c8167157b4598c8a",
+      "note": "Universal: pedras OFF por padrão, ON/OFF individual ao lado da lista negra"
+    },
+    {
       "id": "V164",
       "channel": "test",
       "ref": "528b2812e131428198b3588370ae9dafa0d549d8",
