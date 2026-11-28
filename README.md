@@ -66,3 +66,7 @@ Base V50 preservada. Caminha ate ficar a 5,5 studs da superficie do tronco; tent
 ## V52 TESTE — Primeira pessoa durante corte
 
 Base V51 preservada. Ao chegar ao alvo e concluir a aproximacao final, ativa Player.CameraMode LockFirstPerson antes do primeiro clique, mantendo mira continua no tronco. Ao liberar alvo, desativar, morrer ou fechar, restaura CameraMode anterior; nao modifica CameraType, CameraSubject nem limites de zoom. Jogos com camera personalizada podem ignorar o modo; zoom anterior exato nao garantido. Caminhada, sprint, TP final, cliques continuos, plataforma e troca imediata de alvo mantidos. V52 experimental, sem teste no Delta.
+
+## Loader v3 — Cinco versoes mais recentes
+
+O HUD ordena IDs numericamente, do maior para o menor, e exibe somente as cinco versoes mais recentes. Novas entradas retiram automaticamente a mais antiga da lista visivel. Preserve arquivos e entradas historicas em versions.json; o botao de canal estavel continua independente da lista (V40 atualmente). A versao fixada pode continuar ativa mesmo apos sair da lista. O manifesto usa parametro de tempo na consulta para tentar reduzir cache, com fallback para URL normal. Intervalo continua 5s, sem garantia de propagacao nesse prazo. Execute o novo loader uma vez; o loader v2 ja em execucao nao recebe mudancas do proprio loader. V51/V52 registradas; nenhuma versao de controlador alterada. Sem teste no Delta.
