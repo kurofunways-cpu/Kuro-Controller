@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V88",
+      "channel": "test",
+      "ref": "739bdfafe8f0188ad2524c5b4d5a6e9892d7b988",
+      "note": "Universal: registro de trigo carregado sem raio fixo e bloqueio de replantio ate evidencia de crescimento"
+    },
+    {
       "id": "V87",
       "channel": "test",
       "ref": "71c404a1c01175eb25bf0869bbac4b9efdf29662",
