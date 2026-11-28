@@ -3,46 +3,10 @@
   "stable": "V40",
   "versions": [
     {
-      "id": "V40",
-      "channel": "stable",
-      "ref": "69924862dc24dada6a5fad3bfb1fafc349b6d387",
-      "note": "Mount com intervalo 2.1s; confirmada pelo usuario"
-    },
-    {
-      "id": "V45",
+      "id": "V52",
       "channel": "test",
-      "ref": "b75cf4cf14e9dec96a76755792a3cfeda8bf65c7",
-      "note": "Confirmacao mount e HUD"
-    },
-    {
-      "id": "V46",
-      "channel": "test",
-      "ref": "4c01e67f053c4f2ec28c58cd4ffb6709fbf333ee",
-      "note": "Spin experimental e .mount"
-    },
-    {
-      "id": "V47",
-      "channel": "test",
-      "ref": "0490bf0736f36a1602aced0d92e32f8dfbdcf937",
-      "note": "Animacao de caminhada automatica no orbit"
-    },
-    {
-      "id": "V48",
-      "channel": "test",
-      "ref": "022291bad0649b821ea9a451f17cf1f1fe4c8def",
-      "note": "Universal independente: arvores, caminhada, sprint opcional e plataforma local"
-    },
-    {
-      "id": "V49",
-      "channel": "test",
-      "ref": "7a3d30af9bf999744077b3c9cdc69ddbd97d8d06",
-      "note": "Universal: mira no tronco, clique direcionado ou Tool:Activate, diagnostico de corte"
-    },
-    {
-      "id": "V50",
-      "channel": "test",
-      "ref": "08c48ffe4229c3be2f629df0a593d1eca92dd7f6",
-      "note": "Universal: cliques continuos e camera fixada no tronco durante corte"
+      "ref": "074fb18e027c8ac93b68dfd127cd82b13c0650bf",
+      "note": "Universal: primeira pessoa automatica durante corte; restaura modo de camera ao sair"
     },
     {
       "id": "V51",
@@ -51,10 +15,46 @@
       "note": "Universal: TP final curto junto ao tronco e proximo alvo sem pausa"
     },
     {
-      "id": "V52",
+      "id": "V50",
       "channel": "test",
-      "ref": "074fb18e027c8ac93b68dfd127cd82b13c0650bf",
-      "note": "Universal: primeira pessoa automatica durante corte; restaura modo de camera ao sair"
+      "ref": "08c48ffe4229c3be2f629df0a593d1eca92dd7f6",
+      "note": "Universal: cliques continuos e camera fixada no tronco durante corte"
+    },
+    {
+      "id": "V49",
+      "channel": "test",
+      "ref": "7a3d30af9bf999744077b3c9cdc69ddbd97d8d06",
+      "note": "Universal: mira no tronco, clique direcionado ou Tool:Activate, diagnostico de corte"
+    },
+    {
+      "id": "V48",
+      "channel": "test",
+      "ref": "022291bad0649b821ea9a451f17cf1f1fe4c8def",
+      "note": "Universal independente: arvores, caminhada, sprint opcional e plataforma local"
+    },
+    {
+      "id": "V47",
+      "channel": "test",
+      "ref": "0490bf0736f36a1602aced0d92e32f8dfbdcf937",
+      "note": "Animacao de caminhada automatica no orbit"
+    },
+    {
+      "id": "V46",
+      "channel": "test",
+      "ref": "4c01e67f053c4f2ec28c58cd4ffb6709fbf333ee",
+      "note": "Spin experimental e .mount"
+    },
+    {
+      "id": "V45",
+      "channel": "test",
+      "ref": "b75cf4cf14e9dec96a76755792a3cfeda8bf65c7",
+      "note": "Confirmacao mount e HUD"
+    },
+    {
+      "id": "V40",
+      "channel": "stable",
+      "ref": "69924862dc24dada6a5fad3bfb1fafc349b6d387",
+      "note": "Mount com intervalo 2.1s; confirmada pelo usuario"
     }
   ],
   "hudTheme": {
