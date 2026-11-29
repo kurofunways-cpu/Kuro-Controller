@@ -612,3 +612,36 @@ Arquivos arquivados: V21 (9392cd89575c59fcc023acd846c29a0eeea54659), V22 (5ed26b
 ## Loader V11 — catálogo desatualizado (2026-11-29)
 
 Usuário relatou que ATUALIZAR LISTA no V10 ainda mostrava Profundidade V20, embora o catálogo no GitHub já apontasse V23. Causa provável: cache do executor/CDN; não confirmada no Delta. V11 consulta o último commit de projects.json via API do GitHub e lê o catálogo pelo SHA; consulta também URLs raw main e refs com nonce e seleciona a maior revisão, com versão de Profundidade como desempate. Mantém o catálogo mais novo já obtido durante a sessão e mostra revisão, versão e origem no HUD. Falha de consulta preserva a lista anterior. Toda alteração futura em projects.json deve incrementar revision (iniciada em 1). ATUALIZAR LISTA não reinicia o script ativo: selecionar a nova versão manualmente, com os controles de segurança existentes. Sem autoexecução/auto reload de projetos. V10 arquivado em projects/loader-history/V10.lua; gerenciador V9, controlador V181, stable V40 e Profundidade V23 intactos. Reexecutar loader.lua para receber V11; se cache persistir, usar o link fixo do commit 62f07217e63eb9f872628cff816b9005bb26878c. Código e catálogo conferidos no GitHub; sem compilação Luau ou teste no Delta. API sujeita a limite e cache não pode ser eliminado com garantia.
+
+## Islands — Profundidade V24–V31: continuidade e construção rápida (2026-11-29)
+
+**CONT-02 — Registro obrigatório contínuo (2026-11-29):** por solicitação expressa do usuário, registrar no GitHub, na mesma entrega de cada avanço, todo novo requisito, versão preparada, relato de teste, erro, hipótese, correção e pendência relevante. Arquivar o código completo disponível em versão imutável, verificar o arquivo publicado e atualizar o histórico e o catálogo de arquivos; não esperar pedido adicional para registrar. Se o arquivo não estiver disponível ou o GitHub falhar, documentar a lacuna e informar ao usuário. Distinguir hipótese, revisão estática e resultado de teste relatado. Esta autorização permanente é para registro e arquivo, não para trocar a versão ativa do Loader, promover stable ou executar scripts automaticamente; essas mudanças continuam exigindo pedido explícito. Ler os documentos e latestArchived antes de retomar o trabalho em novo chat.
+
+### Histórico e evidências
+- V24: pedido de TP sobre a pedra (não ao lado) até 10 studs; proteção antes de quebrar, prioridade por proximidade e sequência de alvos. C ON durante a operação.
+- V25: vídeo 2026-11-29_05-07-10.mp4 serviu de referência para câmera quase vertical em terceira pessoa, fixa em orientação e acompanhando personagem; remover pausas artificiais entre quebras, avançar após confirmar destruição, manter visada e apoio. Usuário enviou imagem de falha de acesso após duas quebras.
+- V26: tentativa de corrigir falsas colisões com testes geométricos e ajuste vertical, rotas alternativas e diagnóstico.
+- V27: persistência local de A/B, tamanho e slot da picareta por usuário/PlaceId; o usuário relatou posteriormente que V27 funcionou após excluir e executar novamente.
+- V28: tentativa de corrigir falta de movimento, aproximação terrestre e diagnóstico de seleção antiga; usuário relatou recorrência do erro e suspeitou da falta de plataforma para aproximar pelo ar.
+- V29: tentativa de corrigir a inicialização do apoio na altura atual, aproximação pelo ar em etapas e recalibração por início. Causa exata do erro de reinicialização ainda não confirmada.
+- V30: construção rápida inspirada na quebra, apoio automático, TP curto até 10 studs, fronteira incremental, prioridade de posição próxima, confirmação em frames, câmera superior com alternativa lateral. Não remover confirmação de colocação nem proteções para obter velocidade.
+- V31: contador permanente de total, existentes e faltantes da área, atualizado durante construção e quebra; por exemplo 11×11 = 121 células. Usuário relatou que a construção ficou muito rápida após esta entrega. Este é um resultado qualitativo positivo, sem medição de velocidade, sem confirmação de todas as outras funções e sem teste direto pelo assistente.
+
+### Requisitos permanentes adicionais
+- PROF-05: TP sobre o alvo até 10 studs, apoio antes de quebrar e transição sem espera artificial após confirmação; preservar obstáculos, margem de queda e verificação de alvo. Não garantir tempo zero de servidor.
+- PROF-06: câmera de quebra quase vertical em terceira pessoa; preservar orientação e acompanhamento do personagem, restaurar câmera ao encerrar. Construção pode usar vista lateral se necessário.
+- PROF-07: preservar A/B, tamanho e slot selecionado em armazenamento local por usuário e PlaceId quando disponível; não iniciar operação automaticamente ao restaurar; remarcar se ilha mudar.
+- PROF-08: suporte automático de aproximação em espaço vazio e recalibração em cada início; testar repetidas execuções sem excluir/recarregar, aproximação em altura diferente e limpeza de apoios.
+- PROF-09: preservar velocidade da construção rápida V30/V31 relatada pelo usuário, confirmação de cada bloco, evitar buracos e quedas; contador permanente total/existentes/faltantes.
+- Pendências: validar no Delta as correções de acesso/reinício V29+, contador V31, seleção salva, cancelamento, troca e respawn. Não tratar hipótese sobre plataforma como causa confirmada.
+
+### Arquivo e versão ativa
+V24–V31 arquivadas integralmente a partir dos arquivos entregues nesta conversa, com leitura de todos os intervalos e conferência do conteúdo no GitHub. A última base de desenvolvimento é V31; a versão atualmente selecionada pelo Loader permanece V23, pois arquivar não altera o script ativo. O controlador V181 e o Loader V11 permanecem intactos. O catálogo contém latestArchived e histórico; incrementar revision em toda alteração futura.
+- V24: `projects/islands/depth/V24.lua` — commit `8681e887b8509882ec415ccca01c6b04d759fb85`.
+- V25: `projects/islands/depth/V25.lua` — commit `56cd7fa738fc430b1f609abfd71713b866711aa7`.
+- V26: `projects/islands/depth/V26.lua` — commit `8eb82b672d75bb3f35638527c513aa277b6a5b4c`.
+- V27: `projects/islands/depth/V27.lua` — commit `6895f15bbad3f54436f7bf221fa81b4fea6f3fd5`.
+- V28: `projects/islands/depth/V28.lua` — commit `ffc571b0bb945f4576a0c89cb105bf49f31a017c`.
+- V29: `projects/islands/depth/V29.lua` — commit `3d839c9cc734968befe20090f35e17152d0ce77b`.
+- V30: `projects/islands/depth/V30.lua` — commit `94d2c53b2956bad1e5394d7caa0ae1d84e7f6387`.
+- V31: `projects/islands/depth/V31.lua` — commit `1dfa0db4b30201c7c47b9233df8083d1af97cad5`.
