@@ -110,3 +110,12 @@ Usuário relatou mira e cor verde intermitentes. V18 não revalidava destaque co
 **IR-AIM-02:** revalidar última coordenada válida, testar pequenas alternativas de pixel com raio exato, repetir busca de pose sem movimento após falha inicial com intervalo de 1,2 s. Manter limite de uma mudança de enquadramento automática por árvore e liberar câmera se visada for perdida; permitir ajuste manual e nova confirmação. Não contar toque interrompido como corte confirmado. Preservar limite de 7 studs, caminhada, fila, toque sustentado e IR-PAD-01.
 
 V19 commit 5f76e15c91d170267df114d8270d154399aaeee6, blob 259e1fecd19fa42a135fe9bb2a2247f9a6408420; manifesto fef7f4b50b8cf8250a236abf49f2fbbb9fbf84ad. Arquivo completo e manifesto conferidos. Loader R4 inalterado, publicação conforme IR-REL-01. Sem compilação Luau nem teste Delta; validar renderização Highlight/SelectionBox, streaming, toque, perda de mira, câmera, alcance, limpeza e FPS. Outros projetos e versões preservados.
+
+
+## V20 — travessia curta de vãos (2026-11-29)
+
+Relato: personagem não caminha até a próxima árvore quando existe void entre os locais. Revisão estática confirmou que V19 interrompia caminhada sem piso sólido à frente, apesar da plataforma anti-void.
+
+**IR-PAD-02:** complementar IR-PAD-01: permitir travessia automática de vãos curtos com a plataforma já existente, somente a partir de piso real, após identificar chegada sólida quase na mesma altura e espaço livre. Ativar apoio antes de sair da borda; manter altura inicial e acompanhar horizontalmente. Limite experimental de 10 studs e 12 segundos por travessia, sem TP, sem descer junto com queda, sem alterar limites de respawn; interromper se chegada desaparecer, obstáculo, perda de contato ou timeout. Não usar a plataforma como piso real. Em parada no vão, preservar apoio e exigir retorno ao piso real para fechar/atualizar. Retomar caminhada normal após confirmação de piso real. Preservar câmera livre no trajeto, fila, destaque, mira e toque sustentado.
+
+V20 baseada na V19, commit 7435427ca582343d9da34334d0b4771a5e9ac27e, blob bfd38a2ec2665158b4dd5787c54d770e4d5ea2ed; manifesto 1fff1420a41909ffc4adb3b7f1a23077ac53d279. Arquivo e manifesto conferidos por leitura de retorno. Loader R4 inalterado. Sem compilação Luau nem teste Delta; limite de 10 studs e tolerâncias de altura são escolhas experimentais, não garantias de física/colisão. Validar vão curto, desnível, ausência de chegada, interrupção, retorno ao chão, FPS e regressões de corte. Versões anteriores preservadas.
