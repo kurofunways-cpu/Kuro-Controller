@@ -10,7 +10,7 @@
         {
           "id": "controller",
           "name": "Controlador / VERSOES",
-          "latest": "V181",
+          "latest": "V184",
           "kind": "versions",
           "path": "projects/islands/loader.lua",
           "ref": "3cc7511241f636721b52d67a99fbef6b71a21268",
@@ -35,7 +35,7 @@
               "id": "V184",
               "path": "versions/V184.lua",
               "ref": "4b4399af7cfefa4d95d02603cb8c755147110fdb",
-              "status": "archived-test"
+              "status": "active-test"
             }
           ],
           "managerArchived": {
@@ -140,7 +140,7 @@
       "scripts": []
     }
   ],
-  "revision": 6,
+  "revision": 7,
   "loaderArchived": {
     "id": "V12",
     "path": "loaders/V12.lua",
