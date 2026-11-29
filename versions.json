@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V184",
+      "channel": "test",
+      "ref": "4b4399af7cfefa4d95d02603cb8c755147110fdb",
+      "note": "HUD Kuro Nature; câmera superior, aprendizado de culturas e PEDRAS na prioridade (experimental)"
+    },
+    {
       "id": "V181",
       "channel": "test",
       "ref": "c03125bc568ef72b935650721d7b10de42893f92",
