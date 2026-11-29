@@ -14,7 +14,18 @@
           "kind": "versions",
           "path": "projects/islands/loader.lua",
           "ref": "3cc7511241f636721b52d67a99fbef6b71a21268",
-          "manifest": "versions.json"
+          "manifest": "versions.json",
+          "latestArchived": "V182",
+          "archivedRef": "510d3bbde7da7eb405791f93f5e0e7dad69fd1c3",
+          "archivedPath": "versions/V182.lua",
+          "archivedHistory": [
+            {
+              "id": "V182",
+              "path": "versions/V182.lua",
+              "ref": "510d3bbde7da7eb405791f93f5e0e7dad69fd1c3",
+              "status": "archived-test"
+            }
+          ]
         },
         {
           "id": "depth",
@@ -105,5 +116,5 @@
       "scripts": []
     }
   ],
-  "revision": 2
+  "revision": 3
 }
