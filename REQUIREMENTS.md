@@ -1,6 +1,6 @@
 # REQUIREMENTS — Kuro-Controller
 
-Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base Islands V181 experimental, Profundidade V20 e Loader V10. Este documento descreve o comportamento **desejado**, não certifica que o código atual o cumpre. Use exclusivamente em experiências autorizadas.
+Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base Islands V181 experimental, Profundidade V23 experimental e Loader V10. Este documento descreve o comportamento **desejado**, não certifica que o código atual o cumpre. Use exclusivamente em experiências autorizadas.
 
 ## Organização dos projetos — Loader V10 (2026-11-29)
 
@@ -114,3 +114,13 @@ Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base 
 ## 11. Mensagem para novo chat
 
 "Continue meu projeto Kuro-Controller: https://github.com/kurofunways-cpu/Kuro-Controller. Leia REQUIREMENTS.md, README.md, CHANGELOG.md, projects.json e o manifesto da linha relevante no GitHub. Islands está em pausa; o novo projeto é separado. Analise o código completo da versão correta, confira todos os requisitos e preserve as funcionalidades anteriores. Registre novos requisitos permanentes no REQUIREMENTS.md. Não publique alterações até eu pedir."
+
+
+## Islands — Profundidade V21–V23 (experimental)
+
+- **PROF-01 — Centro único:** tamanhos fixos 7×7, 9×9, 11×11, 15×15 e 19×19; em A/B livre reduzir dimensões pares para ímpares, mantendo um bloco central. Preservar limite de 400 células, seleção A/B, reconhecimento de superfícies finas, construção no slot 8 e confirmação de colocação.
+- **PROF-02 — Quebrar área:** botão QUEBRAR ÁREA separado da construção, usando a mesma área A/B e picareta no slot selecionável 1–9 (padrão 9). Revalidar ferramenta, camada, identidade e raio do alvo; não atacar área vizinha, apoio diretamente sob o personagem ou alvo substituído. Confirmar destruição antes de contabilizar.
+- **PROF-03 — Prioridade de proximidade:** medir a distância à superfície do bloco antes de movimentar-se e tentar primeiro o mais próximo; desempatar pela distância ao centro. Se inacessível, tentar outra posição de ataque ou alvo. Recalcular após movimentação e manter caminhada normal em piso real como primeira opção.
+- **PROF-04 — Apoio auxiliar:** se rota terrestre não for segura, usar plataforma local auxiliar na mesma altura da área marcada para tentar chegar ao lado de blocos isolados; verificar contato, margem de queda, obstáculos e corredor, sem TP, sem descida forçada, sem atravessar paredes ou remover o bloco diretamente sob os pés. Preservar o apoio ao pausar; OFF da plataforma C quando parado, X e respawn mantêm limpeza existente. A plataforma auxiliar reaproveita a plataforma manual C (nome KuroDepthManualPlatform); não interfere com o apoio de descida nem entra nos raycasts de blocos. Se não houver acesso seguro, informar e deixar os blocos restantes.
+- V21 e V22 foram arquivadas exatamente como fornecidas; V23 é a nova versão experimental da linha Profundidade em `projects/islands/depth/V23.lua`, com histórico em `projects.json`. V20 preservada. O controlador principal continua V181 TESTE, V40 stable; V182 pendente. Loader V10 permanece inalterado. A seleção manual de Profundidade no catálogo carrega V23; não há autoexecução.
+- Revisão estática: V23 altera apenas fluxo de quebra, prioridade, apoio auxiliar e identificação de versão. Não houve compilação Luau nem teste no Delta. A plataforma exige camada acessível, contato e rota horizontal livre de até 60 studs; não garante alcançar todos os blocos, nem atravessar a geometria do jogo. Testar com piso contínuo e blocos isolados, pausa, X, respawn e mudança de ferramenta.
