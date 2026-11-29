@@ -13,7 +13,7 @@
           "latest": "V184",
           "kind": "versions",
           "path": "projects/islands/loader.lua",
-          "ref": "3cc7511241f636721b52d67a99fbef6b71a21268",
+          "ref": "3c518f59b4ddde8b6fc8bf989635ecb904878efa",
           "manifest": "versions.json",
           "latestArchived": "V184",
           "archivedRef": "4b4399af7cfefa4d95d02603cb8c755147110fdb",
@@ -42,7 +42,7 @@
             "id": "V10",
             "path": "projects/islands/loaders/V10.lua",
             "ref": "8c57f208d46de1abfb28fd3cd3be41421dbd643c",
-            "status": "archived-test"
+            "status": "active-test"
           }
         },
         {
@@ -140,11 +140,11 @@
       "scripts": []
     }
   ],
-  "revision": 7,
+  "revision": 8,
   "loaderArchived": {
     "id": "V12",
     "path": "loaders/V12.lua",
     "ref": "237da01434985cfa38315ae001db87bebcbd8e26",
-    "status": "archived-test"
+    "status": "active-test"
   }
 }
