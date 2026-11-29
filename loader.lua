@@ -1,4 +1,5 @@
--- Kuro Controller | Loader V10 - menu de projetos
+-- Kuro Controller | Loader V11 - consulta de catalogo por commit e alternativas sem cache
+-- Atualizar lista nao reinicia scripts. Selecione a nova versao manualmente.
 -- Use somente em experiencias autorizadas. Leia REQUIREMENTS.md e projects.json.
 -- O gerenciador V9 de Islands permanece intacto; nenhum projeto inicia sozinho.
 local Players=game:GetService("Players")
@@ -13,6 +14,9 @@ if type(gethui)=="function" then local ok,p=pcall(gethui);if ok and p then paren
 if type(env.KuroProjectMenuStop)=="function" then pcall(env.KuroProjectMenuStop) end
 local alive,busy=true,false
 local catalog,selected
+local catalogSource,activeEntry
+local refreshSerial=0
+local API="https://api.github.com/repos/kurofunways-cpu/Kuro-Controller/commits?sha=main&path=projects.json&per_page=1"
 local connections={}
 local function connect(sig,fn) local c=sig:Connect(fn);table.insert(connections,c);return c end
 local gui=Instance.new("ScreenGui")
@@ -37,7 +41,7 @@ local function button(t,x,y,w,h,holder)
  b.BackgroundColor3=Color3.fromRGB(35,31,52);b.TextColor3=Color3.fromRGB(247,244,255);b.Font=Enum.Font.GothamBold;b.TextSize=13;b.TextWrapped=true;b.BorderSizePixel=0
  Instance.new("UICorner",b).CornerRadius=UDim.new(0,8);return b
 end
-local title=label("KURO / PROJETOS V10",10,4,242,30);title.Active=true;title.Font=Enum.Font.GothamBold
+local title=label("KURO / PROJETOS V11",10,4,242,30);title.Active=true;title.Font=Enum.Font.GothamBold
 local x=button("X",260,5,32,28)
 local category=label("SCRIPTS",12,39,276,24)
 local status=label("Escolha um projeto. Nenhum inicia automaticamente.",12,224,276,58)
@@ -112,8 +116,8 @@ local function loadScript(s)
  local ran,problem=pcall(fn)
  local expected=s.kind=="versions" and "KuroVersionManagerStop" or s.kind=="depth" and "KuroDepthTestStop" or "KuroProjectScriptStop"
  if not alive then stopExisting();busy=false;return end
- if ran and type(env[expected])=="function" then say("Aberto: "..s.name)
- else stopExisting();say("Falha ao iniciar: "..tostring(problem or "hook ausente")) end
+ if ran and type(env[expected])=="function" then activeEntry=s;say("Aberto: "..s.name)
+ else activeEntry=nil;stopExisting();say("Falha ao iniciar: "..tostring(problem or "hook ausente")) end
  busy=false
 end
 local function draw()
@@ -130,21 +134,72 @@ local function draw()
   end)
  end
 end
+-- Consulta a API de commits e carrega o JSON pelo SHA imutavel.
+-- Alternativas raw com nonce ajudam quando o executor/CDN mantem cache.
+-- A revisao do catalogo deve subir em toda publicacao futura.
+local function decodeCatalog(url)
+ local ok,d=pcall(function() return Http:JSONDecode(game:HttpGet(url,true)) end)
+ if not ok or type(d)~="table" then return nil end
+ return d
+end
+local function validCatalog(data)
+ if type(data)~="table" or data.schema~=1 or type(data.projects)~="table" then return false end
+ if data.revision~=nil and (type(data.revision)~="number" or data.revision<0 or data.revision%1~=0) then return false end
+ local seen={}
+ for _,p in ipairs(data.projects) do
+  if type(p)~="table" or type(p.id)~="string" or type(p.name)~="string" or type(p.scripts)~="table" or seen[p.id] then return false end
+  seen[p.id]=true
+  local ids={}
+  for _,s in ipairs(p.scripts) do
+   if not validScript(s) or ids[s.id] then return false end
+   ids[s.id]=true
+  end
+ end
+ return #data.projects>0
+end
+local function depthVersion(data)
+ for _,p in ipairs(data.projects) do
+  if p.id=="islands" then
+   for _,s in ipairs(p.scripts) do
+    if s.id=="depth" then return tonumber(tostring(s.latest):match("^V(%d+)$")) or 0 end
+   end
+  end
+ end
+ return 0
+end
+local function compare(a,b)
+ local ar,br=a.revision or 0,b.revision or 0
+ if ar~=br then return ar>br end
+ return depthVersion(a)>depthVersion(b)
+end
 local function refreshCatalog()
  if busy or not alive then return end
- busy=true
- local ok,data=pcall(function() return Http:JSONDecode(game:HttpGet(ROOT.."main/projects.json")) end)
+ busy=true;refreshSerial+=1
+ say("Consultando GitHub...")
+ local nonce=tostring(os.time()).."_"..tostring(math.floor(os.clock()*1000)).."_"..refreshSerial
+ local best,source
+ local function consider(d,label)
+  if validCatalog(d) and (not best or compare(d,best)) then best,source=d,label end
+ end
+ local commits=decodeCatalog(API.."&_kuro="..nonce)
+ local commit=commits and commits[1] and commits[1].sha
+ if type(commit)=="string" and #commit==40 and commit:match("^%x+$") then
+  consider(decodeCatalog(ROOT..commit.."/projects.json"),"Git "..commit:sub(1,7))
+ end
+ if alive then consider(decodeCatalog(ROOT.."main/projects.json?_kuro="..nonce),"raw main") end
+ if alive then consider(decodeCatalog(ROOT.."refs/heads/main/projects.json?_kuro="..nonce),"raw refs") end
  busy=false
  if not alive then return end
- if not ok or type(data)~="table" or data.schema~=1 or type(data.projects)~="table" then say("Falha ao consultar projetos. Tente ATUALIZAR LISTA.");return end
- for _,p in ipairs(data.projects) do
-  if type(p)~="table" or type(p.id)~="string" or type(p.name)~="string" or type(p.scripts)~="table" then say("Catalogo invalido.");return end
-  for _,s in ipairs(p.scripts) do if not validScript(s) then say("Entrada de script invalida.");return end end
- end
+ if not best then say("Consulta falhou. Lista anterior mantida; tente novamente.");return end
+ if catalog and compare(catalog,best) then say("GitHub retornou lista antiga; mantive a mais nova.");return end
  local previous=selected and selected.id
- catalog=data;selected=nil
- for _,p in ipairs(data.projects) do if p.id==previous then selected=p end end
- say("Selecione um projeto ou script.");draw()
+ catalog=best;catalogSource=source;selected=nil
+ for _,p in ipairs(catalog.projects) do if p.id==previous then selected=p end end
+ draw()
+ local message="Catalogo r"..tostring(catalog.revision or 0).." | Islands V"..depthVersion(catalog).." | "..catalogSource
+ if activeEntry then message=message.."\nAberto: "..activeEntry.name..". Selecione a nova versao para trocar."
+ else message=message.."\nSelecione o script para abrir." end
+ say(message)
 end
 connect(back.Activated,function() if not busy then selected=nil;draw();say("Escolha um projeto.") end end)
 connect(refresh.Activated,function() task.spawn(refreshCatalog) end)
