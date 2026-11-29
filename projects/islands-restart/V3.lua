@@ -1,0 +1,441 @@
+-- Islands Recomeço | V3 | HUD minimalista, inventário por eventos e modo manual
+-- Use somente em experiências nas quais você tem autorização.
+-- Primeiro teste: uma árvore marcada, sem deslocamento automático.
+local Players=game:GetService("Players")
+local UIS=game:GetService("UserInputService")
+local Run=game:GetService("RunService")
+local W=workspace
+local me=Players.LocalPlayer
+local mouse=me:GetMouse()
+local vim
+pcall(function() vim=game:GetService("VirtualInputManager") end)
+local env=type(getgenv)=="function" and getgenv() or _G
+if type(env.IslandsRestartStop)=="function" then pcall(env.IslandsRestartStop) end
+local gui=Instance.new("ScreenGui")
+gui.Name="IslandsRestartV3";gui.ResetOnSpawn=false
+gui.Parent=me:WaitForChild("PlayerGui")
+local panel=Instance.new("Frame",gui)
+panel.Size=UDim2.fromOffset(272,288)
+panel.Position=UDim2.new(0,12,0.2,0)
+panel.BackgroundColor3=Color3.fromRGB(25,25,25)
+panel.BorderSizePixel=0
+Instance.new("UICorner",panel).CornerRadius=UDim.new(0,12)
+local outline=Instance.new("UIStroke",panel);outline.Color=Color3.fromRGB(49,49,49);outline.Thickness=1
+local scale=Instance.new("UIScale",panel)
+local function label(parent,t,x,y,w,h)
+ local l=Instance.new("TextLabel",parent)
+ l.Position=UDim2.fromOffset(x,y);l.Size=UDim2.fromOffset(w,h)
+ l.BackgroundTransparency=1;l.TextColor3=Color3.fromRGB(235,235,235)
+ l.Font=Enum.Font.Gotham;l.TextSize=12;l.TextWrapped=true;l.Text=t
+ return l
+end
+local function button(parent,t,x,y,w,h)
+ local b=Instance.new("TextButton",parent)
+ b.Position=UDim2.fromOffset(x,y);b.Size=UDim2.fromOffset(w,h)
+ b.BackgroundColor3=Color3.fromRGB(43,43,43);b.BorderSizePixel=0;b.AutoButtonColor=true
+ b.TextColor3=Color3.fromRGB(245,245,245);b.TextSize=12;b.Font=Enum.Font.GothamMedium;b.Text=t
+ b.TextTruncate=Enum.TextTruncate.AtEnd;Instance.new("UICorner",b).CornerRadius=UDim.new(0,7)
+ return b
+end
+local title=label(panel,"Islands",14,0,123,38)
+title.TextXAlignment=Enum.TextXAlignment.Left;title.Font=Enum.Font.GothamBold;title.TextSize=16;title.Active=true
+local version=label(panel,"V3",139,0,37,38);version.TextColor3=Color3.fromRGB(145,145,145);version.TextSize=10
+local mini=button(panel,"−",192,7,31,25)
+local close=button(panel,"×",231,7,31,25);close.TextSize=18
+mini.BackgroundTransparency=1;close.BackgroundTransparency=1
+local body=Instance.new("Frame",panel)
+body.Position=UDim2.fromOffset(0,38);body.Size=UDim2.fromOffset(272,214);body.BackgroundTransparency=1
+local function divider(y)
+ local d=Instance.new("Frame",body);d.Position=UDim2.fromOffset(14,y);d.Size=UDim2.fromOffset(244,1)
+ d.BackgroundColor3=Color3.fromRGB(51,51,51);d.BorderSizePixel=0
+end
+divider(0)
+local mark=button(body,"Marcar árvore e base",12,9,248,29)
+local target=label(body,"Nenhum alvo marcado",14,40,244,18)
+target.TextXAlignment=Enum.TextXAlignment.Left;target.TextTruncate=Enum.TextTruncate.AtEnd;target.TextWrapped=false;target.TextSize=10;target.TextColor3=Color3.fromRGB(160,160,160)
+local function selector(y,caption)
+ local l=label(body,caption,14,y,60,26);l.TextXAlignment=Enum.TextXAlignment.Left;l.TextColor3=Color3.fromRGB(194,194,194);l.TextSize=11
+ local b=button(body,"Selecionar  ▾",78,y,182,26);b.TextSize=11
+ return b
+end
+local breakTool=selector(61,"Quebra")
+local blockTool=selector(91,"Bloco")
+local seedTool=selector(121,"Muda")
+local autoButton=button(body,"Auto: ON",12,153,81,23);autoButton.TextSize=10
+local refresh=button(body,"Atualizar",98,153,76,23);refresh.TextSize=10
+local inventoryCount=label(body,"0 itens",179,153,80,23);inventoryCount.TextSize=10;inventoryCount.TextColor3=Color3.fromRGB(165,165,165);inventoryCount.TextXAlignment=Enum.TextXAlignment.Right
+local start=button(body,"INICIAR",12,181,248,30)
+start.BackgroundColor3=Color3.fromRGB(235,235,235);start.TextColor3=Color3.fromRGB(25,25,25)
+local status=label(panel,"Marque a árvore e a base.",14,252,244,36)
+status.TextSize=10;status.TextColor3=Color3.fromRGB(190,190,190);status.TextXAlignment=Enum.TextXAlignment.Left
+local picker=Instance.new("Frame",body);picker.Position=UDim2.fromOffset(10,6);picker.Size=UDim2.fromOffset(252,171)
+picker.BackgroundColor3=Color3.fromRGB(35,35,35);picker.BorderSizePixel=0;picker.Visible=false;picker.ZIndex=10;picker.Active=true
+Instance.new("UICorner",picker).CornerRadius=UDim.new(0,8)
+local ps=Instance.new("UIStroke",picker);ps.Color=Color3.fromRGB(70,70,70);ps.Thickness=1
+local pickerTitle=label(picker,"Itens",9,0,201,30);pickerTitle.ZIndex=11;pickerTitle.TextXAlignment=Enum.TextXAlignment.Left;pickerTitle.Font=Enum.Font.GothamMedium
+local back=button(picker,"×",218,4,28,23);back.ZIndex=11
+local list=Instance.new("ScrollingFrame",picker);list.Position=UDim2.fromOffset(6,33);list.Size=UDim2.fromOffset(240,132)
+list.BackgroundTransparency=1;list.BorderSizePixel=0;list.ScrollBarThickness=3;list.CanvasSize=UDim2.new();list.AutomaticCanvasSize=Enum.AutomaticSize.Y;list.ZIndex=11
+local layout=Instance.new("UIListLayout",list);layout.Padding=UDim.new(0,3);layout.SortOrder=Enum.SortOrder.LayoutOrder
+local alive,busy,active,collapsed=true,false,false,false
+local generation,selection=0,0
+local links={}
+local tree,base,baseOwner
+local saved,held
+local choices={}
+local pickerLinks={}
+local role=nil
+local function connect(sig,fn)
+ local c=sig:Connect(fn);table.insert(links,c);return c
+end
+local function say(t) if alive then status.Text=t end end
+-- A peça clicada é a identidade. Nunca agrupar pelo Model pai:
+-- o Model pode conter o tronco, a base e outros blocos.
+local function owner(part) return part end
+local function toolNames()
+ local result,seen={},{}
+ for _,container in ipairs({me.Character or false,me:FindFirstChildOfClass("Backpack") or false}) do
+  if container then for _,obj in ipairs(container:GetChildren()) do
+   if obj:IsA("Tool") and not seen[obj.Name] then seen[obj.Name]=true;result[#result+1]=obj.Name end
+  end end
+ end
+ table.sort(result,function(a,b) return a:lower()<b:lower() end)
+ return result
+end
+local selectors={breakTool,blockTool,seedTool}
+local inventoryNames,inventorySet={},{}
+local autoInventory=true
+local inventoryLinks,renameLinks={},{}
+local queued=false
+local function clearPicker()
+ for _,link in ipairs(pickerLinks) do link:Disconnect() end;table.clear(pickerLinks)
+ for _,child in ipairs(list:GetChildren()) do if child:IsA("TextButton") or child:IsA("TextLabel") then child:Destroy() end end
+end
+local function hidePicker() picker.Visible=false;role=nil;clearPicker() end
+local function paintChoices()
+ for i,b in ipairs(selectors) do
+  local name=choices[i]
+  b.Text=name and (name..(inventorySet[name] and "  ▾" or "  (ausente)")) or "Selecionar  ▾"
+  b.TextColor3=Color3.fromRGB(name and not inventorySet[name] and 160 or 245,name and not inventorySet[name] and 160 or 245,name and not inventorySet[name] and 160 or 245)
+ end
+end
+local function drawPicker()
+ if not picker.Visible or not role then return end
+ local index=role
+ local oldScroll=list.CanvasPosition
+ clearPicker()
+ if #inventoryNames==0 then
+  local l=label(list,"Nenhum item disponível.",0,0,230,28);l.ZIndex=12
+ end
+ for i,name in ipairs(inventoryNames) do
+  local b=button(list,name,0,0,230,28);b.LayoutOrder=i;b.ZIndex=12
+  if choices[index]==name then b.BackgroundColor3=Color3.fromRGB(76,76,76) end
+  table.insert(pickerLinks,b.Activated:Connect(function()
+   if busy or role~=index or not inventorySet[name] then return end
+   choices[index]=name;paintChoices();hidePicker()
+  end))
+ end
+ list.CanvasPosition=oldScroll
+end
+local function refreshInventory(force)
+ if not alive then return end
+ local names=toolNames()
+ local changed=#names~=#inventoryNames
+ if not changed then for i,name in ipairs(names) do if name~=inventoryNames[i] then changed=true;break end end end
+ inventoryNames=names;inventorySet={}
+ for _,name in ipairs(names) do inventorySet[name]=true end
+ inventoryCount.Text=tostring(#names).." tipos"
+ paintChoices()
+ if changed or force then drawPicker() end
+end
+local function scheduleInventory()
+ if not alive or not autoInventory or queued then return end
+ queued=true
+ task.delay(0.18,function()
+  queued=false
+  if alive and autoInventory then refreshInventory(false) end
+ end)
+end
+local function clearWatchers()
+ for _,link in ipairs(inventoryLinks) do link:Disconnect() end;table.clear(inventoryLinks)
+ for _,link in pairs(renameLinks) do link:Disconnect() end;table.clear(renameLinks)
+end
+local function bindInventory()
+ clearWatchers()
+ if not alive or not autoInventory then return end
+ local function watchTool(obj)
+  if obj:IsA("Tool") and not renameLinks[obj] then
+   renameLinks[obj]=obj:GetPropertyChangedSignal("Name"):Connect(scheduleInventory)
+  end
+ end
+ for _,container in ipairs({me.Character or false,me:FindFirstChildOfClass("Backpack") or false}) do
+  if container then
+   for _,obj in ipairs(container:GetChildren()) do watchTool(obj) end
+   inventoryLinks[#inventoryLinks+1]=container.ChildAdded:Connect(function(obj)
+    if obj:IsA("Tool") then watchTool(obj);scheduleInventory() end
+   end)
+   inventoryLinks[#inventoryLinks+1]=container.ChildRemoved:Connect(function(obj)
+    local conn=renameLinks[obj];if conn then conn:Disconnect();renameLinks[obj]=nil end
+    if obj:IsA("Tool") then scheduleInventory() end
+   end)
+  end
+ end
+end
+local function inventoryChangedContainer()
+ if alive and autoInventory then bindInventory();scheduleInventory() end
+end
+connect(me.CharacterAdded,inventoryChangedContainer)
+connect(me.ChildAdded,function(obj) if obj:IsA("Backpack") then inventoryChangedContainer() end end)
+connect(me.ChildRemoved,function(obj) if obj:IsA("Backpack") then inventoryChangedContainer() end end)
+connect(autoButton.Activated,function()
+ autoInventory=not autoInventory
+ autoButton.Text=autoInventory and "Auto: ON" or "Auto: OFF"
+ if autoInventory then bindInventory();refreshInventory(true) else clearWatchers() end
+end)
+connect(refresh.Activated,function() refreshInventory(true) end)
+local function openPicker(index)
+ if busy then return end
+ selection=0;role=index;picker.Visible=true;list.CanvasPosition=Vector2.zero
+ pickerTitle.Text=({"Item de quebra","Bloco para repor","Muda para plantar"})[index]
+ if autoInventory then refreshInventory(true) else drawPicker() end
+end
+for i,b in ipairs(selectors) do local index=i;connect(b.Activated,function() openPicker(index) end) end
+connect(back.Activated,hidePicker)
+bindInventory();refreshInventory(false)
+local function clamp()
+ local cam=W.CurrentCamera;if not cam then return end
+ local v=cam.ViewportSize;local h=panel.Size.Y.Offset
+ scale.Scale=math.min(1,v.X/272,v.Y/h)
+ local p=panel.Position
+ local x=p.X.Scale*v.X+p.X.Offset;local y=p.Y.Scale*v.Y+p.Y.Offset
+ panel.Position=UDim2.fromOffset(math.clamp(x,0,math.max(0,v.X-272*scale.Scale)),math.clamp(y,0,math.max(0,v.Y-h*scale.Scale)))
+end
+local drag,dragOrigin,panelOrigin
+connect(title.InputBegan,function(i)
+ if i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1 then drag=i;dragOrigin=i.Position;panelOrigin=panel.AbsolutePosition end
+end)
+connect(UIS.InputChanged,function(i)
+ if drag and (i==drag or (drag.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement)) then
+  local d=i.Position-dragOrigin;panel.Position=UDim2.fromOffset(panelOrigin.X+d.X,panelOrigin.Y+d.Y);clamp()
+ end
+end)
+connect(UIS.InputEnded,function(i) if i==drag then drag=nil end end)
+connect(gui:GetPropertyChangedSignal("AbsoluteSize"),clamp)
+task.defer(function() if alive then clamp() end end)
+local function exists(obj) return obj and obj:IsDescendantOf(W) end
+local function belongs(p,obj) return p and obj and (p==obj or p:IsDescendantOf(obj)) end
+local function localCharacter()
+ local c=me.Character
+ local h=c and c:FindFirstChildOfClass("Humanoid")
+ local r=c and c:FindFirstChild("HumanoidRootPart")
+ if h and h.Health>0 and r then return c,h,r end
+end
+local function valid(t,c) return alive and active and generation==t and me.Character==c and localCharacter()~=nil end
+local function release()
+ local p=held;held=nil
+ if p and vim then pcall(function() vim:SendMouseButtonEvent(p.x,p.y,0,false,game,0) end) end
+end
+local function stop()
+ active=false;generation+=1;selection=0;release()
+ if alive then start.Text="INICIAR" end
+end
+local function ray(origin,direction,c,ignore)
+ local q=RaycastParams.new();q.FilterType=Enum.RaycastFilterType.Exclude
+ q.FilterDescendantsInstances=ignore and {c,ignore} or {c};q.IgnoreWater=true
+ return W:Raycast(origin,direction,q)
+end
+local function nearby(pos,size,c)
+ local q=OverlapParams.new();q.FilterType=Enum.RaycastFilterType.Exclude;q.FilterDescendantsInstances={c}
+ return W:GetPartBoundsInBox(CFrame.new(pos),size,q)
+end
+local function onBase(p)
+ local q=base.CFrame:PointToObjectSpace(p)
+ return math.abs(q.X)<=base.Size.X/2+0.8 and math.abs(q.Z)<=base.Size.Z/2+0.8
+  and q.Y>=base.Size.Y/2-1 and q.Y<=base.Size.Y/2+18
+end
+connect(mark.Activated,function()
+ if busy then return end
+ hidePicker();tree=nil;base=nil;baseOwner=nil;saved=nil
+ target.Text="Nenhum alvo marcado"
+ selection=1;say("Clique no tronco da árvore (sem ferramenta).")
+end)
+connect(UIS.InputBegan,function(i,processed)
+ if not alive or busy or picker.Visible or selection==0 or processed then return end
+ if i.UserInputType~=Enum.UserInputType.MouseButton1 and i.UserInputType~=Enum.UserInputType.Touch then return end
+ local c,h,r=localCharacter();local cam=W.CurrentCamera
+ if not c or not cam then return end
+ local pos=i.UserInputType==Enum.UserInputType.Touch and i.Position or UIS:GetMouseLocation()
+ local cr=cam:ScreenPointToRay(pos.X,pos.Y)
+ local hit=ray(cr.Origin,cr.Direction*30,c)
+ local part=hit and hit.Instance
+ if not part or not part:IsA("BasePart") or (hit.Position-r.Position).Magnitude>9 then say("Aproxime-se do alvo.");return end
+ if selection==1 then
+  tree=part;saved={trunk=part,treeName=part.Name,treeParentName=part.Parent and part.Parent.Name}
+  target.Text="Árvore: "..part.Name.."   |   Base: —"
+  selection=2;say("Clique no bloco diretamente abaixo.")
+ else
+  if not exists(tree) or part==tree then say("Escolha outra peça, abaixo do tronco.");return end
+  base=part;baseOwner=part
+  if not onBase(saved.trunk.Position) then base=nil;baseOwner=nil;say("Bloco não está sob o tronco.");return end
+  if math.abs(part.CFrame.UpVector.Y)<0.99 then base=nil;baseOwner=nil;say("Escolha um bloco horizontal.");return end
+  saved.cf=part.CFrame;saved.size=part.Size;saved.name=part.Name;saved.ownerName=part.Name
+  target.Text="Árvore: "..tree.Name.."   |   Base: "..part.Name
+  selection=0;say("Marcação concluída. Selecione as ferramentas.")
+ end
+end)
+local function equipped(c) return c:FindFirstChildOfClass("Tool") end
+local function equipExact(t,c,h,name)
+ if not valid(t,c) then return nil end
+ local e=equipped(c)
+ if e and e.Name==name then return e end
+ local bag=me:FindFirstChildOfClass("Backpack")
+ local found=bag and bag:FindFirstChild(name)
+ if not found or not found:IsA("Tool") then return nil end
+ pcall(function() h:EquipTool(found) end)
+ local deadline=os.clock()+1.2
+ repeat
+  if not valid(t,c) then return nil end
+  if equipped(c)==found then return found end
+  Run.Heartbeat:Wait()
+ until os.clock()>=deadline
+ return nil
+end
+local function click(t,c,r,point,obj,tool)
+ if not valid(t,c) or equipped(c)~=tool or not vim or (point-r.Position).Magnitude>7 then return false end
+ local cam=W.CurrentCamera;if not cam then return false end
+ local p,visible=cam:WorldToScreenPoint(point)
+ if not visible or p.Z<=0 then return false end
+ local x,y=math.floor(p.X+0.5),math.floor(p.Y+0.5)
+ local pp,ps=panel.AbsolutePosition,panel.AbsoluteSize
+ if x>=pp.X and x<=pp.X+ps.X and y>=pp.Y and y<=pp.Y+ps.Y then return false end
+ local cr=cam:ScreenPointToRay(x,y)
+ local hit=ray(cr.Origin,cr.Direction*((point-cr.Origin).Magnitude+0.6),c)
+ if not hit or not belongs(hit.Instance,obj) then return false end
+ if not pcall(function() vim:SendMouseMoveEvent(x,y,game) end) then return false end
+ Run.RenderStepped:Wait()
+ if not valid(t,c) or equipped(c)~=tool or not exists(obj) then return false end
+ if not belongs(mouse.Target,obj) then return false end
+ held={x=x,y=y}
+ local ok=pcall(function() vim:SendMouseButtonEvent(x,y,0,true,game,0) end)
+ local deadline=os.clock()+0.15
+ repeat Run.Heartbeat:Wait() until not valid(t,c) or os.clock()>=deadline
+ release()
+ return ok and valid(t,c)
+end
+local function visibleFace(part,c,r)
+ local cam=W.CurrentCamera;if not cam then return nil end
+ for _,axis in ipairs({Vector3.xAxis,-Vector3.xAxis,Vector3.zAxis,-Vector3.zAxis,Vector3.yAxis}) do
+  local p=part.CFrame:PointToWorldSpace(Vector3.new(axis.X*part.Size.X/2,axis.Y*part.Size.Y/2,axis.Z*part.Size.Z/2))
+  local v=p-cam.CFrame.Position
+  if v.Magnitude>0.01 and (p-r.Position).Magnitude<=7 then
+   local hit=ray(cam.CFrame.Position,v.Unit*(v.Magnitude+0.3),c)
+   if hit and hit.Instance==part then return hit.Position end
+  end
+ end
+end
+local function restored(c)
+ for _,p in ipairs(nearby(saved.cf.Position,saved.size*0.7,c)) do
+  if p~=base and p.Name==saved.name and owner(p).Name==saved.ownerName
+   and (p.Position-saved.cf.Position).Magnitude<0.3 and (p.Size-saved.size).Magnitude<0.3 then return p end
+ end
+end
+local function supportFace(c,r)
+ local cf,size=saved.cf,saved.size
+ for _,d in ipairs({Vector3.xAxis,-Vector3.xAxis,Vector3.zAxis,-Vector3.zAxis,-Vector3.yAxis}) do
+  local edge=cf:PointToWorldSpace(Vector3.new(d.X*size.X/2,d.Y*size.Y/2,d.Z*size.Z/2))
+  local n=cf:VectorToWorldSpace(d)
+  local hit=ray(edge-n*0.12,n*0.7,c,base)
+  if hit and hit.Instance:IsA("BasePart") and hit.Normal:Dot(-n)>0.9 and (hit.Position-r.Position).Magnitude<=7 then
+   return hit.Position,hit.Instance
+  end
+ end
+end
+local function waitFor(t,c,seconds,fn)
+ local deadline=os.clock()+seconds
+ repeat
+  if not valid(t,c) then return nil end
+  local result=fn();if result then return result end
+  Run.Heartbeat:Wait()
+ until os.clock()>=deadline
+end
+local function execute(t,c,h,r,pickName,blockToolName,saplingToolName)
+ if not exists(tree) or not exists(base) then return "Marque novamente." end
+ local pick=equipExact(t,c,h,pickName)
+ if not pick then return "Ferramenta de quebra indisponível." end
+ if pick.Name==blockToolName or pick.Name==saplingToolName then return "Equipe a ferramenta de quebra correta." end
+ if not vim then return "Entrada automática indisponível." end
+ local foot=r.Position.Y-h.HipHeight-r.Size.Y/2
+ local fp=ray(r.Position,Vector3.new(0,-(h.HipHeight+r.Size.Y/2+1),0),c)
+ if fp and belongs(fp.Instance,baseOwner) then return "Saia de cima do bloco marcado." end
+ if math.abs(foot-saved.cf.Position.Y)>8 or (r.Position-saved.cf.Position).Magnitude>7 then return "Aproxime-se do bloco." end
+ -- Confirma uma face de reposição antes de iniciar a quebra.
+ local supportPoint,support=supportFace(c,r)
+ if not supportPoint then return "Sem bloco vizinho para reposição." end
+ say("1/3 | Quebrando a base...")
+ local deadline=os.clock()+15
+ while valid(t,c) and exists(base) and os.clock()<deadline do
+  if equipped(c)~=pick then return "Ferramenta mudou. Pare e confira." end
+  local point=visibleFace(base,c,r)
+  if not point or not click(t,c,r,point,base,pick) then return "Base sem mira segura. Confira o bloco." end
+  task.wait(0.12)
+ end
+ if not valid(t,c) then return "Parado. Confira o local." end
+ if exists(base) then return "Quebra não confirmada." end
+ if not waitFor(t,c,4,function() return not exists(tree) end) then return "Base removida; árvore não confirmou. Reponha manualmente." end
+ say("2/3 | Repondo o bloco...")
+ local blockTool=waitFor(t,c,4,function() return equipExact(t,c,h,blockToolName) end)
+ if not blockTool then return "Base removida; bloco não encontrado. Reponha manualmente." end
+ if not exists(support) then return "Apoio vizinho mudou. Reponha manualmente." end
+ if not click(t,c,r,supportPoint,support,blockTool) then return "Base removida; reposição não enviada. Confira." end
+ local newBase=waitFor(t,c,5,function() return restored(c) end)
+ if not newBase then return "Reposição não confirmada. Não vou repetir o clique." end
+ say("3/3 | Plantando a muda...")
+ local seed=waitFor(t,c,4,function() return equipExact(t,c,h,saplingToolName) end)
+ if not seed then return "Bloco reposto; muda não encontrada." end
+ local top=newBase.CFrame:PointToWorldSpace(Vector3.new(0,newBase.Size.Y/2,0))
+ local before={}
+ for _,p in ipairs(nearby(top+Vector3.new(0,2,0),Vector3.new(saved.size.X,4,saved.size.Z),c)) do before[p]=true end
+ if not click(t,c,r,top,newBase,seed) then return "Bloco reposto; plantio não enviado." end
+ local plant=waitFor(t,c,5,function()
+  for _,p in ipairs(nearby(top+Vector3.new(0,2,0),Vector3.new(saved.size.X,4,saved.size.Z),c)) do
+   if not before[p] and p~=newBase then
+    local obj=owner(p)
+    if obj.Name==saved.treeName or obj.Name==saplingToolName or (obj.Parent and obj.Parent.Name==saplingToolName) then return obj end
+   end
+  end
+ end)
+ if plant then return "Ciclo concluído. Marque outra árvore." end
+ return "Plantio enviado; muda não confirmada. Confira."
+end
+connect(start.Activated,function()
+ if active then stop();say("Parado. Confira o local.");return end
+ if busy then return end
+ if not tree or not base or not saved or selection~=0 then say("Marque árvore e base primeiro.");return end
+ local k,b,s=choices[1],choices[2],choices[3]
+ if not k or not b or not s or b==s or k==b or k==s then say("Escolha o item de quebra, bloco e muda.");return end
+ hidePicker()
+ local c,h,r=localCharacter();if not c then return end
+ generation+=1;local t=generation
+ active=true;busy=true;start.Text="PARAR"
+ task.spawn(function()
+  local ok,result=pcall(execute,t,c,h,r,k,b,s)
+  release();busy=false
+  if generation==t and alive then
+   stop();say(ok and tostring(result) or "Erro: "..tostring(result))
+  end
+ end)
+end)
+connect(mini.Activated,function()
+ collapsed=not collapsed;body.Visible=not collapsed
+ hidePicker();status.Visible=not collapsed;panel.Size=UDim2.fromOffset(272,collapsed and 38 or 288);mini.Text=collapsed and "+" or "−";clamp()
+end)
+local function destroy()
+ if not alive then return end
+ stop();alive=false;hidePicker();clearWatchers()
+ for _,c in ipairs(links) do c:Disconnect() end
+ gui:Destroy()
+ if env.IslandsRestartStop==destroy then env.IslandsRestartStop=nil end
+end
+env.IslandsRestartStop=destroy
+connect(close.Activated,destroy)
+connect(me.CharacterRemoving,function() stop();say("Personagem mudou. Marque novamente.") tree=nil;base=nil;saved=nil;target.Text="Árvore: —   |   Base: —" end)
