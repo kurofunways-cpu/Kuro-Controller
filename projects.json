@@ -15,9 +15,9 @@
           "path": "projects/islands/loader.lua",
           "ref": "3cc7511241f636721b52d67a99fbef6b71a21268",
           "manifest": "versions.json",
-          "latestArchived": "V183",
-          "archivedRef": "9fcdc2d4b674ef068a40fab48597f3a996a76b31",
-          "archivedPath": "versions/V183.lua",
+          "latestArchived": "V184",
+          "archivedRef": "4b4399af7cfefa4d95d02603cb8c755147110fdb",
+          "archivedPath": "versions/V184.lua",
           "archivedHistory": [
             {
               "id": "V182",
@@ -30,8 +30,20 @@
               "path": "versions/V183.lua",
               "ref": "9fcdc2d4b674ef068a40fab48597f3a996a76b31",
               "status": "archived-test"
+            },
+            {
+              "id": "V184",
+              "path": "versions/V184.lua",
+              "ref": "4b4399af7cfefa4d95d02603cb8c755147110fdb",
+              "status": "archived-test"
             }
-          ]
+          ],
+          "managerArchived": {
+            "id": "V10",
+            "path": "projects/islands/loaders/V10.lua",
+            "ref": "8c57f208d46de1abfb28fd3cd3be41421dbd643c",
+            "status": "archived-test"
+          }
         },
         {
           "id": "depth",
@@ -108,10 +120,16 @@
               "path": "projects/islands/depth/V31.lua",
               "ref": "1dfa0db4b30201c7c47b9233df8083d1af97cad5",
               "status": "archived-test"
+            },
+            {
+              "id": "V32",
+              "path": "projects/islands/depth/V32.lua",
+              "ref": "b8b5f98bdcc542909dd8dd56b9d2ecf3938ddb10",
+              "status": "archived-test"
             }
           ],
-          "latestArchived": "V31",
-          "archivedRef": "1dfa0db4b30201c7c47b9233df8083d1af97cad5"
+          "latestArchived": "V32",
+          "archivedRef": "b8b5f98bdcc542909dd8dd56b9d2ecf3938ddb10"
         }
       ]
     },
@@ -122,5 +140,11 @@
       "scripts": []
     }
   ],
-  "revision": 4
+  "revision": 5,
+  "loaderArchived": {
+    "id": "V12",
+    "path": "loaders/V12.lua",
+    "ref": "237da01434985cfa38315ae001db87bebcbd8e26",
+    "status": "archived-test"
+  }
 }
