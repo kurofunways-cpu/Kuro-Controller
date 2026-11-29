@@ -3,6 +3,12 @@
   "stable": "V40",
   "versions": [
     {
+      "id": "V181",
+      "channel": "test",
+      "ref": "c03125bc568ef72b935650721d7b10de42893f92",
+      "note": "BLOCOS: seleção vertical, aproveitamento da faixa segura e troca de alvo após falha"
+    },
+    {
       "id": "V180",
       "channel": "test",
       "ref": "26e076b80469995fdda49e71c6527925fc125601",
