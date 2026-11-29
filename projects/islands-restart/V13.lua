@@ -410,7 +410,16 @@ local function hudContains(x,y)
  local pp,ps=panel.AbsolutePosition,panel.AbsoluteSize
  local offset=gui.IgnoreGuiInset and Vector2.zero or inset
  local px,py=x-offset.X,y-offset.Y
- return px>=pp.X and px<=pp.X+ps.X and py>=pp.Y and py<=pp.Y+ps.Y
+ if px>=pp.X and px<=pp.X+ps.X and py>=pp.Y and py<=pp.Y+ps.Y then return true end
+ local loader=gui.Parent and gui.Parent:FindFirstChild("IslandsLoaderPanel")
+ local frame=loader and loader:FindFirstChildOfClass("Frame")
+ if frame and frame.Visible then
+  local off=loader.IgnoreGuiInset and Vector2.zero or inset
+  local p,sz=frame.AbsolutePosition,frame.AbsoluteSize
+  local lx,ly=x-off.X,y-off.Y
+  if lx>=p.X and lx<=p.X+sz.X and ly>=p.Y and ly<=p.Y+sz.Y then return true end
+ end
+ return false
 end
 local function hitFromCamera(cam,point,obj,c,normal)
  local screen,visible=cam:WorldToViewportPoint(point)
