@@ -18,11 +18,33 @@
         },
         {
           "id": "depth",
-          "name": "Profundidade V20",
-          "latest": "V20",
+          "name": "Profundidade V23",
+          "latest": "V23",
           "kind": "depth",
-          "path": "projects/islands/depth/V20.lua",
-          "ref": "7d6700078350164279b6c4eb74bb4964ff192eec"
+          "path": "projects/islands/depth/V23.lua",
+          "ref": "ff595f5ec51ff8d832288abfe55fa095180f14ac",
+          "history": [
+            {
+              "id": "V20",
+              "path": "projects/islands/depth/V20.lua",
+              "ref": "7d6700078350164279b6c4eb74bb4964ff192eec"
+            },
+            {
+              "id": "V21",
+              "path": "projects/islands/depth/V21.lua",
+              "ref": "9392cd89575c59fcc023acd846c29a0eeea54659"
+            },
+            {
+              "id": "V22",
+              "path": "projects/islands/depth/V22.lua",
+              "ref": "5ed26b966aac828a49dd88ba8c2613043b4127a2"
+            },
+            {
+              "id": "V23",
+              "path": "projects/islands/depth/V23.lua",
+              "ref": "ff595f5ec51ff8d832288abfe55fa095180f14ac"
+            }
+          ]
         }
       ]
     },
