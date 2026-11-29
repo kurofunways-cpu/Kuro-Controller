@@ -1,6 +1,6 @@
 # REQUIREMENTS — Kuro-Controller
 
-Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base V180 experimental e Loader V9. Este documento descreve o comportamento **desejado**, não certifica que o código atual o cumpre. Use exclusivamente em experiências autorizadas.
+Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base V181 experimental e Loader V9. Este documento descreve o comportamento **desejado**, não certifica que o código atual o cumpre. Use exclusivamente em experiências autorizadas.
 
 ## 1. Continuidade entre chats e versões
 
@@ -44,6 +44,10 @@ Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base 
 - **BLO-01 — Descida rápida e segura:** acelerar plataforma em descidas profundas, com redução de velocidade se o personagem perder contato. Não soltar apoio para piso distante nem descer abaixo da margem segura; não contornar respawn.
 - **BLO-02 — Apoios protegidos:** não quebrar o bloco que sustenta o personagem nem os blocos efetivamente identificados como apoios da descida. Revalidar apoio antes e durante ataque; manter seleção e contagens do HUD. Proteção por peças observadas é conservadora e pode excluir blocos válidos; não presumir autoria sem metadados.
 
+- **BLO-03 — Profundidade útil:** procurar posições de ataque válidas dentro da faixa segura; não descartar um bloco só porque a posição inferior ideal fica fora dela. Manter a margem conservadora atual até evidência específica do mapa. Não contornar retorno ao spawn, criar TP ou forçar descida sem apoio.
+- **BLO-04 — Seleção vertical e recuperação:** considerar blocos selecionados acima e abaixo, priorizar alvos imediatamente acessíveis, tentar outra face/rota segura e liberar temporariamente alvos inacessíveis. Manter ON durante espera recuperável; se todos forem protegidos, inacessíveis ou estiverem em espera, informar sem forçar movimento.
+- **BLO-05 — Diagnóstico:** indicar quantidades acima/abaixo, protegidos, em espera e Y dos pés quando não houver alvo elegível.
+
 ### Limite de profundidade observado
 
 - Teste independente de profundidade V10 (28/11/2026): captura do HUD mostra Y atual do personagem = -97,3, menor Y registrado = -91,1 (contador aparentemente não atualizado durante pausa), menor bloco Y = -90,0 e FallenPartsDestroyHeight = -500. Usuário relata retorno ao spawn ao descer um pouco mais. Portanto, o limite prático observado do mapa é próximo de Y=-100, não -500; valor exato e mecanismo não confirmados. Para rotas inferiores e plataforma, adotar provisoriamente margem conservadora com Y do personagem >= -90 neste mapa, verificar também altura dos pés/plataforma e interromper descida antes de ultrapassar o limite; não tratar esse valor como universal. Não tentar contornar o retorno ao spawn.
@@ -75,7 +79,7 @@ Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base 
 - Preservar versões publicadas, criar novo versions/Vn.lua, registrar SHA completo no manifesto, canal test, atualizar README, CHANGELOG e este arquivo quando necessário; verificar conteúdo no GitHub antes de anunciar. V40 continua stable até aprovação.
 - Revisar alterações antes de Auto Reload; código remoto requer confiança no manifesto. Mudanças executáveis no loader exigem reexecução; edição de comentários/documentação não exige.
 
-## 9. Pendências conhecidas — V180 (não confirmadas como corrigidas)
+## 9. Pendências conhecidas — V181 (não confirmadas como corrigidas)
 
 - Relato atual: personagem voltou a ficar parado esperando minérios. A função de patrulha da V177 é igual à V176; ainda existe caminho de parada quando nenhum trecho seguro é localizado, e planejamento local interrompe movimento. PED-01 e PED-02 exigem revisão; causa exata em jogo não confirmada.
 - Relato do usuário na V177: terceira pessoa ativada, porém a câmera não se orientava diretamente para o minério. V178 tenta corrigir com controle temporário Scriptable, foco e orientação no alvo. Teste em jogo pendente; a seleção inicial ainda testa visada da cabeça. Verificar PED-03/04/05, liberação de câmera e desempenho.
@@ -83,12 +87,15 @@ Fonte central dos requisitos permanentes do projeto. Revisão: 2026-11-28, base 
 - Relato na V178 em BLOCOS: descida lenta, tentativa de quebrar blocos usados como apoio e aparente contato com void. V179 aplica descida nominal até 24 studs/s, guarda de apoios e limite conservador da plataforma em -90; confirmar em jogo. Como o PlaceId específico não foi registrado, a margem vale provisoriamente para BLOCOS em todos os mapas até identificação confiável.
 - V178 e V179 não foram validadas integralmente no Delta. Usuário relata V179 sem movimento, V178 ainda caminha mas apresenta problema de void. V180 restaura ajuste de piso da V178 e restringe proteção aos apoios físicos observados, removendo bloqueio de colunas inteiras. Confirmar movimento, descida e reload no jogo; causa exata da regressão não comprovada. O relato de V177 confirma terceira pessoa, não alinhamento da câmera. Não afirmar que testes em jogo foram feitos. Registre novas evidências e marque pendências resolvidas somente com indicação clara da verificação realizada.
 
+- Relato V180: personagem parado no meio, com blocos acima e abaixo, descida aparentemente interrompida cedo. V181 tenta corrigir seleção vertical e recuperação de acesso sem reduzir margem de segurança. Teste em jogo e compilação pendentes; confirmar BLO-03/04/05.
+
 ## 10. Checklist antes de publicar (obrigatório)
 
 - [ ] Ler requisitos, histórico relevante, manifesto e base completa; verificar conflitos entre versões.
 - [ ] Comparar diff: nenhuma regressão não solicitada; preservar hooks, categorias, preferências e versões arquivadas.
 - [ ] PEDRAS: com zero recursos disponíveis, continua patrulhando quando há caminho seguro; recurso nasce durante caminhada e é considerado; minério próximo/elevado; terceira pessoa no ataque com câmera realmente alinhada e acompanhando o minério; retorno ao controle normal; alcance a partir do personagem; ON/OFF, blacklist e MAIS PERTO.
 - [ ] Testar ou revisar cancelamento P/X, respawn, troca de aba, Auto Reload, troca durante BLOCOS com retomada e apoio temporário, e limpeza de input/câmera/plataforma. Conferir descida rápida, apoio atual/coluna protegidos e limite de profundidade.
+- [ ] BLOCOS: verificar alvos acima/abaixo, troca após falha de acesso, diagnóstico de espera/proteção e uso da faixa segura sem ultrapassar margem.
 - [ ] Revisar fluxos de árvores, trigo/replantio, Berry, Pet, blocos, entrega, SPEED e inspetor que possam ser afetados.
 - [ ] Verificar sintaxe/compilação Luau se ferramenta disponível; separar verificação estática de teste em Roblox/Delta. Declarar o que não foi possível testar.
 - [ ] Atualizar documentação e pendências, conferir SHA/manifesto e manter canal test até aprovação.
