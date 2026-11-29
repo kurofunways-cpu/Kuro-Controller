@@ -1,4 +1,4 @@
--- Kuro Controller | Loader V11 - consulta de catalogo por commit e alternativas sem cache
+-- Kuro Controller | Loader V12 - tema Kuro Nature; consulta de catalogo por commit e alternativas sem cache
 -- Atualizar lista nao reinicia scripts. Selecione a nova versao manualmente.
 -- Use somente em experiencias autorizadas. Leia REQUIREMENTS.md e projects.json.
 -- O gerenciador V9 de Islands permanece intacto; nenhum projeto inicia sozinho.
@@ -23,8 +23,9 @@ local gui=Instance.new("ScreenGui")
 gui.Name="KuroProjectMenu";gui.ResetOnSpawn=false;gui.DisplayOrder=55;gui.Parent=parent
 local panel=Instance.new("Frame",gui)
 panel.Size=UDim2.fromOffset(300,290);panel.Position=UDim2.new(1,-312,0,16)
-panel.BackgroundColor3=Color3.fromRGB(20,18,31);panel.BorderSizePixel=0;panel.Active=true
-Instance.new("UICorner",panel).CornerRadius=UDim.new(0,12)
+panel.BackgroundColor3=Color3.fromRGB(248,251,247);panel.BorderSizePixel=0;panel.Active=true
+Instance.new("UICorner",panel).CornerRadius=UDim.new(0,14)
+local edge=Instance.new("UIStroke",panel);edge.Color=Color3.fromRGB(159,212,139);edge.Thickness=1
 local scale=Instance.new("UIScale",panel)
 local function clamp()
  local cam=W.CurrentCamera;local v=cam and cam.ViewportSize or Vector2.new(800,600)
@@ -34,19 +35,20 @@ local function clamp()
 end
 local function label(t,x,y,w,h)
  local l=Instance.new("TextLabel",panel);l.Text=t;l.Position=UDim2.fromOffset(x,y);l.Size=UDim2.fromOffset(w,h)
- l.BackgroundTransparency=1;l.TextColor3=Color3.fromRGB(247,244,255);l.Font=Enum.Font.Gotham;l.TextSize=13;l.TextWrapped=true;return l
+ l.BackgroundTransparency=1;l.TextColor3=Color3.fromRGB(32,69,43);l.Font=Enum.Font.Gotham;l.TextSize=13;l.TextWrapped=true;return l
 end
 local function button(t,x,y,w,h,holder)
  local b=Instance.new("TextButton",holder or panel);b.Text=t;b.Position=UDim2.fromOffset(x,y);b.Size=UDim2.fromOffset(w,h)
- b.BackgroundColor3=Color3.fromRGB(35,31,52);b.TextColor3=Color3.fromRGB(247,244,255);b.Font=Enum.Font.GothamBold;b.TextSize=13;b.TextWrapped=true;b.BorderSizePixel=0
+ b.BackgroundColor3=Color3.fromRGB(230,241,226);b.TextColor3=Color3.fromRGB(32,69,43);b.Font=Enum.Font.GothamBold;b.TextSize=13;b.TextWrapped=true;b.BorderSizePixel=0
  Instance.new("UICorner",b).CornerRadius=UDim.new(0,8);return b
 end
-local title=label("KURO / PROJETOS V11",10,4,242,30);title.Active=true;title.Font=Enum.Font.GothamBold
-local x=button("X",260,5,32,28)
+local title=label("Kuro | Projetos V12",10,4,242,30);title.Active=true;title.Font=Enum.Font.GothamBold
+local x=button("×",260,5,32,28);x.BackgroundColor3=Color3.fromRGB(247,211,207)
+title.TextSize=16
 local category=label("SCRIPTS",12,39,276,24)
 local status=label("Escolha um projeto. Nenhum inicia automaticamente.",12,224,276,58)
 local back=button("SCRIPTS / VOLTAR",12,187,136,31)
-local refresh=button("ATUALIZAR LISTA",152,187,136,31)
+local refresh=button("ATUALIZAR LISTA",152,187,136,31);refresh.BackgroundColor3=Color3.fromRGB(182,226,162)
 local list=Instance.new("ScrollingFrame",panel)
 list.Position=UDim2.fromOffset(12,66);list.Size=UDim2.fromOffset(276,113);list.BackgroundTransparency=1
 list.BorderSizePixel=0;list.ScrollBarThickness=4;list.CanvasSize=UDim2.new();list.AutomaticCanvasSize=Enum.AutomaticSize.Y
