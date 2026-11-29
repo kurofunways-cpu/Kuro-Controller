@@ -47,11 +47,11 @@
         },
         {
           "id": "depth",
-          "name": "Profundidade V23",
-          "latest": "V23",
+          "name": "Profundidade V32",
+          "latest": "V32",
           "kind": "depth",
-          "path": "projects/islands/depth/V23.lua",
-          "ref": "ff595f5ec51ff8d832288abfe55fa095180f14ac",
+          "path": "projects/islands/depth/V32.lua",
+          "ref": "b8b5f98bdcc542909dd8dd56b9d2ecf3938ddb10",
           "history": [
             {
               "id": "V20",
@@ -125,7 +125,7 @@
               "id": "V32",
               "path": "projects/islands/depth/V32.lua",
               "ref": "b8b5f98bdcc542909dd8dd56b9d2ecf3938ddb10",
-              "status": "archived-test"
+              "status": "active-test"
             }
           ],
           "latestArchived": "V32",
@@ -140,7 +140,7 @@
       "scripts": []
     }
   ],
-  "revision": 5,
+  "revision": 6,
   "loaderArchived": {
     "id": "V12",
     "path": "loaders/V12.lua",
