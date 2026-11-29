@@ -838,13 +838,13 @@
     }
   ],
   "hudTheme": {
-    "background": "#14121F",
-    "surface": "#231F34",
-    "accent": "#7754DC",
-    "text": "#F7F4FF",
-    "muted": "#B7AECF",
-    "success": "#2A785B",
-    "danger": "#97304E",
-    "warning": "#E9B75B"
+    "background": "#F8FBF7",
+    "surface": "#E6F1E2",
+    "accent": "#9FD48B",
+    "text": "#20452B",
+    "muted": "#496853",
+    "success": "#B6E2A2",
+    "danger": "#F7D3CF",
+    "warning": "#76531C"
   }
 }
