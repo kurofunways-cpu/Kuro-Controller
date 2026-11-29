@@ -1,3 +1,4 @@
+-- V10: HUD Kuro Nature. Gerenciador e comportamento V9 preservados.
 -- Kuro Controller | Version Manager v9 - troca durante BLOCOS e apoio temporario
 -- HUD lista automaticamente apenas as cinco maiores versoes numericas, em ordem decrescente.
 -- Arquivos antigos e canal estavel continuam disponiveis para recuperacao no GitHub.
@@ -297,14 +298,14 @@ gui.DisplayOrder = 50
 gui.Parent = parent
 -- Tema apenas de dados: nenhuma execucao de codigo para atualizar a aparencia.
 local defaultPalette = {
-    background = Color3.fromRGB(20, 18, 31),
-    surface = Color3.fromRGB(35, 31, 52),
-    accent = Color3.fromRGB(119, 84, 220),
-    text = Color3.fromRGB(247, 244, 255),
-    muted = Color3.fromRGB(183, 174, 207),
-    success = Color3.fromRGB(42, 120, 91),
-    danger = Color3.fromRGB(151, 48, 78),
-    warning = Color3.fromRGB(233, 183, 91)
+    background = Color3.fromRGB(248, 251, 247),
+    surface = Color3.fromRGB(230, 241, 226),
+    accent = Color3.fromRGB(159, 212, 139),
+    text = Color3.fromRGB(32, 69, 43),
+    muted = Color3.fromRGB(73, 104, 83),
+    success = Color3.fromRGB(182, 226, 162),
+    danger = Color3.fromRGB(247, 211, 207),
+    warning = Color3.fromRGB(118, 83, 28)
 }
 local palette = table.clone(defaultPalette)
 local function readPalette(theme)
@@ -391,7 +392,7 @@ local function connect(sig, callback)
     return c
 end
 connect(bounds:GetPropertyChangedSignal("AbsoluteSize"),function() clampHUD() end)
-local title = label("KURO  /  VERSOES V9", UDim2.fromOffset(12,0), UDim2.fromOffset(220,40))
+local title = label("Kuro | Versões V10", UDim2.fromOffset(12,0), UDim2.fromOffset(220,40))
 title.Active = true
 title.Font = Enum.Font.GothamBold
 title.TextSize = 16
@@ -809,7 +810,7 @@ local function refresh(manual, initial, follow)
         .. "\n" .. tostring(apiStatus or "")
         .. (lastCommit and (" | " .. lastCommit:sub(1,7)) or "")
     manifest = m
-    applyTheme(m.hudTheme)
+    applyTheme(nil) -- Kuro Nature; ignora tema legado escuro do manifesto.
     redraw()
     local newest=newestVersion() or s
     if follow then
