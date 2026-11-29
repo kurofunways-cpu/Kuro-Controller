@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "defaultProject": null,
+  "projects": [
+    {
+      "id": "islands",
+      "name": "Islands",
+      "status": "paused",
+      "scripts": [
+        {
+          "id": "controller",
+          "name": "Controlador / VERSOES",
+          "latest": "V181",
+          "kind": "versions",
+          "path": "projects/islands/loader.lua",
+          "ref": "3cc7511241f636721b52d67a99fbef6b71a21268",
+          "manifest": "versions.json"
+        },
+        {
+          "id": "depth",
+          "name": "Profundidade V20",
+          "latest": "V20",
+          "kind": "depth",
+          "path": "projects/islands/depth/V20.lua",
+          "ref": "7d6700078350164279b6c4eb74bb4964ff192eec"
+        }
+      ]
+    },
+    {
+      "id": "new-project",
+      "name": "Novo projeto",
+      "status": "reserved",
+      "scripts": []
+    }
+  ]
+}
