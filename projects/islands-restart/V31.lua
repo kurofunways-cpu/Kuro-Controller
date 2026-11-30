@@ -442,7 +442,6 @@ local function updateSafetyPad()
   safetyPad.Size=Vector3.new(12,1,12)
   safetyPad.Anchored=true;safetyPad.Transparency=1
   safetyPad.CanTouch=false;safetyPad.CanCollide=true
-  safetyPad.CollisionGroup=r.CollisionGroup
   safetyPad.CFrame=CFrame.new(r.Position.X,safeTop-safetyPad.Size.Y/2,r.Position.Z)
   safetyPad.Parent=highlights
  else
