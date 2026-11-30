@@ -185,3 +185,10 @@ V26 commit 8a7ac94c401105cfe87dc8ff8ab68e956756e684, blob 2f1a9885345dd25653c5e8
 **IR-HUD-01 (permanente):** minimizar HUD principal oculta também a interface do Loader R4 via ScreenGui.Enabled, sem excluir ou interromper o Loader. Restaurar HUD reexibe Loader preservando seu estado interno. Respeitar preferência de minimização ao carregar e ao recriar Loader; reexibir ao fechar HUD principal. Ignorar Loader invisível na detecção de HUD sobre mira. Minimização não interrompe automação. Loader R4 e loadstring fixo inalterados; demais comportamentos V26 preservados.
 
 V27 commit aa5a1d48784fba9901db92afeb0560037c542fd9, blob ac6c78f90826e9567b75ccee5f7811ed869b04e3; manifesto d5938d3b64d6a824190b77d0f7ed05d3dc2ac2de. Ambos conferidos por leitura de retorno. Sem compilação Luau ou teste Delta; validar minimizar/restaurar, preferência persistida, recriação do Loader e fechamento. Versões anteriores preservadas.
+
+
+## V28 — plataforma somente sem piso real (2026-11-30)
+
+**IR-PAD-06 (permanente, substitui previsão de borda de IR-PAD-05):** plataforma invisível preparada, mas sem colisão sempre que detectar piso sólido diretamente abaixo do personagem. Consultar a partir da raiz, excluindo personagem e auxiliares, em cada PreSimulation. Não ativar pela ausência de chão adiante. Considerar chão até 2,5 studs sob os pés e estender a consulta durante salto em relação à última altura segura (máximo 12 studs). Ativar quando não houver piso nessa consulta; manter última altura segura, permitir apenas ajuste inicial limitado de 0,65 stud e não acompanhar queda prolongada. Usar a mesma tolerância na caminhada. Preservar proteção de fechamento/atualização, parada, respawn e requisitos restantes.
+
+V28 commit cc11c400de680bdc66b4ef2431231e7c4873efac, blob 3a2a2e034933b485c3ea2665a0c1d98362215a63; manifesto f098828864240937cf54bbf21b75e5babbf6f2b1. Código e manifesto conferidos por leitura de retorno. Sem compilação Luau ou teste Delta; confirmar transições em bordas, piso, salto e caminhada sobre void. A detecção é local e limitada à profundidade indicada; não garante recuperação de queda iniciada. Loader R4 fixo e versões anteriores preservados.
