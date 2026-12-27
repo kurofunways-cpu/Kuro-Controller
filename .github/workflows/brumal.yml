@@ -2,7 +2,7 @@ name: Brumal - montar e testar APK
 on:
   push:
     branches: [jogo-offline]
-    paths: ['projects/brumal/src/**', 'projects/brumal/android/**', 'projects/brumal/testes/emulador.sh', 'projects/brumal/testes/sala.mjs', '.github/workflows/brumal.yml']
+    paths: ['projects/brumal/src/**', 'projects/brumal/arte/**', 'projects/brumal/android/**', 'projects/brumal/testes/emulador.sh', 'projects/brumal/testes/sala.mjs', '.github/workflows/brumal.yml']
 permissions:
   contents: read
 concurrency:

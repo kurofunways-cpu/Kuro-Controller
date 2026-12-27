@@ -39,6 +39,7 @@ const W = '#f4f7f3', M = '#a9cbca';
 const B = {
   atk: p('M20 2l2 0 0 2L11 15l-2-2z', W) + p('M5 11l8 8-2 2-3-3-4 4-2-2 4-4-3-3z', M), heavy: p('M8 7l6-6 9 9-6 6-3-3L5 22l-3-3 9-9z', W) + p('M14 1l9 9-2 2-9-9z', M), block: p('M12 1l9 3v8c0 5-4 9-9 11-5-2-9-6-9-11V4z', W) + p('M12 4l6 2v6c0 4-3 6-6 8z', M),
   dodge: p('M2 8h9V4l11 8-11 8v-4H2z', W) + p('M2 8h4v8H2z', M), jump: p('M12 2l9 10h-5v5H8v-5H3z', W) + p('M7 19h10v3H7z', M), lock: p('M10 1h4v5h-4zM10 18h4v5h-4zM1 10h5v4H1zM18 10h5v4h-5zM10 10h4v4h-4z', W),
+  mont: p('M4 22l2-8-2-4 5-7 2-2 1 3 6 3 4 6-2 2-5-2-3 1 2 8z', W) + p('M9 3l2-2 1 3-5 6 1 4-2 8H4l2-8-2-4z', M) + p('M14 8h2v2h-2z', '#22373c'),
   pot: T.flask('#e0463c'), map: p('M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3z', W) + p('M8 2l8 3v17l-8-3z', M) + p('M10 9l3 1-1 4-3-1z', '#d8433b'), menu: p('M8 2h8v4h3l2 16H3L5 6h3z', W) + p('M10 4v2h4V4zM7 13h10v5H7z', '#2f4a50') + p('M11 12h2v3h-2z', '#ffb43c'),
 };
 export const btnIcon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${B[k]}</svg>`;

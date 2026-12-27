@@ -1,14 +1,14 @@
 import { clamp, clamp01 } from './util.js';
 // Uma entrada só para toque, controle e teclado/mouse. O último aparelho usado define os ícones na tela.
 export const I = { dev: 'touch', brand: 'xbox', mx: 0, my: 0, lx: 0, ly: 0, run: false, down: {}, hit: {}, up: {}, nav: null, sens: 1, invY: false, vib: true, menu: false, padSeen: false };
-const ACT = ['atk', 'heavy', 'block', 'dodge', 'jump', 'lock', 'use', 'pot', 'menu', 'map', 'hotL', 'hotR', 'ok', 'back', 'tabL', 'tabR', 'food'];
+const ACT = ['atk', 'heavy', 'block', 'dodge', 'jump', 'lock', 'use', 'pot', 'menu', 'map', 'hotL', 'hotR', 'ok', 'back', 'tabL', 'tabR', 'food', 'mont'];
 const src = { t: {}, k: {}, p: {} }; let prev = {};
 export const press = (a, v, d = 't') => { src[d][a] = v; };
 const cbs = []; export const onDev = f => cbs.push(f);
 export function setDev(d) { if (I.dev === d) return; I.dev = d; document.body.dataset.dev = d; cbs.forEach(f => f(d)); }
 
 /* ---- teclado e mouse ---- */
-const KEYS = { KeyF: 'use', KeyE: 'use', Space: 'jump', KeyQ: 'dodge', AltLeft: 'dodge', KeyR: 'pot', KeyT: 'food', Tab: 'lock', KeyI: 'menu', Escape: 'menu', KeyM: 'map', KeyC: 'heavy', KeyX: 'hotL', KeyJ: 'atk', KeyK: 'block', KeyL: 'heavy', Digit1: 'hotL', Digit2: 'hotR', Enter: 'ok' }; const kd = {};
+const KEYS = { KeyF: 'use', KeyE: 'use', Space: 'jump', KeyQ: 'dodge', AltLeft: 'dodge', KeyR: 'pot', KeyT: 'food', Tab: 'lock', KeyI: 'menu', Escape: 'menu', KeyM: 'map', KeyC: 'heavy', KeyX: 'hotL', KeyJ: 'atk', KeyK: 'block', KeyL: 'heavy', Digit1: 'hotL', Digit2: 'hotR', KeyH: 'mont', Enter: 'ok' }; const kd = {};
 const NAVK = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };
 addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName) && e.code !== 'Escape') return; if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'AltLeft') e.preventDefault(); if (e.repeat) { if (I.menu && NAVK[e.code]) I.nav = NAVK[e.code]; return; } setDev('kb'); kd[e.code] = 1; if (I.menu && NAVK[e.code]) I.nav = NAVK[e.code]; if (KEYS[e.code]) src.k[KEYS[e.code]] = 1; if (e.code === 'KeyQ' && I.menu) src.k.tabL = 1; if (e.code === 'KeyE' && I.menu) src.k.tabR = 1; if (e.code === 'Escape') src.k.back = 1; });
 addEventListener('keyup', e => { kd[e.code] = 0; if (KEYS[e.code]) src.k[KEYS[e.code]] = 0; src.k.tabL = src.k.tabR = 0; if (e.code === 'Escape') src.k.back = 0; });
@@ -54,7 +54,7 @@ export function bindTouch(root, joyEl, knob) {
 /* ---- controle: API do navegador ou ponte nativa do Android ---- */
 // ordem padrão: 0 A,1 B,2 X,3 Y,4 LB,5 RB,6 LT,7 RT,8 Select,9 Start,10 L3,11 R3,12-15 direcional
 const dz = v => Math.abs(v) < .16 ? 0 : Math.sign(v) * (Math.abs(v) - .16) / .84;
-let padRun = false, navT = 0, navD = null, l3p = false;
+let padRun = false, navT = 0, navD = null, l3p = false, esqT = 0;
 export function readPad() {
   const N = window.AndroidPad; if (N && N.state) { try { const s = N.state(); if (s) { const a = s.split('|'); return { id: a[0], ax: a[1].split(',').map(Number), bt: a[2].split(',').map(Number) }; } } catch (e) { } }
   const L = navigator.getGamepads ? navigator.getGamepads() : []; for (const g of L) if (g && g.connected && g.buttons.length >= 10) return { id: g.id, ax: [...g.axes], bt: g.buttons.map(b => b.value), raw: g };
@@ -66,7 +66,7 @@ function pollPad(dt) {
   const b = i => (g.bt[i] || 0) > .4; let x = dz(g.ax[0] || 0), y = dz(g.ax[1] || 0), rx = dz(g.ax[2] || 0), ry = dz(g.ax[3] || 0);
   const any = g.bt.some(v => v > .4) || Math.abs(x) + Math.abs(y) + Math.abs(rx) + Math.abs(ry) > .3;
   if (any) { I.brand = /xbox|045e/i.test(g.id) ? 'xbox' : /054c|sony|dualsense|dualshock|^wireless controller|playstation/i.test(g.id) ? 'ps' : /nintendo|pro controller|joy-con|057e/i.test(g.id) ? 'nin' : 'xbox'; setDev('pad'); }
-  s.jump = b(0); s.dodge = b(1); s.atk = b(2) || b(5); s.heavy = b(3) || b(7); s.block = b(4) || b(6); s.lock = b(11); s.menu = b(9); s.map = b(8); s.pot = b(12); s.use = b(13); s.food = b(14); s.hotR = b(15); s.ok = b(0); s.back = b(1); s.tabL = b(4); s.tabR = b(5);
+  s.jump = b(0); s.dodge = b(1); s.atk = b(2) || b(5); s.heavy = b(3) || b(7); s.block = b(4) || b(6); s.lock = b(11); s.menu = b(9); s.map = b(8); s.pot = b(12); s.use = b(13); if (b(14)) { esqT += dt; if (esqT > .45) s.food = 1; } else { if (esqT > 0 && esqT <= .45) s.mont = 1; esqT = 0; } s.hotR = b(15); s.ok = b(0); s.back = b(1); s.tabL = b(4); s.tabR = b(5);
   if (b(10) && !l3p) padRun = !padRun; l3p = b(10); if (Math.hypot(x, y) < .3) padRun = false;
   let d = null; if (b(12) || y < -.6) d = 'up'; else if (b(13) || y > .6) d = 'down'; else if (b(14) || x < -.6) d = 'left'; else if (b(15) || x > .6) d = 'right';
   if (I.menu && d) { if (d !== navD) { I.nav = d; navT = .38; } else if ((navT -= dt) < 0) { I.nav = d; navT = .11; } } navD = d;
@@ -86,6 +86,6 @@ export function pollInput(dt) {
   for (const a of ACT) { const v = !!(src.t[a] || src.k[a] || src.p[a]); I.hit[a] = v && !prev[a]; I.up[a] = !v && prev[a]; I.down[a] = v; prev[a] = v; }
 }
 export function clearInput() { for (const a of ACT) I.hit[a] = I.up[a] = false; I.nav = null; }
-const PB = { xbox: { jump: 'A', dodge: 'B', atk: 'X', heavy: 'Y', block: 'LB', lock: 'R3', use: '▼', pot: '▲', food: '◀', menu: '☰', map: '⧉', ok: 'A', back: 'B', tabL: 'LB', tabR: 'RB', hotR: '▶', hotL: '▼' }, ps: { jump: '✕', dodge: '○', atk: '□', heavy: '△', block: 'L1', lock: 'R3', use: '▼', pot: '▲', food: '◀', menu: 'Options', map: 'Share', ok: '✕', back: '○', tabL: 'L1', tabR: 'R1', hotR: '▶', hotL: '▼' }, nin: { jump: 'B', dodge: 'A', atk: 'Y', heavy: 'X', block: 'L', lock: 'R3', use: '▼', pot: '▲', food: '◀', menu: '+', map: '−', ok: 'B', back: 'A', tabL: 'L', tabR: 'R', hotR: '▶', hotL: '▼' } };
-const KB = { jump: 'Espaço', dodge: 'Q', atk: 'Clique', heavy: 'C', block: 'Botão dir.', lock: 'Tab', use: 'E', pot: 'R', food: 'T', menu: 'I', map: 'M', ok: 'Enter', back: 'Esc', tabL: 'Q', tabR: 'E', hotR: '2', hotL: 'X' };
+const PB = { xbox: { jump: 'A', dodge: 'B', atk: 'X', heavy: 'Y', block: 'LB', lock: 'R3', use: '▼', pot: '▲', food: 'segure ◀', menu: '☰', map: '⧉', ok: 'A', back: 'B', tabL: 'LB', tabR: 'RB', hotR: '▶', hotL: '▼', mont: '◀' }, ps: { jump: '✕', dodge: '○', atk: '□', heavy: '△', block: 'L1', lock: 'R3', use: '▼', pot: '▲', food: 'segure ◀', menu: 'Options', map: 'Share', ok: '✕', back: '○', tabL: 'L1', tabR: 'R1', hotR: '▶', hotL: '▼', mont: '◀' }, nin: { jump: 'B', dodge: 'A', atk: 'Y', heavy: 'X', block: 'L', lock: 'R3', use: '▼', pot: '▲', food: 'segure ◀', menu: '+', map: '−', ok: 'B', back: 'A', tabL: 'L', tabR: 'R', hotR: '▶', hotL: '▼', mont: '◀' } };
+const KB = { jump: 'Espaço', dodge: 'Q', atk: 'Clique', heavy: 'C', block: 'Botão dir.', lock: 'Tab', use: 'E', pot: 'R', food: 'T', menu: 'I', map: 'M', ok: 'Enter', back: 'Esc', tabL: 'Q', tabR: 'E', hotR: '2', hotL: 'X', mont: 'H' };
 export const glyph = a => I.dev === 'pad' ? PB[I.brand][a] : I.dev === 'kb' ? KB[a] : '';

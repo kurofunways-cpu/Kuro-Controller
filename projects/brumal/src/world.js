@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { PASSAGENS } from './zonas.js';
+import { NOVO, chao, matN, modelo, tem, sombraFolha, moita, matCapim, tom, ar } from './estilo.js';
+const AGUA = `precision highp float; precision highp sampler2DArray; uniform sampler2DArray uTex; uniform vec3 uHor,uTopo,uSol,uSolC,fogC; varying float vD; varying vec3 vW; varying float vZ; uniform float t,fogN,fogF,light; void main(){ vec2 q=vW.xz; float a=texture(uTex,vec3(q*.045+vec2(t*.012,t*.006),9.)).r, b=texture(uTex,vec3(q*.13-vec2(t*.02,-t*.013),9.)).r, c0=texture(uTex,vec3(q*.41+vec2(t*.03,t*.02),9.)).r; vec3 n=normalize(vec3((a-.5)*.5+(b-.5)*.4+(c0-.5)*.25,1.,(b-.5)*.5-(a-.5)*.35+(c0-.5)*.2)), V=normalize(cameraPosition-vW), R=reflect(-V,n); float F=.04+.96*pow(1.-max(dot(n,V),0.),5.), d=clamp(vD/4.5,0.,1.); vec3 c=mix(vec3(.075,.085,.06),vec3(.008,.018,.024),d)*(.4+light*.6), s=mix(uHor,uTopo,smoothstep(0.,.45,R.y)); c=mix(c,s*.9,F*.9)+uSolC*pow(max(dot(R,uSol),0.),140.)*1.6; float fo=smoothstep(.5,.06,vD+sin(t*1.1+q.x*.4+q.y*.33)*.12+(b-.5)*.7); c=mix(c,vec3(.42,.42,.38)*light,fo*.5); float f=clamp((vZ-fogN)/(fogF-fogN),0.,1.); f=f*f*(3.-2.*f); gl_FragColor=vec4(mix(c,fogC,f),mix(.72,.97,max(max(d,f),F)));\n#include <colorspace_fragment>\n}`;
 import { GeoB, C, clamp, clamp01, lerp, smooth, fbm, noise, rng, hash2, TAU } from './util.js';
 
 export const SIZE = 528, CELL = 4, N = SIZE / CELL, HALF = SIZE / 2, CH = 22, NC = N / CH;
@@ -176,7 +178,8 @@ export function buildWorld(scene) {
     for (const kk of ['acamp', 'ninho', 'trono']) { const p = PLACES[kk]; if (Math.hypot(x - p.x, z - p.z) < p.r - 1 + v * 3) tmp.lerp(C(kk === 'trono' ? '#a9c6d6' : kk === 'ninho' ? '#7a7468' : DIRT), .65); }
     return tmp.clone();
   };
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+  if (NOVO) chao({ N, CELL, H, half: HALF, area: 17, scene, blocos: 6, cor: (x, z, h, ny, i, j) => triCol(x, z, h, ny, i, j, 0), peso: (x, z, h, ny) => { const r = regionBase(x, z), pd = pathDist(x, z), n1 = noise(x * .11, z * .11), pw = smooth(4.2 + n1 * 2, 1.4, pd), vd = Math.hypot(x, z), pr = smooth(.9, .74, ny) + (r === 'pedreira' ? .35 : 0); let q = r === 'neve' ? [.05, 0, 0, 1] : r === 'pedreira' ? [.1, .8, .3, 0] : r === 'brejo' ? [.75, .35, 0, 0] : r === 'bosque' ? [.8, .3, 0, 0] : [1, .08, 0, 0]; if (h < 1.1 && r !== 'brejo') q = [0, 1, .1, 0]; for (const k of ['acamp', 'ninho', 'trono']) { const p = PLACES[k]; if (Math.hypot(x - p.x, z - p.z) < p.r) q = k === 'trono' ? [0, 0, .5, .7] : [.15, .8, .3, 0]; } if (vd < 19) q = [.15, .5, .55, 0]; return [q[0] * (1 - pw), q[1] + pw, q[2] + Math.max(0, pr), q[3] * (1 - pw * .8)]; } });
+  else for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x0 = i * CELL - HALF, z0 = j * CELL - HALF, x1 = x0 + CELL, z1 = z0 + CELL;
     const a = H[j * WW + i], c = H[j * WW + i + 1], b = H[(j + 1) * WW + i], d = H[(j + 1) * WW + i + 1];
     if (Math.max(a, b, c, d) < -5.5) continue;
@@ -200,9 +203,9 @@ export function buildWorld(scene) {
       const g0 = h(bx, bz) - 4;
       if (pathDist(bx, bz) < Math.max(sx, sz) * .7 + 4) continue;
       let bad = false; for (const k in PLACES) { const p = PLACES[k]; if (Math.hypot(bx - p.x, bz - p.z) < p.r + Math.max(sx, sz) * .7 + (k === 'pedreira' ? 14 : 2)) bad = true; } for (const p of PASSAGENS) if (Math.hypot(bx - p.x, bz - p.z) < 8 + Math.max(sx, sz) * .7) bad = true; if (bad) continue;
-      B(bx, g0 + (bh + 4) / 2, bz, sx, bh + 4, sz, pal[(R() * 3) | 0], { ry, taper: .86, grad: .62 });
+      B(bx, g0 + (bh + 4) / 2, bz, sx, bh + 4, sz, pal[(R() * 3) | 0], { ry, taper: .86, grad: .62, topo: snow ? '#eef5f6' : am ? '#a9742f' : kind === 'pedreira' ? '#b8a585' : '#7d9f63' });
       const top = g0 + bh + 4;
-      B(bx, top + .25, bz, sx * .88, .7, sz * .88, snow ? '#eef5f6' : am ? '#a9742f' : kind === 'pedreira' ? '#b8a585' : '#7d9f63', { ry, taper: .92 });
+      if (!NOVO) B(bx, top + .25, bz, sx * .88, .7, sz * .88, snow ? '#eef5f6' : am ? '#a9742f' : kind === 'pedreira' ? '#b8a585' : '#7d9f63', { ry, taper: .92 });
       boxCol(bx, bz, sx * .95, sz * .95, ry, g0, top + .5);
     }
   };
@@ -377,14 +380,19 @@ export function buildWorld(scene) {
   // garantidos perto da vila para a primeira missão de coleta
   for (const [k, x, z] of [['pedra', 36, -8], ['pedra', 40, 0], ['cobre', 46, 4], ['rubra', -40, 14], ['rubra', -12, 40], ['cogumelo', -66, 12], ['cobre', 100, 18], ['cobre', 108, -6], ['ferro', 126, 16], ['cristal', 128, -2], ['rubra', 18, 44], ['cogumelo', 14, 112]]) { const y = h(x, z); put(k, x, z, 1, x, { type: k === 'rubra' || k === 'cogumelo' ? 'planta' : 'pedra' }); if (k !== 'rubra' && k !== 'cogumelo') { cirCol(x, z, .95, y - 1, y + 1.05, { thin: 1 }); lists[k].at(-1).col = colliders.at(-1); } }
 
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); W.solidMat = mat;
+  const mat = NOVO ? matN({ rim: .25 }) : new THREE.MeshLambertMaterial({ vertexColors: true }); W.solidMat = mat;
   W.glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
   chunks.forEach(g => { if (g.empty) return; const m = new THREE.Mesh(g.build(), mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m); });
   scene.add(new THREE.Mesh(glow.build(), W.glowMat));
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3();
   W.setInst = (n, scale = 1, wob = 0) => { E.set(wob, n.ry, wob * .6); Q.setFromEuler(E); M4.compose(P.set(n.x, n.y - .08, n.z), Q, S.setScalar(n.s * scale)); n.mesh.setMatrixAt(n.i, M4); n.mesh.instanceMatrix.needsUpdate = true; };
   let id = 0; const col = new THREE.Color();
+  const PRE = k => (treeGeo[k] ? 'm:arv_' : k === 'cogumelo' || k === 'rubra' ? 'm:erv_' : 'm:ped_') + k, matF = NOVO ? matN({ duplo: 1, rim: .5 }) : null; W.lod = [];
+  if (NOVO) W.setInst = (n, scale = 1, wob = 0) => { E.set(wob, n.ry, wob * .6); Q.setFromEuler(E); M4.compose(P.set(n.x, n.y - .06, n.z), Q, S.setScalar(n.s * scale * (n.type === 'arvore' ? 1.22 : 1.05))); n.mesh.setMatrixAt(n.i, M4); n.mesh.instanceMatrix.needsUpdate = true; };
   W.mkNodes = lists => { for (const kind in lists) {
+    if (NOVO && tem(PRE(kind))) { const k0 = PRE(kind), geo = modelo(k0), lo = tem(k0 + '_l') ? modelo(k0 + '_l') : geo, arv = lists[kind][0].type === 'arvore', gr = {}; for (const n of lists[kind]) { const k = Math.floor(n.x / 44) + ',' + Math.floor(n.z / 44); (gr[k] = gr[k] || []).push(n); }
+      for (const k in gr) { const arr = gr[k], im = new THREE.InstancedMesh(geo, arv ? matF : mat, arr.length); im.castShadow = arr[0].type !== 'planta'; im.receiveShadow = true; if (arv) im.customDepthMaterial = sombraFolha(); let cx = 0, cz = 0; arr.forEach((n, i) => { n.mesh = im; n.i = i; n.id = id++; n.maxHp = n.type === 'arvore' ? 4 : n.type === 'planta' ? 1 : kind === 'pedra' ? 3 : 4; n.hp = n.maxHp; n.alive = true; n.wob = 0; W.setInst(n); const v = .8 + hash2(n.id, 5) * .4; im.setColorAt(i, col.setRGB(v, v * (.94 + hash2(n.id, 9) * .1), v * .96)); W.nodes.push(n); cx += n.x / arr.length; cz += n.z / arr.length; }); im.computeBoundingSphere(); scene.add(im); W.inst.push(im); W.lod.push({ im, geo, lo, x: cx, z: cz, p: arr[0].type === 'planta' }); }
+      continue; }
     const g = new GeoB(); (treeGeo[kind] || nodeGeo[kind])(g); const geo = g.build();
     const groups = {}; for (const n of lists[kind]) { const k = Math.floor((n.x + HALF) / 132) + ',' + Math.floor((n.z + HALF) / 132); (groups[k] = groups[k] || []).push(n); }
     for (const k in groups) {
@@ -393,9 +401,14 @@ export function buildWorld(scene) {
       im.computeBoundingSphere(); scene.add(im); W.inst.push(im);
     }
   } }; W.mkNodes(lists);
+  if (NOVO) { // ruínas góticas pelo caminho
+    const Q2 = rng(4242), feitas = []; const alvo = [['torre', 2, 5.4, 46], ['arco', 9, 3.4, 26], ['coluna', 10, 1.8, 14], ['muro', 9, 3.6, 22]]; W.ruinas = [];
+    for (const [t, n, raio, dist] of alvo) for (let i = 0, q = 0; q < n && i < 2600; i++) { const x = (Q2() - .5) * 400, z = (Q2() - .5) * 400, y = h(x, z), pd = pathDist(x, z), s = .9 + Q2() * .35, ry = Q2() * TAU; if (y < 1.3 || pd < raio + 2.4 || pd > (t === 'torre' ? 40 : 20) || !freeSpot(x, z, raio)) continue; let ok = 1; for (let k = 0; k < 6; k++) if (Math.abs(h(x + Math.cos(k) * raio, z + Math.sin(k) * raio) - y) > 1.1) ok = 0; for (const f of feitas) if (Math.hypot(f[0] - x, f[1] - z) < dist) ok = 0; if (ok) for (const k of W.nodes) if (k.x < 1000 && Math.hypot(k.x - x, k.z - z) < raio + 1.4) { ok = 0; break; } if (!ok) continue; feitas.push([x, z]); q++; const m = new THREE.Mesh(modelo('m:rui_' + t), mat); m.position.set(x, y - .15, z); m.rotation.y = ry; m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; scene.add(m); W.ruinas.push(m);
+      const [cr, sr] = [Math.cos(ry), Math.sin(ry)], em = (lx, lz) => [x + (lx * cr + lz * sr) * s, z + (-lx * sr + lz * cr) * s], pil = (lx, lz, r, ht) => { const [a, b] = em(lx, lz); cirCol(a, b, r * s, y - 1, y + ht * s, { noStand: 1 }); }; if (t === 'coluna') pil(0, 0, .75, 4.6); if (t === 'arco') { pil(-1.9, 0, .7, 6); pil(1.9, 0, .7, 6); } if (t === 'muro') { const [a, b] = em(-.2, 0); boxCol(a, b, 5.6 * s, 1 * s, ry, y - 1, y + 2.6 * s, { noStand: 1 }); } if (t === 'torre') for (let k = 2; k < 13; k++) { const u = k / 14 * TAU; pil(Math.sin(u) * 3, Math.cos(u) * 3, .75, 6); } }
+  }
   W.u = waterU; W.chestsZ = (id, x, z, y, ox) => { const c = { id, x: x + ox, y, z, ry: Math.atan2(-x, 74 - z) }; W.chests.push(c); addCol({ x: c.x, z, r: .6, bottom: y - .5, top: y + .8, thin: 1 }); if (W.onChest) W.onChest(c); }; W.passagem = p => { p.y = p.y ?? heightAt(p.x, p.z); W.passagens.push(p); if (p.tipo !== 'barco') { const k = p.tipo === 'quadro' ? 2.4 : p.tipo === 'porta' ? 1 : 2.1; for (const s of [-1, 1]) addCol({ x: p.x + Math.cos(p.ry) * s * k, z: p.z - Math.sin(p.ry) * s * k, r: .55, bottom: p.y - 1, top: p.y + 5, thin: 1, noStand: 1 }); } if (W.onPassagem) W.onPassagem(p); };
   // tocos
-  { const g = new GeoB(); treeGeo.toco(g); const trees = W.nodes.filter(n => n.type === 'arvore'); const im = new THREE.InstancedMesh(g.build(), mat, 40); im.count = 0; im.frustumCulled = false; scene.add(im); W.stumps = { im, list: [] };
+  { const g = NOVO ? { build: () => modelo('m:arv_toco') } : new GeoB(); if (!NOVO) treeGeo.toco(g); const trees = W.nodes.filter(n => n.type === 'arvore'); const im = new THREE.InstancedMesh(g.build(), mat, 40); im.count = 0; im.frustumCulled = false; scene.add(im); W.stumps = { im, list: [] };
     W.refreshStumps = () => { const L = W.nodes.filter(n => n.type === 'arvore' && !n.alive).slice(0, 40); im.count = L.length; L.forEach((n, i) => { M4.compose(P.set(n.x, n.y - .05, n.z), Q.identity(), S.setScalar(n.s)); im.setMatrixAt(i, M4); }); im.instanceMatrix.needsUpdate = true; }; }
 
   /* ---------- pontos de inimigos ---------- */
@@ -425,9 +438,9 @@ function buildWater(scene) {
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * row + i, b = a + 1, c = a + row, d = c + 1; if (Math.max(dep[a], dep[b], dep[c], dep[d]) < -.6) continue; idx.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('dep', new THREE.Float32BufferAttribute(dep, 1)); g.setIndex(idx);
   const m = new THREE.ShaderMaterial({
-    uniforms: waterU, transparent: true,
+    uniforms: NOVO ? Object.assign(waterU, { uTex: ar.tex, uHor: ar.hor, uTopo: ar.topo, uSol: ar.sol, uSolC: ar.solC }) : waterU, transparent: true,
     vertexShader: `attribute float dep; varying float vD; varying vec3 vW; varying float vZ; uniform float t; void main(){ vD=dep; vec3 p=position; p.y=.02+sin(p.x*.12+t*.9)*.05+cos(p.z*.15+t*.7)*.05; vW=p; vec4 mv=viewMatrix*vec4(p,1.); vZ=-mv.z; gl_Position=projectionMatrix*mv; }`,
-    fragmentShader: `precision highp float; varying float vD; varying vec3 vW; varying float vZ; uniform float t,fogN,fogF,light; uniform vec3 fogC;
+    fragmentShader: NOVO ? AGUA : `precision highp float; varying float vD; varying vec3 vW; varying float vZ; uniform float t,fogN,fogF,light; uniform vec3 fogC;
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
       void main(){ vec2 q=floor(vW.xz*1.1+vec2(sin(t*.25+vW.z*.2),cos(t*.2+vW.x*.2))*.6); float n=h(q);
         float d=clamp(vD/5.,0.,1.); vec3 c=mix(vec3(.16,.42,.42),vec3(.035,.15,.20),d); c+=step(.93,n)*.07*(.5+.5*sin(t*1.5+n*90.));
@@ -443,22 +456,24 @@ export const windU = { value: 0 };
 let grass, grassN = 0; const GS = 46;
 function buildGrass(scene) {
   const g = new GeoB(); for (const [x, z, a, s] of [[0, 0, 0, 1], [.16, .1, 1.3, .8], [-.13, .12, 2.4, .7], [.02, -.17, .7, .85]]) g.box(x, .22 * s, z, .1, .52 * s, .05, '#ffffff', { ry: a, taper: .2, grad: .55 });
+  if (NOVO) { grass = new THREE.InstancedMesh(moita(), matCapim(), 3000); grass.frustumCulled = false; grass.receiveShadow = true; scene.add(grass); grass.setColorAt(0, new THREE.Color(1, 1, 1)); return; }
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.onBeforeCompile = s => { s.uniforms.wt = windU; s.vertexShader = 'uniform float wt;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n float wv=sin(wt*1.8+instanceMatrix[3][0]*.35+instanceMatrix[3][2]*.27); transformed.x+=wv*.16*position.y; transformed.z+=wv*.1*position.y;`); };
   grass = new THREE.InstancedMesh(g.build(), mat, 1500); grass.frustumCulled = false; grass.receiveShadow = true; scene.add(grass);
   grass.setColorAt(0, new THREE.Color(1, 1, 1));
 }
-export function setGrass(n) { grassN = n; grass.count = 0; lastG = null; grass.visible = n > 0; }
+export function setGrass(n) { grassN = NOVO ? [900, 1700, 2900][n < 300 ? 0 : n < 800 ? 1 : 2] : n; grass.count = 0; lastG = null; grass.visible = n > 0; }
 let lastG = null; const gm = new THREE.Matrix4(), gq = new THREE.Quaternion(), gp = new THREE.Vector3(), gs = new THREE.Vector3(), ge = new THREE.Euler(), gc = new THREE.Color();
+const gcolN = { campos: ['#a8934a', '#b8a052', '#8a8440'], bosque: ['#b8883a', '#a87a34', '#c89a44'], brejo: ['#6a6e44', '#7a7848', '#5a6240'], neve: ['#a0a8a4', '#8a9490', '#b8bcb4'], pedreira: ['#9a8860', '#8a7a54', '#a8946a'], costa: ['#a8985c', '#98905a', '#b8a868'], raizes: ['#5a7450', '#4a6648', '#6a8458'] };
 const gcol = { costa: ['#a9c46a', '#8ab05a', '#c9c47a'], raizes: ['#5f8a5a', '#4f7a5a', '#7fae7a'], campos: ['#8db562', '#7aa453', '#b9b65e'], bosque: ['#c08a3c', '#a88640', '#d29c48'], brejo: ['#6f8a4c', '#8a9a58', '#5d7845'], neve: ['#b9cdd2', '#a7bfc6', '#d5e2e4'], pedreira: ['#b3a27c', '#a4936e', '#a4936e'] };
 export function updateGrass(px, pz) {
   if (!grassN) return; const cx = Math.round(px / 6), cz = Math.round(pz / 6), k = cx + ',' + cz; if (k === lastG) return; lastG = k;
-  const n = Math.floor(Math.sqrt(grassN)), st = GS * 2 / n; let c = 0; const ox = Math.floor((cx * 6) / st), oz = Math.floor((cz * 6) / st);
+  const n = Math.floor(Math.sqrt(grassN)), st = (NOVO ? 31 : GS) * 2 / n; let c = 0; const ox = Math.floor((cx * 6) / st), oz = Math.floor((cz * 6) / st);
   for (let j = -n / 2 | 0; j < n / 2; j++) for (let i = -n / 2 | 0; i < n / 2; i++) {
     const ix = ox + i, iz = oz + j, r = hash2(ix, iz), r2 = hash2(ix + 991, iz - 77), x = (ix + r) * st, z = (iz + r2) * st; const reg = regionBase(x, z);
-    if (!gcol[reg]) continue; if ((reg === 'pedreira' && r2 < .8) || (reg === 'neve' && r2 < .6)) continue; if (noise(x * .09, z * .09) < .36) continue;
-    const y = heightAt(x, z); if (y < .8 || Math.hypot(x, z) < 22 || (x > 1000 && noise(x * .06, z * .06) < .55) || pathDist(x, z) < 2.6 || groundAt(x, z, 1e3, 0) > y + .1) continue;
-    const s = .8 + r * .9; gm.compose(gp.set(x, y - .03, z), gq.setFromEuler(ge.set(0, r * 6.28, 0)), gs.set(s, s * (.8 + r2 * .7), s)); grass.setMatrixAt(c, gm); grass.setColorAt(c, gc.copy(C(gcol[reg][(r2 * 3) | 0]))); if (++c >= 1500) break;
+    if (!gcol[reg]) continue; if ((reg === 'pedreira' && r2 < .8) || (reg === 'neve' && r2 < (NOVO ? .86 : .6))) continue; if (noise(x * .09, z * .09) < (NOVO ? .24 : .36)) continue;
+    const y = heightAt(x, z); if (y < .8 || Math.hypot(x, z) < (NOVO ? 16 : 22) || (x > 1000 && noise(x * .06, z * .06) < .55) || pathDist(x, z) < 2.6 || groundAt(x, z, 1e3, 0) > y + .1) continue;
+    const s = NOVO ? .8 + r * .5 : .8 + r * .9; gm.compose(gp.set(x, y - .03, z), gq.setFromEuler(ge.set(0, r * 6.28, 0)), gs.set(s, s * (.8 + r2 * .7), s)); grass.setMatrixAt(c, gm); grass.setColorAt(c, NOVO ? gc.copy(C((gcolN[reg] || gcolN.campos)[(r2 * 3) | 0])).multiplyScalar(.75 + r * .4) : gc.copy(C(gcol[reg][(r2 * 3) | 0]))); if (++c >= (NOVO ? 3000 : 1500)) break;
   }
   grass.count = c; grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true;
 }

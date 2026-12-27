@@ -1,3 +1,4 @@
+import { NOVO, molde, tem, modelo, heroi, matN, OSSOS } from './estilo.js';
 import * as THREE from 'three';
 import { GeoB, damp, clamp01, wrapA, TAU } from './util.js';
 const D = Math.PI / 180; const geoCache = new Map();
@@ -5,12 +6,13 @@ const D = Math.PI / 180; const geoCache = new Map();
 /* ---------- esqueleto com peças rígidas: um desenho por personagem ---------- */
 export class Rig {
   constructor(def, build, o = {}) {
+    let G0 = null, gen = false; if (NOVO) { gen = def.some(d => d[0] === 'pR') && def.some(d => d[0] === 'hL'); if (o._geo) G0 = o._geo; else if (molde.id && tem(molde.id)) G0 = modelo(molde.id, 1); molde.id = null; if (G0 && gen) def = OSSOS.gente; }
     this.names = def.map(d => d[0]); this.ix = {}; this.names.forEach((n, i) => this.ix[n] = i);
     const abs = {}; def.forEach(d => abs[d[0]] = d[2]);
-    let geo = o.key && geoCache.get(o.key);
+    let geo = G0 || (o.key && geoCache.get(o.key));
     if (!geo) { const g = new GeoB(); g.skin = []; build((bone, fn) => { g.bone = this.ix[bone]; fn(g); }, g); geo = g.build(); if (o.key) geoCache.set(o.key, geo); }
-    this.shared = !!o.key;
-    this.mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#000000' });
+    this.shared = G0 ? !o._geo : !!o.key; this.novo = !!G0;
+    this.mat = NOVO ? matN({ duplo: 1 }) : new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#000000' });
     this.mesh = new THREE.SkinnedMesh(geo, this.mat); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.receiveShadow = !!o.recv;
     this.bones = def.map(d => { const b = new THREE.Bone(); b.rotation.order = 'YXZ'; return b; });
     def.forEach((d, i) => { const p = d[1] ? abs[d[1]] : [0, 0, 0]; this.bones[i].position.set(d[2][0] - p[0], d[2][1] - p[1], d[2][2] - p[2]); if (d[1]) this.bones[this.ix[d[1]]].add(this.bones[i]); else this.mesh.add(this.bones[i]); });
@@ -18,10 +20,10 @@ export class Rig {
     this.mesh.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(this.bones));
     const n = def.length; this.n = n; this.cur = new Float32Array(n * 9); this.tgt = new Float32Array(n * 9);
     for (let i = 0; i < n; i++) for (let k = 6; k < 9; k++) this.cur[i * 9 + k] = this.tgt[i * 9 + k] = 1;
-    this.scale = o.scale || 1; this.mesh.scale.setScalar(this.scale); this.phase = 0; this.flash = 0; this.held = null; this.flashC = new THREE.Color('#ffffff');
+    this.scale = (o.scale || 1) * (G0 && gen ? 1.07 : 1); this.mesh.scale.setScalar(this.scale); this.phase = 0; this.flash = 0; this.held = null; this.flashC = new THREE.Color('#ffffff');
     this.clip = null; this.clipP = 0; this.t = Math.random() * 9;
   }
-  dispose() { if (this.held) this.held.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (!this.shared) this.mesh.geometry.dispose(); this.mat.dispose(); this.mesh.skeleton.dispose(); this.mesh.removeFromParent(); }
+  dispose() { if (this.held && !NOVO) this.held.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (!this.shared) this.mesh.geometry.dispose(); this.mat.dispose(); this.mesh.skeleton.dispose(); this.mesh.removeFromParent(); }
   hold(mesh, bone = 'we') { if (this.held) this.held.removeFromParent(); this.held = mesh; if (mesh) this.bones[this.ix[bone]].add(mesh); }
   begin() { const t = this.tgt; t.fill(0); for (let i = 0; i < this.n; i++) t[i * 9 + 6] = t[i * 9 + 7] = t[i * 9 + 8] = 1; }
   r(b, x, y = 0, z = 0) { const i = this.ix[b]; if (i === undefined) return; const t = this.tgt; t[i * 9] += x * D; t[i * 9 + 1] += y * D; t[i * 9 + 2] += z * D; }
@@ -153,7 +155,7 @@ export function dummy(spin) {
 }
 
 /* ---------- armas: cabo na origem, lâmina para +Z ---------- */
-const wmat = () => new THREE.MeshLambertMaterial({ vertexColors: true });
+const wmat = () => NOVO ? matN({ duplo: 1 }) : new THREE.MeshLambertMaterial({ vertexColors: true });
 // espadas com forma própria: comprimento, curva, ondas, dentes, ponta e guarda
 function espadaNova(g, P, S) {
   const bt = { bottom: true }, L = S.len || .9, w = S.w || .13, n = S.seg || 4, z0 = S.guarda === 'nada' ? .12 : .18, gl = { bottom: true, grad: 1 }; const cy = t => (S.curva || 0) * t * t - (S.falsa ? 0 : 0), ang = t => -Math.atan((S.curva || 0) * 2 * t / L);
@@ -164,6 +166,7 @@ function espadaNova(g, P, S) {
   const G = S.guarda, lg = S.larg || .34, z = z0 - .02; if (G === 'cruz') { g.box(0, 0, z, .09, lg, .07, P.g, bt); for (const s of [-1, 1]) g.box(0, s * lg * .5, z + .02, .1, .07, .1, P.g, { ...bt, rx: .785 }); } if (G === 'disco') g.box(0, 0, z, .2, .2, .04, P.g, { ...bt, rz: .785 }); if (G === 'concha') { g.box(0, -.06, z - .03, .16, .24, .06, P.g, bt); g.box(0, -.13, z - .14, .05, .05, .24, P.g, { ...bt, rx: -.3 }); } if (G === 'asa') for (const s of [-1, 1]) for (let i = 0; i < 3; i++) g.box(0, s * (.1 + i * .06), z + .03 + i * .045, .05, .1, .05, P.g, { ...bt, rx: s * -.5 }); if (G === 'motor') { g.box(0, .02, z - .02, .17, .24, .17, P.g, bt); g.box(.1, .06, z - .02, .05, .1, .1, P.d, bt); g.box(0, .17, z - .05, .05, .1, .05, '#23272b', bt); } if (G === 'osso') for (const s of [-1, 1]) { g.box(0, s * .12, z, .07, .2, .06, P.g, { ...bt, rx: s * .35 }); g.box(0, s * .22, z + .06, .08, .08, .08, P.g, bt); } if (G === 'folha') for (const s of [-1, 1]) g.box(0, s * .12, z + .01, .04, .2, .1, P.g, { ...bt, rx: s * -.6, taper: .4 }); if (G === 'cristal') for (const s of [-1, 1]) g.box(0, s * .13, z + .05, .07, .09, .22, P.g, { ...gl, rx: s * -.7 }); if (G === 'sol') for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.box(Math.cos(a) * .02, Math.sin(a) * .15, z + Math.cos(a) * .08, .06, .12, .05, P.g, { ...gl, rx: a }); } if (G === 'relogio') { g.box(0, 0, z, .24, .24, .05, P.g, bt); g.box(0, 0, z, .26, .13, .055, '#f4f0e6', bt); g.box(0, .03, z + .03, .02, .09, .02, '#23272b', bt); } if (G === 'quadro') { for (const s of [-1, 1]) g.box(0, s * .17, z, .1, .06, .16, P.g, bt); g.box(0, 0, z - .07, .1, .4, .05, P.g, bt); g.box(0, 0, z + .07, .1, .4, .05, P.g, bt); }
 }
 export function weaponMesh(kind, pal = {}) {
+  if (NOVO) { const k = 'w:' + kind + '|' + JSON.stringify(pal || {}); if (tem(k)) { const m = new THREE.Mesh(modelo(k), wmat()); m.castShadow = true; return m; } }
   if (pal.k) kind = pal.k; if (pal.sh) kind = 'nova';
   const g = new GeoB(), P = { l: '#b9c6c9', d: '#8b989c', c: '#5a4030', g: '#d9a441', ...pal }, bt = { bottom: true };
   const blade = (len, w, z0 = .16) => { g.box(0, 0, z0 + len / 2, .05, w, len, P.l, bt); g.box(0, w * .22, z0 + len / 2, .056, w * .3, len, P.d, bt); g.box(0, 0, z0 + len + .06, .045, w * .7, .14, P.l, bt); };

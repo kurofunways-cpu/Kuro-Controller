@@ -1,0 +1,5 @@
+import { boot } from './run.mjs'; import { execSync } from 'child_process';
+for (const est of [0, 1]) { const p = await boot({ w: 720, h: 360, dpr: 1, estilo: est, desk: 1 }); await p.waitForTimeout(500); await p.start(false); await p.evaluate(() => { const { G, W, THREE } = B, P = G.player; G.s.inv.cavaleiro = 1; G.s.inv.espadao = 1; G.s.inv.capa_ladino = 1; G.equip('cavaleiro'); G.equip('espadao'); G.equip('capa_ladino'); G.s.day = .7; G.s.candeia = 1; G.enemies.stream = () => { }; for (const e of [...G.enemies.list]) G.enemies.remove(e); const x = -50, z = 6; P.pos.set(x, B.heightAt(x, z), z); P.yaw = 1.3; P.cam.yaw = 1.45; P.cam.pitch = .16; P.cam.d = 4.4; for (let i = 0; i < 90; i++) B.step(1); document.querySelectorAll('#hud,#touch,#toasts,#nums').forEach(e => e.style.display = 'none'); }); await p.shot('est' + est); await p.done(); }
+execSync(`python3 -c "
+from PIL import Image
+for i in (0,1): Image.open('shots/est%d.png'%i).convert('RGB').resize((432,216)).save('arte/estilo%d.webp'%i,quality=72)"`);

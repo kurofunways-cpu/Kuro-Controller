@@ -11,7 +11,7 @@ export const Store = {
   get(k) { try { if (window.AndroidSave) { const v = window.AndroidSave.get(k); if (v) return v; } } catch (e) { } try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { let ok = false; try { if (window.AndroidSave) { window.AndroidSave.set(k, v); ok = true; } } catch (e) { } try { localStorage.setItem(k, v); ok = true; } catch (e) { } return ok; },
 };
-export const SETDEF = { sens: 1, invY: 0, vol: .9, mus: .6, gfx: 1, vib: 1, size: 1, nums: 1, dif: 1 };
+export const SETDEF = { sens: 1, invY: 0, vol: .9, mus: .6, gfx: 1, vib: 1, size: 1, nums: 1, dif: 1, estilo: 0 };
 export const settings = { ...SETDEF }; try { Object.assign(settings, JSON.parse(Store.get('brumal_cfg') || '{}')); } catch (e) { }
 export const saveCfg = () => Store.set('brumal_cfg', JSON.stringify(settings));
 const fresh = () => ({ v: 1, inv: { espada_velha: 1, panela: 1, picareta: 1, machado: 1, pocao: 3 }, eq: { arma: 'espada_velha', arma2: null, corpo: null, a1: 'panela', a2: null, a3: null }, lascas: 10, lvl: 1, xp: 0, pts: 0, at: { forca: 0, foco: 0, vida: 0, vigor: 0 }, best: {}, prem: 0, q: {}, chests: {}, fires: { vila: 1 }, fire: 'vila', candeia: 0, gates: {}, seen: {}, fog: '', day: .37, time: 1, kills: 0, deaths: 0, bosses: {}, tips: {}, hp: null, end: 0 });

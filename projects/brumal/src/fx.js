@@ -1,3 +1,4 @@
+import { NOVO } from './estilo.js';
 import * as THREE from 'three';
 import { C, clamp01, rand, TAU, damp } from './util.js';
 import { heightAt, W } from './world.js';
@@ -7,7 +8,7 @@ export const FX = { shake: 0, nums: true };
 const slashes = [], tele = [], nums = [], orbs = [];
 export function initFx(sc, camera, el) {
   scene = sc; cam = camera; layer = el;
-  im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: .96 }), MAX); im.frustumCulled = false; im.setColorAt(0, col.set('#fff')); scene.add(im);
+  im = new THREE.InstancedMesh(NOVO ? new THREE.IcosahedronGeometry(.42, 0) : new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: .96 }), MAX); im.frustumCulled = false; im.setColorAt(0, col.set('#fff')); scene.add(im);
   for (let i = 0; i < MAX; i++) { P.push({ life: 0 }); im.setMatrixAt(i, m4.makeScale(0, 0, 0)); }
   const arc = new THREE.BufferGeometry(), ap = [], au = [], ai = []; const n = 28; for (let i = 0; i <= n; i++) { const a = (i / n - .5) * Math.PI * 1.25; for (const r of [.42, 1]) { ap.push(Math.sin(a) * r, 0, Math.cos(a) * r); au.push(i / n, r > .5 ? 1 : 0); } if (i < n) { const b = i * 2; ai.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }
   arc.setAttribute('position', new THREE.Float32BufferAttribute(ap, 3)); arc.setAttribute('uv', new THREE.Float32BufferAttribute(au, 2)); arc.setIndex(ai);

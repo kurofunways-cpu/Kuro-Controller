@@ -22,7 +22,10 @@ adb shell dumpsys meminfo $P | grep -E "TOTAL|Graphics|Native Heap" > $O/memoria
 adb shell input keyevent 3; sleep 5; adb shell am start -W -n $P/.MainActivity; sleep 8; tela 8-voltou-do-inicio; adb shell pidof $P >> $O/vivo.txt
 # fechar de vez e abrir de novo: o save tem que estar lá
 adb shell am force-stop $P; sleep 12; adb shell am start -W -n $P/.MainActivity | tee -a $O/abrir.txt; sleep 6; adb shell pidof $P >> $O/vivo.txt; sleep 24; tela 9-reabriu; adb shell pidof $P >> $O/vivo.txt
-adb shell input tap $(pt 276 640); sleep 10; tela 10-continuou; adb shell pidof $P >> $O/vivo.txt
+adb shell input tap $(pt 270 511); sleep 10; tela 10-continuou; adb shell pidof $P >> $O/vivo.txt
+# estilo Sombrio: escolher na tela inicial, continuar o mesmo save, montar no cavalo
+adb shell am force-stop $P; sleep 4; adb shell am start -W -n $P/.MainActivity; sleep 26; adb shell input tap $(pt 385 768); sleep 4; tela 14-estilos; adb shell input tap $(pt 519 578); sleep 40; tela 15-sombrio-titulo; adb shell input tap $(pt 270 511); sleep 18; tela 16-sombrio-jogo
+adb shell input tap $(pt 808 487); sleep 5; tela 17-sombrio-cavalo; adb shell input swipe $(pt 110 740) $(pt 110 480) 4000; sleep 1; tela 18-sombrio-andou; adb shell pidof $P >> $O/vivo.txt; echo sombrio >> $O/memoria.txt; adb shell dumpsys meminfo $P | grep -E "TOTAL|Graphics|Native Heap" >> $O/memoria.txt
 adb logcat -d -s Brumal:V AndroidRuntime:E chromium:W cr_:W | tail -150 > $O/registro.txt
 adb logcat -b all -d | grep -vE "NamespaceManager|Access denied finding|Can't format flag" | grep -E "kurofunways|lowmemorykiller|lmkd|am_kill|am_proc_died|am_low_memory|F DEBUG|Fatal signal|wm_finish|wm_destroy|wm_task_removed" | tail -200 > $O/sistema.txt
 # botão de atualizar: um aplicativo mais velho procura, baixa a versão publicada e pede a instalação

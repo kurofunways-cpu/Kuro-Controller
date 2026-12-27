@@ -6,5 +6,6 @@ const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: !dbg
 let css = fs.readFileSync('src/style.css', 'utf8');
 const ff = (fam, w, file) => `@font-face{font-family:'${fam}';font-weight:${w};src:url(data:font/woff2;base64,${b64(nm(file))}) format('woff2')}`;
 css = ff('Grenze', 400, '@fontsource/grenze/files/grenze-latin-400-normal.woff2') + ff('Grenze', 600, '@fontsource/grenze/files/grenze-latin-600-normal.woff2') + ff('Grenze Gotisch', '100 900', '@fontsource-variable/grenze-gotisch/files/grenze-gotisch-latin-wght-normal.woff2') + css;
-const html = fs.readFileSync('src/index.html', 'utf8').replace('/*CSS*/', () => css).replace('/*JS*/', () => r.outputFiles[0].text.replace(/<\/script/g, '<\\/script'));
+const A = 'arte/', pac = [0, 1].filter(i => fs.existsSync(A + `estilo${i}.webp`)).map(i => `<script type="text/plain" id="est${i}">${b64(A + `estilo${i}.webp`)}</script>\n`).join('') + `<script type="text/plain" id="pacT">${b64(A + 'texturas.webp')}</script>\n<script type="application/json" id="pacI">${fs.readFileSync(A + 'modelos.json', 'utf8')}</script>\n<script type="text/plain" id="pac">${b64(A + 'modelos.bin')}</script>\n`;
+const html = fs.readFileSync('src/index.html', 'utf8').replace('<script>/*JS*/', () => pac + '<script>/*JS*/').replace('/*CSS*/', () => css).replace('/*JS*/', () => r.outputFiles[0].text.replace(/<\/script/g, '<\\/script'));
 fs.mkdirSync('dist', { recursive: true }); fs.writeFileSync(dbg ? 'dist/debug.html' : 'dist/brumal.html', html); console.log((html.length / 1024 | 0) + ' KB');

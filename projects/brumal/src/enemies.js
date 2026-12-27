@@ -1,3 +1,5 @@
+import { jeito, golpesProprios } from './jeitos.js';
+import { NOVO, molde } from './estilo.js';
 import * as THREE from 'three';
 import { clamp, clamp01, damp, dampA, wrapA, lerp, pick, rand, smooth, TAU } from './util.js';
 import { human, golem, wolf, slime, dummy, weaponMesh, poseHuman, poseGolem, poseWolf, poseSlime, CLIPS } from './rig.js';
@@ -26,8 +28,9 @@ const mk = {
 const FAM = { gente: [human, poseHuman], fera: [fera, poseFera], inseto: [inseto, poseInseto], voador: [voador, poseVoador], verme: [verme, poseVerme], coisa: [coisa, poseCoisa], peixe: [peixe, posePeixe], lula: [lula, poseLula], ave: [ave, poseAve], golem: [golem, poseGolem], gosma: [slime, poseSlime] };
 const FAMV = { gosma: 'gosma', pedregulho: 'golem', colosso: 'golem', lobo: 'fera' };
 export const familia = type => ENEMIES[type].corpo ? ENEMIES[type].corpo.f : FAMV[type] || (type === 'boneco' || type === 'giratorio' ? 'boneco' : 'gente');
+golpesProprios(ENEMIES, familia);
 // monta o corpo de qualquer criatura do bestiário
-export function criar(type, i = 0, sp = {}) { const c = ENEMIES[type], b = c.corpo; if (!b) return mk[type](i, sp); const r = FAM[b.f][0]({ ...b.o, key: type, scale: (b.sc || 1) }); if (b.arma) r.hold(weaponMesh(b.arma, b.pal || {})); return r; }
+export function criar(type, i = 0, sp = {}) { if (NOVO) molde.id = 'b:' + type; const c = ENEMIES[type], b = c.corpo; if (!b) return mk[type](i, sp); const r = FAM[b.f][0]({ ...b.o, key: type, scale: (b.sc || 1) }); if (b.arma) r.hold(weaponMesh(b.arma, b.pal || {})); return r; }
 export function posar(type) { const f = familia(type); return f === 'boneco' ? null : FAM[f][1]; }
 export function altura(rig) { const g = rig.mesh.geometry; if (!g.boundingBox) g.computeBoundingBox(); return g.boundingBox.max.y * rig.scale; }
 /* ---------- projéteis ---------- */
@@ -159,7 +162,7 @@ export class Enemies {
       if (a.summon) { e.sumT = this.G.time; if (this.meu(e)) this.summon(e, a.summon, a.n || 2); e.hit = true; } if (a.beam) { const H = e.fam === 'voador' ? e.rig.voaY * e.rig.scale : Math.min(e.alt * .6, 2.4); fx.beam(e.pos.x, e.pos.y + H, e.pos.z, e.yaw, a.len, a.wid, s + .1, '#ff6a4a', P.y + 1 - (e.pos.y + H), d); snd('laser', e.pos.x, e.pos.z, P); }
       if (a.jump) { const k = .25; e.tx = P.x + (pl.rvx || 0) * k; e.tz = P.z + (pl.rvz || 0) * k; const q = Math.hypot(e.tx - e.pos.x, e.tz - e.pos.z), mx = Math.max(6, a.rg); if (q > mx) { e.tx = e.pos.x + (e.tx - e.pos.x) * mx / q; e.tz = e.pos.z + (e.tz - e.pos.z) * mx / q; } e.tele = fx.circle(e.tx, e.tz, a.area, s, '#ff4a34'); e.sx = e.pos.x; e.sz = e.pos.z; e.sy = e.pos.y; e.air = 1; snd('pulo'); fx.dust(e.pos.x, e.pos.y, e.pos.z, 12); }
       if (a.leap) { e.sx = e.pos.x; e.sz = e.pos.z; const q = Math.max(.1, Math.hypot(e.tx - e.pos.x, e.tz - e.pos.z)), L = Math.min(q + .3, a.rg + .8); e.lx = (e.tx - e.pos.x) / q * L / s; e.lz = (e.tz - e.pos.z) / q * L / s; } if (a.burrow) { const g = groundAt(e.tx, e.tz, P.y + 1); if (g > -.6) { const q = { x: e.tx, y: g, z: e.tz }; pushOut(q, Math.min(e.r, 1)); e.pos.set(q.x, g, q.z); } }
-      if (!a.shoot && !a.jump && !a.dash && !a.leap && !a.burrow && !a.bomb && !a.beam && !a.summon && a.c && a.c !== 'esmagar' && a.c !== 'empina' && !a.area) fx.slash(e.pos.x, e.pos.y + Math.min(e.alt * .55, 2.4), e.pos.z, e.yaw, a.rg + e.r * .6, { c: '#ffd9cf', d: .24, dir: a.c === 'corte2' || a.c === 'soco2' ? -1 : 1, ...(a.c === 'estocada' ? { roll: 1.5 } : {}) });
+      if (!a.shoot && !a.jump && !a.dash && !a.leap && !a.burrow && !a.bomb && !a.beam && !a.summon && a.c && a.base !== 'esmagar' && a.base !== 'empina' && !a.area) fx.slash(e.pos.x, e.pos.y + Math.min(e.alt * .55, 2.4), e.pos.z, e.yaw, a.rg + e.r * .6, { c: '#ffd9cf', d: .24, dir: a.c === 'corte2' || a.c === 'soco2' ? -1 : 1, ...(a.c === 'estocada' ? { roll: 1.5 } : {}) });
     }
     if (ph < 2) {
       const q = ph - 1; if (a.burrow) { e.bur = 1 - smooth(0, .8, q); if (q > .35) { e.under = 0; if (!e.fired) { e.fired = 1; this.boom(e, a, e.pos.x, e.pos.z, LP, LL, dl); } } return [0, 0, 20]; }
@@ -193,7 +196,7 @@ export class Enemies {
   }
   animate(e, dt, rx, rz) {
     const R = e.rig, s = Math.sin(e.yaw), c = Math.cos(e.yaw), sc = R.scale, a = e.atk, P = this.alvo(e).pos; const hunt = e.st === 'caça' || e.st === 'golpe'; const ly = hunt ? clamp(wrapA(Math.atan2(P.x - e.pos.x, P.z - e.pos.z) - e.yaw), -1, 1) : 0;
-    e.pose(R, { fwd: (rx * s + rz * c) / sc, side: (rx * c - rz * s) / sc, run: Math.hypot(rx, rz) > 5.2, ground: !e.air, vy: e.air && a ? (e.ph < 1.5 ? 6 : -6) : 0, yaw: e.yaw, guard: hunt, stun: e.st === 'tonto', flinch: e.flinch, dead: e.dead, armed: e.fam === 'gente' && !!R.held && e.type !== 'atirador', squash: e.squash, look: hunt ? [ly, 0] : null, fidget: 1, tired: e.hp < e.max * .25 ? .7 : 0 }, dt);
+    const sP = { fwd: (rx * s + rz * c) / sc, side: (rx * c - rz * s) / sc, run: Math.hypot(rx, rz) > 5.2, ground: !e.air, vy: e.air && a ? (e.ph < 1.5 ? 6 : -6) : 0, yaw: e.yaw, guard: hunt, stun: e.st === 'tonto', flinch: e.flinch, dead: e.dead, armed: e.fam === 'gente' && !!R.held && e.type !== 'atirador', squash: e.squash, look: hunt ? [ly, 0] : null, fidget: 1, tired: e.hp < e.max * .25 ? .7 : 0 }; e.pose(R, sP, dt); jeito(R, e.type, sP, e.st === 'ocioso' || e.st === 'volta', e.st === 'golpe' ? 1 : 0);
     if (e.st === 'golpe' && a && a.c && !e.dead) R.play(CLIPS[a.c], e.ph); if (e.st === 'rugido') { R.r('to', -26); R.r('he', -30); R.r('bo', -20); R.r('ja', 40); R.r('aR', -30, 0, -70); R.r('aL', -30, 0, 70); }
     R.finish(e.dead ? 9 : 15, dt); R.mesh.position.set(e.pos.x, e.pos.y + (e.hopY || 0) + (e.leapY || 0) - (e.bur || 0) * (e.alt + .4), e.pos.z); R.mesh.rotation.y = e.yaw; if (e.slowT > 0 && R.flash <= 0) { R.mat.emissive.set('#1c4a5c'); e.frz = 1; } else if (e.frz && R.flash <= 0) { e.frz = 0; R.mat.emissive.set('#000000'); }
   }

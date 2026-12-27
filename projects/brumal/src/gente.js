@@ -1,3 +1,4 @@
+import { NOVO, heroi } from './estilo.js';
 import { postura } from './posturas.js';
 import { Rig } from './rig.js';
 import { clamp, clamp01, wrapA, damp } from './util.js';
@@ -52,6 +53,7 @@ const HATS = {
   chaleira: (g, c, d) => { g.box(0, 1.82, 0, .56, .46, .52, c, { taper: .8, bottom: true }); g.box(0, 2.1, 0, .16, .08, .16, d); g.box(.36, 1.86, 0, .24, .1, .1, c, { rz: .7, ...BT }); g.box(-.34, 1.84, 0, .06, .28, .08, d, BT); for (const s of [-1, 1]) g.box(s * .1, 1.84, .245, .07, .1, .02, '#1a1e20', GL); },
 };
 export function human(o = {}) {
+  if (NOVO && o._eq) o = { ...o, _geo: heroi(o._eq, o._vis), key: null };
   const L = { pele: '#d9a47c', camisa: '#5b7f86', calca: '#4a4038', bota: '#38291f', cinto: '#7a5230', cabelo: '#3a2a22', ...o }; const mg = L.manga || L.camisa, w = L.gordo ? 1.42 : L.magro ? .78 : 1, f = L.esq ? .5 : L.magro ? .8 : L.gordo ? 1.12 : 1, zf = L.gordo ? 1.5 : 1;
   return new Rig(HB, (on) => {
     on('hi', g => {
