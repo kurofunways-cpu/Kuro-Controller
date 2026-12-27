@@ -108,6 +108,7 @@ public class MainActivity extends Activity {
     private final boolean[] pulso = new boolean[17]; // toque rápido entre dois quadros também conta
     private final float[] ana = new float[17]; // gatilhos e direcional analógico
     private volatile int pad = -1;
+    private volatile boolean tem;
     private volatile String nome = "";
 
     private static int botao(int k) {
@@ -138,7 +139,7 @@ public class MainActivity extends Activity {
         return (s & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD || (s & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
     }
     private void usar(InputDevice d) {
-        if (d.getId() != pad) { pad = d.getId(); nome = String.format(Locale.US, "%s %04x:%04x", d.getName().replace('|', ' '), d.getVendorId(), d.getProductId()); }
+        if (!tem || d.getId() != pad) { pad = d.getId(); nome = String.format(Locale.US, "%s %04x:%04x", d.getName().replace('|', ' '), d.getVendorId(), d.getProductId()); tem = true; }
     }
     private synchronized void zerar() { for (int i = 0; i < 17; i++) { tecla[i] = false; pulso[i] = false; ana[i] = 0; } for (int i = 0; i < 4; i++) eixo[i] = 0; }
 
@@ -146,7 +147,7 @@ public class MainActivity extends Activity {
         InputDevice d = e.getDevice();
         if (KeyEvent.isGamepadButton(e.getKeyCode()) || ehControle(d)) {
             int b = botao(e.getKeyCode());
-            if (b >= 0) { if (d != null) usar(d); else if (pad < 0) { pad = 0; nome = "Controle"; } synchronized (this) { tecla[b] = e.getAction() == KeyEvent.ACTION_DOWN; if (tecla[b]) pulso[b] = true; } return true; }
+            if (b >= 0) { if (d != null) usar(d); synchronized (this) { tecla[b] = e.getAction() == KeyEvent.ACTION_DOWN; if (tecla[b]) pulso[b] = true; } return true; }
         }
         return super.dispatchKeyEvent(e);
     }
@@ -174,8 +175,8 @@ public class MainActivity extends Activity {
         private final StringBuilder sb = new StringBuilder(160);
         /** "nome|eixos|botões", na mesma ordem da Gamepad API. Vazio quando não há controle. */
         @JavascriptInterface public String state() {
-            if (pad < 0) return "";
-            if (++n % 90 == 0 && InputDevice.getDevice(pad) == null) { pad = -1; zerar(); return ""; }
+            if (!tem) return "";
+            if (++n % 90 == 0 && InputDevice.getDevice(pad) == null) { tem = false; zerar(); return ""; } // controle desligado
             synchronized (MainActivity.this) {
                 sb.setLength(0); sb.append(nome).append('|');
                 for (int i = 0; i < 4; i++) { if (i > 0) sb.append(','); sb.append(Math.round(eixo[i] * 1000) / 1000f); }
