@@ -1,2 +1,2 @@
-sala 9ZE9N
-30 jogadores; 28 pacotes em 3827 ms; o jogador 2 vê 29 pessoas; frase true
+sala 48DPA
+30 jogadores; 25 pacotes em 3823 ms; o jogador 2 vê 29 pessoas; frase true

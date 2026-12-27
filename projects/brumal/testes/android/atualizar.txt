@@ -1,5 +1,5 @@
-  * Task{6ad58e4 #11 type=standard A=10094:com.google.android.packageinstaller U=0 visible=true visibleRequested=true mode=fullscreen translucent=true sz=1}
-    mLastPausedActivity: ActivityRecord{4390477 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStart t-1 f}}
-    topResumedActivity=ActivityRecord{6f18868 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity t11}
-    * Hist  #0: ActivityRecord{6f18868 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity t11}
+  * Task{3b72ed9 #12 type=standard A=10095:com.google.android.packageinstaller U=0 visible=true visibleRequested=true mode=fullscreen translucent=true sz=1}
+    mLastPausedActivity: ActivityRecord{48f5520 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStart t-1 f}}
+    topResumedActivity=ActivityRecord{5c06c4d u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity t12}
+    * Hist  #0: ActivityRecord{5c06c4d u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity t12}
       packageName=com.google.android.packageinstaller processName=com.google.android.packageinstaller

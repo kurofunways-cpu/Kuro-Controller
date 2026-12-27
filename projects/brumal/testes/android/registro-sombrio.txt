@@ -1,4 +1,2 @@
 --------- beginning of main
-12-27 12:38:23.455  4769  4826 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
-12-27 12:38:23.501  4769  4826 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
-12-27 12:38:23.502  4769  4831 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-27 13:10:33.675  4730  4781 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
