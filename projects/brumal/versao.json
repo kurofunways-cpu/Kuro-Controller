@@ -1,13 +1,13 @@
 {
- "versao": "1.3.1",
- "apk": "https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/cf38a0ad50e4a1b06bd292d139448a7a9eb146e7/projects/brumal/Brumal.apk",
- "html": "https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/cf38a0ad50e4a1b06bd292d139448a7a9eb146e7/projects/brumal/Brumal.html",
- "sha256": "c85c36791362f6d0d69f089551ebd162e9cde8459176f4aeffea6a063d2f42d0",
+ "versao": "1.3.2",
+ "apk": "https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/135682561cbf9ce0771003e22ef6553f4864afa4/projects/brumal/Brumal.apk",
+ "html": "https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/135682561cbf9ce0771003e22ef6553f4864afa4/projects/brumal/Brumal.html",
+ "sha256": "37cf41e5a5a0b9aa988d80e7c15811e5218fe6e978de898dc103153fdb3cef14",
  "tamanho": 7653066,
  "novidades": [
   "Estilo novo: Sombrio. Escolha na tela inicial ou nos Ajustes",
   "Toda criatura com corpo, andar e golpes só dela",
   "Cavalo: toque no botão com a cabeça de cavalo",
-  "Toque rápido nos botões nunca mais se perde"
+  "Celular lento: o jogo baixa os gráficos sozinho"
  ]
 }
