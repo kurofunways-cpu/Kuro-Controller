@@ -1,7 +1,6 @@
 --------- beginning of main
-12-27 05:09:45.892  4379  4436 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
-12-27 05:12:38.437  6194  6242 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
-12-27 05:12:38.512  6194  6241 E chromium: [ERROR:simple_backend_impl.cc(749)] Simple Cache Backend: cache directory inaccessible right after creation; path: /data/user/0/com.kurofunways.brumal/cache/WebView/Default/HTTP Cache/Code Cache/wasm
-12-27 05:12:38.516  6194  6239 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kurofunways.brumal/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
-12-27 05:12:38.516  6194  6239 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
-12-27 05:12:38.520  6194  6253 E chromium: [ERROR:disk_cache.cc(205)] Unable to create cache
+12-27 09:58:10.686  4727  4788 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-27 10:00:31.864  4727  5376 W chromium: [WARNING:sync_reader.cc(175)] ASR: No room in socket buffer.: Broken pipe (32)
+12-27 10:00:58.679  6584  6628 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-27 10:00:58.733  6584  6625 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-27 10:00:58.734  6584  6632 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
