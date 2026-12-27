@@ -5,5 +5,5 @@
 --
   Device 15: Xbox Wireless Controller
     EventHub Devices: [ 14 ] 
-    Generation: 557
+    Generation: 830
     IsExternal: true
