@@ -21,7 +21,7 @@ export class Rig {
     this.scale = o.scale || 1; this.mesh.scale.setScalar(this.scale); this.phase = 0; this.flash = 0; this.held = null; this.flashC = new THREE.Color('#ffffff');
     this.clip = null; this.clipP = 0; this.t = Math.random() * 9;
   }
-  dispose() { if (!this.shared) this.mesh.geometry.dispose(); this.mat.dispose(); this.mesh.skeleton.dispose(); this.mesh.removeFromParent(); }
+  dispose() { if (this.held) this.held.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (!this.shared) this.mesh.geometry.dispose(); this.mat.dispose(); this.mesh.skeleton.dispose(); this.mesh.removeFromParent(); }
   hold(mesh, bone = 'we') { if (this.held) this.held.removeFromParent(); this.held = mesh; if (mesh) this.bones[this.ix[bone]].add(mesh); }
   begin() { const t = this.tgt; t.fill(0); for (let i = 0; i < this.n; i++) t[i * 9 + 6] = t[i * 9 + 7] = t[i * 9 + 8] = 1; }
   r(b, x, y = 0, z = 0) { const i = this.ix[b]; if (i === undefined) return; const t = this.tgt; t[i * 9] += x * D; t[i * 9 + 1] += y * D; t[i * 9 + 2] += z * D; }
@@ -77,50 +77,28 @@ export const CLIPS = {
   saltoAr: clip([[0, { ro: [0, 0, 0], to: [10, 0, 0], lR: [-40, 0, 0], sR: [80, 0, 0], lL: [-40, 0, 0], sL: [80, 0, 0], aR: [-30, 0, -30], fR: [-30, 0, 0], aL: [-30, 0, 30], fL: [-30, 0, 0] }], [1, { ro: [0, 0, 0, 0, -.34, 0], to: [36, 0, 0], lR: [-70, 0, 0], sR: [100, 0, 0], lL: [-70, 0, 0], sL: [100, 0, 0], aR: [40, 0, -30], aL: [40, 0, 30] }], [1.2, { ro: [0, 0, 0], to: [-16, 0, 0], aR: [-190, 0, 0], fR: [-20, 0, 0], we: [-10, 0, 0], aL: [-180, 0, 0], lR: [-60, 0, 0], sR: [70, 0, 0], lL: [10, 0, 0], sL: [60, 0, 0] }], [1.85, { to: [-20, 0, 0] }], [2, { aR: [-46, 0, 0], we: [60, 0, 0], aL: [-50, 0, 0], to: [48, 0, 0], ro: [0, 0, 0, 0, -.34, 0], lR: [-70, 0, 0], sR: [100, 0, 0], lL: [-30, 0, 0], sL: [90, 0, 0] }, 1], [2.6, {}], [3, { ro: [0, 0, 0] }]], 2.6),
   investida: clip([[0, { to: [20, -30, 0], aR: [20, -40, 0], fR: [-90, 0, 0], we: [70, 0, 0], aL: [-60, 0, 0], fL: [-60, 0, 0] }], [1, { to: [40, -44, 0], aR: [44, -20, 0], fR: [-100, 0, 0], ro: [0, 0, 0, 0, -.2, -.1], aL: [-80, 10, 0] }], [1.12, { to: [50, 14, 0], aR: [-92, 0, 0], fR: [-2, 0, 0], we: [90, 0, 0], ro: [0, 0, 0, 0, -.16, .1], aL: [50, 0, 30] }, 1], [2, {}], [3, { ro: [0, 0, 0] }]]),
   varrer: clip([[0, { aR: [-60, -70, 0], fR: [-20, 0, 0], to: [8, -40, 0], aL: [-20, 0, 30] }], [1, { aR: [-66, -120, 0], fR: [-20, 0, 0], to: [10, -64, 0], hi: [0, -20, 0] }], [1.8, { aR: [-66, 70, 0], fR: [-6, 0, 0], to: [18, 56, 0], hi: [0, 24, 0], aL: [20, 0, 50] }, 1], [3, {}]]),
+  arco: clip([[0, { aL: [-60, 30, 0], fL: [-20, 0, 0], aR: [-60, -20, 0], fR: [-90, 0, 0], to: [0, -30, 0], he: [0, 28, 0] }], [1, { aL: [-88, 46, 0], fL: [0, 0, 0], aR: [-84, -52, 0], fR: [-112, 0, 0], to: [-3, -52, 0], he: [0, 50, 0] }], [1.3, { aR: [-70, -96, 0], fR: [-60, 0, 0], to: [-6, -58, 0] }, 1], [3, {}]]),
+  tiro: clip([[0, { aR: [-60, -8, 0], fR: [-40, 0, 0], we: [70, 0, 0], to: [0, -14, 0], aL: [-10, 0, 20] }], [1, { aR: [-90, 4, 0], fR: [0, 0, 0], we: [88, 0, 0], to: [-2, -22, 0], he: [0, 18, 0] }], [1.3, { aR: [-122, 4, 0], fR: [-22, 0, 0], we: [70, 0, 0], to: [-12, -26, 0] }, 1], [2.1, { aR: [-92, 4, 0], fR: [0, 0, 0] }], [3, {}]]),
+  cajado: clip([[0, { aR: [-70, -20, 0], fR: [-60, 0, 0], we: [-10, 0, 0], aL: [-40, 0, 20], to: [0, -12, 0] }], [1, { aR: [-150, -10, 0], fR: [-30, 0, 0], we: [-20, 0, 0], aL: [-70, 20, 20], fL: [-40, 0, 0], to: [-14, -18, 0], he: [-6, 0, 0] }], [1.5, { aR: [-80, 10, 0], fR: [-4, 0, 0], we: [70, 0, 0], aL: [10, 0, 34], to: [18, 16, 0] }, 1], [3, {}]]),
+  soco1: clip([[0, { aR: [-40, -20, 0], fR: [-110, 0, 0], aL: [-60, 10, 0], fL: [-100, 0, 0], to: [4, -26, 0] }], [1, { aR: [10, -30, 0], fR: [-124, 0, 0], to: [4, -44, 0], hi: [0, -14, 0] }], [1.6, { aR: [-90, 14, 0], fR: [-4, 0, 0], we: [80, 0, 0], to: [14, 40, 0], hi: [0, 16, 0], aL: [10, 0, 14] }, 1], [3, {}]]),
+  soco2: clip([[0, { aL: [-40, 20, 0], fL: [-110, 0, 0], aR: [-60, -10, 0], fR: [-100, 0, 0], to: [4, 26, 0] }], [1, { aL: [10, 30, 0], fL: [-124, 0, 0], to: [4, 44, 0], hi: [0, 14, 0] }], [1.6, { aL: [-90, -14, 0], fL: [-4, 0, 0], to: [14, -40, 0], hi: [0, -16, 0], aR: [10, 0, -14] }, 1], [3, {}]]),
+  chute: clip([[0, { sp: [0, 0, 0], lR: [20, 0, 0], sR: [60, 0, 0], to: [6, -20, 0], aL: [-50, 0, 30], aR: [-30, 0, -40] }], [1, { sp: [0, -40, 0], lR: [30, 0, 0], sR: [100, 0, 0], to: [10, -30, 0] }], [1.7, { sp: [0, 360, 0], lR: [-104, 0, -16], sR: [4, 0, 0], to: [-26, 20, 0], aL: [20, 0, 60], aR: [20, 0, -60] }, 1], [2.3, { sp: [0, 360, 0], lR: [-60, 0, 0], sR: [60, 0, 0] }], [3, { sp: [0, 360, 0] }]]),
+  tocar: clip([[0, { aR: [-80, 10, 0], fR: [-90, 0, 0], we: [-10, 0, 0], to: [-4, 0, 0] }], [1, { aR: [-104, 30, 0], fR: [-104, 0, 0], we: [-40, 0, 0], to: [-14, 0, 0], he: [-14, 0, 0], aL: [-90, -20, 0], fL: [-60, 0, 0] }], [2, { to: [12, 0, 0], he: [6, 0, 0] }], [3, {}]]),
+  mordida: clip([[0, { bo: [0, 0, 0], he: [0, 0, 0], ja: [0, 0, 0] }], [1, { bo: [11, 0, 0, 0, -.16, -.2], he: [-26, 0, 0], ja: [34, 0, 0], l1: [-34, 0, 0], l2: [-34, 0, 0], l3: [-40, 0, 0], l4: [-40, 0, 0], k3: [50, 0, 0], k4: [50, 0, 0] }], [1.35, { bo: [-15, 0, 0, 0, .1, .24], he: [12, 0, 0], ja: [40, 0, 0], l1: [-78, 0, 0], l2: [-78, 0, 0], l3: [50, 0, 0], l4: [50, 0, 0], k3: [0, 0, 0], k4: [0, 0, 0] }, 1], [2, { bo: [7, 0, 0, 0, 0, .1], he: [16, 0, 0], ja: [0, 0, 0], l1: [-20, 0, 0], l2: [-20, 0, 0], l3: [10, 0, 0], l4: [10, 0, 0] }], [3, {}]]),
+  patada: clip([[0, { bo: [0, 0, 0], l1: [0, 0, 0], k1: [0, 0, 0], he: [0, 0, 0] }], [1, { bo: [-20, -26, 0, 0, .1, 0], l1: [-124, -30, 0], k1: [-30, 0, 0], he: [10, 24, 0], ja: [30, 0, 0] }], [1.6, { bo: [8, 30, 0, 0, -.05, .2], l1: [-60, 50, 0], k1: [0, 0, 0], he: [0, -20, 0] }, 1], [3, {}]]),
+  empina: clip([[0, { bo: [0, 0, 0], l1: [0, 0, 0], l2: [0, 0, 0] }], [1, { bo: [-54, 0, 0, 0, .5, -.3], tr: [44, 0, 0], l1: [-60, 0, 0], l2: [-60, 0, 0], k1: [50, 0, 0], k2: [50, 0, 0], he: [34, 0, 0], ja: [40, 0, 0] }], [1.6, { bo: [16, 0, 0, 0, -.18, .2], tr: [-10, 0, 0], l1: [-24, 0, 0], l2: [-24, 0, 0], k1: [0, 0, 0], k2: [0, 0, 0], he: [10, 0, 0] }, 1], [3, {}]], 2.5),
+  galope: clip([[0, { bo: [0, 0, 0], he: [0, 0, 0] }], [1, { bo: [9, 0, 0, 0, -.14, -.25], he: [30, 0, 0], l1: [-20, 0, 0], l2: [10, 0, 0], ja: [10, 0, 0] }], [1.1, { bo: [5, 0, 0, 0, -.05, .2], he: [24, 0, 0] }, 1], [2, {}], [3, {}]]),
+  pinca: clip([[0, { bo: [0, 0, 0], aR: [0, 0, 0], aL: [0, 0, 0] }], [1, { bo: [-14, 0, 0, 0, .06, -.2], aR: [-70, -40, 0], aL: [-70, 40, 0], fR: [0, 30, 0], fL: [0, -30, 0], he: [-14, 0, 0] }], [1.5, { bo: [12, 0, 0, 0, 0, .3], aR: [-6, 50, 0], aL: [-6, -50, 0], fR: [0, 0, 0], fL: [0, 0, 0], he: [16, 0, 0] }, 1], [3, {}]]),
+  ferrao: clip([[0, { ta: [0, 0, 0], tb: [0, 0, 0], bo: [0, 0, 0] }], [1, { ta: [-34, 0, 0], tb: [-40, 0, 0], bo: [-8, 0, 0], he: [-20, 0, 0] }], [1.5, { ta: [60, 0, 0], tb: [70, 0, 0], bo: [12, 0, 0, 0, 0, .25], he: [20, 0, 0] }, 1], [3, {}]]),
+  avanca: clip([[0, { bo: [0, 0, 0], aR: [0, 0, 0], aL: [0, 0, 0] }], [1, { bo: [-30, 0, 0, 0, .24, -.34], aR: [-120, 0, -30], aL: [-120, 0, 30], he: [-10, 0, 0], wR: [0, 0, 0], wL: [0, 0, 0] }], [1.3, { bo: [34, 0, 0, 0, -.2, .4], aR: [-60, 0, 10], aL: [-60, 0, -10], he: [10, 0, 0] }, 1], [2, {}], [3, {}]]),
+  boteV: clip([[0, { s1: [0, 0, 0], s2: [0, 0, 0], s3: [0, 0, 0], s4: [0, 0, 0], he: [20, 0, 0], ja: [0, 0, 0] }], [1, { s1: [-16, 0, 0], s2: [-18, 0, 0], s3: [-10, 0, 0], s4: [10, 0, 0], he: [40, 0, 0], ja: [60, 0, 0] }], [1.6, { s1: [26, 0, 0], s2: [30, 0, 0], s3: [26, 0, 0], s4: [14, 0, 0], he: [-6, 0, 0], ja: [0, 0, 0] }, 1], [3, {}]]),
+  cabecada: clip([[0, { to: [0, 0, 0], ro: [0, 0, 0] }], [1, { to: [-30, 0, 0], ro: [0, 0, 0, 0, 0, -.16], aR: [-60, 0, -40], aL: [-60, 0, 40], lR: [14, 0, 0], lL: [14, 0, 0], he: [-24, 0, 0] }], [1.4, { to: [46, 0, 0], ro: [0, 0, 0, 0, 0, .28], aR: [40, 0, -20], aL: [40, 0, 20], lR: [-40, 0, 0], lL: [20, 0, 0], he: [10, 0, 0] }, 1], [3, { ro: [0, 0, 0] }]]),
+  mordeP: clip([[0, { he: [0, 0, 0], ja: [0, 0, 0], bo: [0, 0, 0] }], [1, { he: [-34, 0, 0], ja: [54, 0, 0], bo: [-12, 0, 0, 0, .1, -.2] }], [1.4, { he: [-10, 0, 0], ja: [60, 0, 0], bo: [8, 0, 0, 0, .1, .3] }, 1], [2, { he: [10, 0, 0], ja: [0, 0, 0] }], [3, {}]]),
+  bica: clip([[0, { he: [0, 0, 0], bo: [0, 0, 0] }], [1, { he: [-40, 0, 0], bo: [-20, 0, 0, 0, .1, 0], wR: [0, 0, -90], wL: [0, 0, 90], ja: [30, 0, 0] }], [1.5, { he: [64, 0, 0], bo: [24, 0, 0, 0, 0, .2], ja: [0, 0, 0] }, 1], [3, {}]]),
+  chicote: clip([[0, { t1: [0, 0, 0], t2: [0, 0, 0], u1: [0, 0, 0], u2: [0, 0, 0], bo: [0, 0, 0] }], [1, { t1: [-104, 0, 0], t2: [-104, 0, 0], u1: [-40, 0, 0], u2: [-40, 0, 0], bo: [-14, 0, 0], he: [-16, 0, 0] }], [1.6, { t1: [6, 0, 0], t2: [6, 0, 0], u1: [10, 0, 0], u2: [10, 0, 0], bo: [16, 0, 0], he: [14, 0, 0] }, 1], [3, {}]]),
   morder: clip([[0, { bo: [0, 0, 0], he: [0, 0, 0] }], [1, { bo: [10, 0, 0, 0, -.18, -.2], he: [-24, 0, 0], l1: [-30, 0, 0], l2: [-30, 0, 0], l3: [-50, 0, 0], l4: [-50, 0, 0] }], [1.3, { bo: [-14, 0, 0, 0, .1, .2], he: [10, 0, 0], l1: [-80, 0, 0], l2: [-80, 0, 0], l3: [50, 0, 0], l4: [50, 0, 0] }, 1], [2, { bo: [6, 0, 0, 0, 0, .1], l1: [-20, 0, 0], l2: [-20, 0, 0], l3: [10, 0, 0], l4: [10, 0, 0] }], [3, {}]]),
 };
 
-/* ---------- humanos ---------- */
-const HB = [['ro', null, [0, 0, 0]], ['sp', 'ro', [0, .86, 0]], ['hi', 'sp', [0, .86, 0]], ['to', 'hi', [0, .98, 0]], ['he', 'to', [0, 1.5, 0]], ['aR', 'to', [-.365, 1.42, 0]], ['fR', 'aR', [-.365, 1.1, 0]], ['we', 'fR', [-.365, .79, .02]], ['aL', 'to', [.365, 1.42, 0]], ['fL', 'aL', [.365, 1.1, 0]], ['hL', 'fL', [.365, .79, .02]], ['lR', 'hi', [-.145, .84, 0]], ['sR', 'lR', [-.145, .46, 0]], ['lL', 'hi', [.145, .84, 0]], ['sL', 'lL', [.145, .46, 0]], ['ca', 'to', [0, 1.45, -.17]], ['cb', 'ca', [0, 1.02, -.19]]];
-export function human(o = {}) {
-  const L = { pele: '#d9a47c', camisa: '#5b7f86', calca: '#4a4038', bota: '#38291f', manga: null, luva: null, cinto: '#7a5230', cabelo: '#3a2a22', ...o }; const mg = L.manga || L.camisa;
-  return new Rig(HB, (on) => {
-    on('hi', g => { g.box(0, .9, 0, .46, .22, .29, L.calca, { bottom: true }); g.box(0, .985, 0, .5, .1, .33, L.cinto); g.box(0, .985, .17, .12, .1, .03, '#d9a441'); if (L.saia) g.box(0, .74, 0, .52, .44, .36, L.saia, { taper: .82, bottom: true }); if (L.lanterna) { g.box(.29, .84, .06, .13, .18, .13, '#ffc65a', { grad: 1, bottom: true }); g.box(.29, .95, .06, .16, .05, .16, '#2a3b40'); g.box(.29, .74, .06, .16, .04, .16, '#2a3b40', { bottom: true }); } });
-    on('to', g => {
-      g.box(0, 1.24, 0, .5, .5, .3, L.camisa, { taper: 1.12, taperZ: 1.04, bottom: true });
-      if (L.peito) { g.box(0, 1.29, .005, .56, .34, .35, L.peito, { taper: 1.08, bottom: true }); g.box(0, 1.3, .185, .1, .3, .03, L.friso || '#d9a441'); }
-      if (L.colete) { g.box(-.17, 1.24, .02, .2, .5, .33, L.colete, { bottom: true }); g.box(.17, 1.24, .02, .2, .5, .33, L.colete, { bottom: true }); }
-      if (L.avental) g.box(0, 1.16, .17, .4, .62, .03, L.avental);
-      if (L.ombro) for (const s of [-1, 1]) g.box(s * .4, 1.47, 0, .27, .16, .32, L.ombro, { rz: -s * .25, taper: .8, bottom: true });
-      if (L.cachecol) { g.box(0, 1.5, .01, .46, .15, .4, L.cachecol, { bottom: true }); g.box(.1, 1.36, .19, .13, .26, .05, L.cachecol, { rz: .1 }); }
-      if (L.mochila) { g.box(0, 1.24, -.32, .5, .62, .34, L.mochila, { bottom: true }); g.box(0, 1.6, -.32, .56, .16, .3, '#c9b48a', { bottom: true }); g.box(.2, 1.2, -.5, .16, .24, .06, '#a8443a'); }
-      if (L.bandoleira) g.box(0, 1.24, .005, .1, .62, .35, L.bandoleira, { rz: .7 });
-    });
-    if (L.capa) { on('ca', g => g.box(0, 1.24, -.19, .56, .46, .05, L.capa, { taper: .86, bottom: true })); on('cb', g => { g.box(0, .84, -.2, .6, .4, .05, L.capa, { taper: .94, bottom: true }); if (L.capaPonta) for (let i = -1; i < 2; i++) g.box(i * .2, .6, -.2, .16, .16, .045, L.capaPonta, { taper: 1, rz: .785, bottom: true }); }); }
-    on('he', g => {
-      g.box(0, 1.73, 0, .44, .42, .42, L.pele, { bottom: true, grad: .9 });
-      for (const s of [-1, 1]) { if (!L.semOlho) { g.box(s * .1, 1.74, .212, .065, .1, .015, L.olho || '#1f2a2d', { grad: 1 }); g.box(s * .1, 1.83, .214, .1, .025, .015, L.cabelo, { rz: s * (L.bravo ? .35 : -.05) }); } }
-      if (L.nariz) g.box(0, 1.68, .24, .09, .1, .09, L.pele);
-      const c = L.cabelo;
-      if (L.penteado === 'curto') { g.box(0, 1.96, -.02, .48, .12, .47, c, { taper: .9 }); g.box(0, 1.8, -.2, .48, .36, .08, c); g.box(-.02, 1.92, .2, .34, .1, .07, c, { rz: .12 }); for (const s of [-1, 1]) g.box(s * .225, 1.82, -.06, .04, .22, .28, c); g.box(.12, 2.04, .02, .2, .1, .22, c, { rz: -.4 }); }
-      if (L.penteado === 'coque') { g.box(0, 1.95, -.02, .48, .13, .47, c, { taper: .86 }); g.box(0, 1.78, -.21, .47, .36, .08, c); g.box(0, 2.06, -.16, .24, .2, .24, c, { ry: .5 }); for (const s of [-1, 1]) g.box(s * .22, 1.84, .02, .05, .2, .38, c); }
-      if (L.penteado === 'tranca') { g.box(0, 1.95, -.01, .48, .13, .47, c, { taper: .88 }); g.box(0, 1.78, -.21, .47, .38, .08, c); for (const s of [-1, 1]) { g.box(s * .23, 1.78, 0, .06, .34, .36, c); g.box(s * .22, 1.5, .12, .1, .34, .1, c); g.box(s * .22, 1.34, .12, .12, .05, .12, '#d8433b'); } }
-      if (L.penteado === 'careca') { g.box(0, 1.8, -.2, .46, .2, .06, c); }
-      if (L.barba) { g.box(0, 1.56, .17, .36, .2, .14, L.barba, { bottom: true }); g.box(0, 1.42, .17, .22, .16, .1, L.barba, { bottom: true }); g.box(0, 1.645, .225, .26, .05, .05, L.barba); }
-      if (L.capuz) { g.box(0, 1.98, -.02, .54, .12, .52, L.capuz, { taper: .7 }); g.box(0, 1.74, -.24, .54, .46, .08, L.capuz); for (const s of [-1, 1]) g.box(s * .25, 1.74, -.03, .06, .46, .46, L.capuz); }
-      if (L.mascara) g.box(0, 1.62, .205, .46, .19, .05, L.mascara, { bottom: true });
-      if (L.chapeu) { g.box(0, 1.96, 0, .86, .06, .86, L.chapeu, { bottom: true }); g.box(0, 2.08, 0, .46, .22, .46, L.chapeu, { taper: .8 }); g.box(0, 2.01, 0, .48, .06, .48, '#a8443a'); }
-      if (L.gorro) { g.box(0, 1.97, 0, .5, .2, .5, L.gorro, { taper: .8 }); g.box(0, 1.89, 0, .53, .1, .53, '#ece4d2'); g.box(0, 2.13, 0, .15, .14, .15, '#ece4d2'); }
-      if (L.elmo) { g.box(0, 1.9, -.01, .52, .26, .51, L.elmo, { taper: .85 }); g.box(0, 1.8, .24, .07, .3, .05, L.elmo); for (const s of [-1, 1]) g.box(s * .25, 1.74, 0, .05, .3, .4, L.elmo); }
-      if (L.bico) { g.box(0, 1.76, .02, .5, .4, .48, '#3d485c', { taper: .92, bottom: true }); g.box(0, 1.68, .4, .16, .18, .4, '#d99a2e', { rx: .22, taper: .5 }); for (const s of [-1, 1]) { g.box(s * .13, 1.8, .265, .11, .09, .02, '#ffcf4a', { rz: s * .3, grad: 1 }); } for (let i = -2; i < 3; i++) g.box(i * .1, 2.1, -.08 - Math.abs(i) * .03, .08, .4 - Math.abs(i) * .06, .1, i % 2 ? '#55637c' : '#343f52', { rz: -i * .22, rx: -.35 }); }
-    });
-    for (const [s, a, f, h] of [[-1, 'aR', 'fR', 'we'], [1, 'aL', 'fL', 'hL']]) {
-      const x = s * .365;
-      on(a, g => g.box(x, 1.27, 0, .185, .38, .21, mg, { bottom: true })); on(f, g => { g.box(x, .97, 0, .17, .3, .19, L.antebraco || mg, { bottom: true }); g.box(x, .81, 0, .185, .14, .2, L.luva || L.pele, { bottom: true }); if (L.bracal) g.box(x, .98, 0, .2, .2, .22, L.bracal, { bottom: true }); });
-    }
-    for (const [s, a, f] of [[-1, 'lR', 'sR'], [1, 'lL', 'sL']]) { const x = s * .13; on(a, g => g.box(x, .65, 0, .205, .42, .23, L.calca, { bottom: true })); on(f, g => { g.box(x, .32, 0, .19, .32, .21, L.calca, { bottom: true }); g.box(x, .17, .01, .22, .24, .25, L.bota); g.box(x, .055, .05, .225, .11, .34, L.bota, { grad: .7 }); }); }
-  }, o);
-}
 /* ---------- golem ---------- */
 const GB = [['ro', null, [0, 0, 0]], ['sp', 'ro', [0, .8, 0]], ['hi', 'sp', [0, .8, 0]], ['to', 'hi', [0, 1, 0]], ['he', 'to', [0, 1.72, .18]], ['aR', 'to', [-.78, 1.62, 0]], ['fR', 'aR', [-.86, 1.05, 0]], ['we', 'fR', [-.86, .5, 0]], ['aL', 'to', [.78, 1.62, 0]], ['fL', 'aL', [.86, 1.05, 0]], ['lR', 'hi', [-.3, .78, 0]], ['sR', 'lR', [-.3, .4, 0]], ['lL', 'hi', [.3, .78, 0]], ['sL', 'lL', [.3, .4, 0]]];
 export function golem(o = {}) {
@@ -146,10 +124,22 @@ export function wolf(o = {}) {
 }
 /* ---------- gosma ---------- */
 export function slime(o = {}) {
-  const [a, b] = o.pal || ['#6fae7a', '#a7dba0'];
-  return new Rig([['ro', null, [0, 0, 0]], ['bo', 'ro', [0, 0, 0]], ['tp', 'bo', [0, .5, 0]]], on => {
-    on('bo', g => { g.box(0, .34, 0, 1.1, .68, 1.1, a, { taper: .86, grad: .6 }); for (const s of [-1, 1]) { g.box(s * .2, .42, .5, .16, .2, .06, '#1d3230', { grad: 1 }); g.box(s * .2 + .03, .47, .535, .05, .06, .02, '#ffffff', { grad: 1 }); } g.box(0, .24, .53, .2, .05, .03, '#1d3230'); });
-    on('tp', g => { g.box(0, .78, 0, .72, .26, .72, b, { taper: .7 }); g.box(.12, .98, -.05, .3, .2, .3, '#b5533c', { taper: .5 }); g.box(.12, .88, -.05, .12, .14, .12, '#e6d9bf'); g.box(-.22, .92, .1, .16, .12, .16, '#b5533c', { taper: .5 }); });
+  const [a, b] = o.pal || ['#6fae7a', '#a7dba0'], t = o.topo || 'cogu', ol = o.olho || '#1d3230';
+  return new Rig([['ro', null, [0, 0, 0]], ['bo', 'ro', [0, 0, 0]], ['tp', 'bo', [0, .5, 0]], ['ey', 'bo', [0, .42, .5]], ['tr', 'bo', [0, .3, -.5]]], on => {
+    on('bo', g => { if (t === 'larva') { g.box(0, .32, .1, .8, .6, .7, a, { taper: .86, grad: .7 }); g.box(0, .3, -.42, .72, .54, .5, b, { taper: .86, grad: .7 }); } else { g.box(0, .34, 0, 1.1, .68, 1.1, a, { taper: .86, grad: .6 }); g.box(0, .1, 0, 1.22, .2, 1.22, a, { taper: .92, grad: .6 }); } if (t === 'cara') { for (const [x, y, z] of [[.3, .5, .54], [-.34, .3, .55]]) g.box(x, y, z, .2, .26, .04, b, { grad: 1 }); } g.box(0, .22, t === 'larva' ? .46 : .55, .22, .06, .03, ol); });
+    on('ey', g => { const z = t === 'larva' ? .47 : .5; for (const s of [-1, 1]) { g.box(s * .2, .42, z, .17, .22, .06, ol, { grad: 1, bottom: true }); g.box(s * .2 + .03, .47, z + .035, .05, .07, .02, '#ffffff', { grad: 1, bottom: true }); } });
+    on('tr', g => { if (t === 'larva') { g.box(0, .26, -.82, .58, .44, .44, a, { taper: .8, grad: .7 }); g.box(0, .22, -1.12, .38, .3, .3, b, { taper: .7, grad: .7 }); } });
+    on('tp', g => {
+      if (t !== 'larva') g.box(0, .78, 0, .72, .26, .72, b, { taper: .7 });
+      if (t === 'cogu') { g.box(.12, .98, -.05, .3, .2, .3, '#b5533c', { taper: .5 }); g.box(.12, .88, -.05, .12, .14, .12, '#e6d9bf'); g.box(-.22, .92, .1, .16, .12, .16, '#b5533c', { taper: .5 }); }
+      if (t === 'folha') { g.box(0, 1, 0, .06, .3, .06, '#4f7a42'); for (const s of [-1, 1]) g.box(s * .16, 1.16, 0, .3, .06, .18, '#6fa35a', { rz: s * .5, bottom: true }); }
+      if (t === 'gota') { g.box(0, 1, 0, .3, .3, .3, b, { taper: .2, grad: 1 }); g.box(.3, .9, .2, .12, .12, .12, '#ffffff', { grad: 1 }); }
+      if (t === 'espinho') for (let i = 0; i < 7; i++) g.box(Math.cos(i * .9) * .24, .98, Math.sin(i * .9) * .24, .13, .4, .13, a, { taper: .1, rz: -Math.cos(i * .9) * .5, rx: Math.sin(i * .9) * .5, grad: 1 });
+      if (t === 'fogo') for (let i = 0; i < 5; i++) g.box((i - 2) * .14, 1 + (i % 2) * .1, (i % 3 - 1) * .1, .2, .44, .2, i % 2 ? '#ffd45e' : '#ff7a2a', { taper: .1, grad: 1, ry: i });
+      if (t === 'laco') { for (const s of [-1, 1]) g.box(s * .15, .98, .1, .26, .2, .1, '#d8433b', { rz: s * .3, taper: .9, bottom: true }); g.box(0, .98, .12, .1, .1, .1, '#a83a30'); }
+      if (t === 'concha') { g.box(0, 1.02, -.18, .7, .5, .6, '#9fc8dc', { taper: .6 }); g.box(0, 1.32, -.2, .34, .24, .3, '#7fb0c8', { taper: .4 }); for (const s of [-1, 1]) g.box(s * .22, .96, .36, .05, .34, .05, b, { rx: .3 }); }
+      if (t === 'larva') { for (const s of [-1, 1]) g.box(s * .16, .76, .3, .05, .26, .05, b, { rz: -s * .4, rx: .3 }); }
+    });
   }, o);
 }
 /* ---------- bonecos de treino ---------- */
@@ -177,33 +167,35 @@ export function weaponMesh(kind, pal = {}) {
   if (kind === 'picareta') { g.box(0, 0, .25, .06, .06, .95, '#6d4d35', bt); for (const s of [-1, 1]) { g.box(0, s * .17, .68, .09, .3, .1, P.l, { ...bt, rx: s * .25 }); g.box(0, s * .38, .61, .07, .2, .08, P.d, { ...bt, rx: s * .55 }); } g.box(0, 0, .69, .12, .14, .13, P.d, bt); }
   if (kind === 'machado') { g.box(0, 0, .25, .06, .06, .9, '#6d4d35', bt); g.box(0, .16, .62, .06, .28, .22, P.l, bt); g.box(0, .3, .62, .04, .06, .32, '#dfe6ea', bt); }
   if (kind === 'pedra') { g.box(0, 0, .08, .22, .2, .22, '#8b8a80', { ...bt, ry: .5 }); }
+  if (kind === 'espadao') { g.box(0, 0, -.04, .07, .08, .42, P.c, bt); g.box(0, 0, .2, .12, .46, .1, P.g, bt); g.box(0, 0, .88, .07, .26, 1.28, P.l, bt); g.box(0, .07, .88, .076, .07, 1.28, P.d, bt); g.box(0, 0, 1.58, .06, .18, .16, P.l, bt); g.box(0, 0, -.28, .11, .12, .1, P.g, bt); }
+  if (kind === 'faca') { g.box(0, 0, 0, .06, .07, .2, P.c, bt); g.box(0, .03, .3, .03, .14, .4, '#dfe6ea', bt); }
+  if (kind === 'arco') { g.box(0, 0, .04, .07, .26, .08, '#5a3a24', bt); for (const s of [-1, 1]) { g.box(0, s * .3, .02, .06, .4, .07, P.c, { ...bt, rx: s * .28 }); g.box(0, s * .62, -.12, .05, .34, .06, P.c, { ...bt, rx: s * .62 }); g.box(0, s * .76, -.22, .06, .08, .08, P.g, bt); } g.box(0, 0, -.22, .015, 1.5, .015, '#f2ead8', bt); }
+  if (kind === 'cajado') { g.box(0, 0, .22, .07, .07, 1.6, P.c, bt); for (let i = 0; i < 4; i++) g.box(Math.cos(i * 1.57) * .11, Math.sin(i * 1.57) * .11, 1.08, .05, .05, .26, P.c, bt); g.box(0, 0, 1.14, .2, .2, .2, P.o || '#a8f0b0', { ...bt, grad: 1, rz: .785 }); g.box(0, 0, 1.14, .12, .12, .3, '#ffffff', { ...bt, grad: 1 }); g.box(0, 0, -.6, .09, .09, .08, P.g, bt); }
+  if (kind === 'varinha') { g.box(0, 0, .16, .04, .04, .5, '#23202a', bt); g.box(0, 0, .44, .05, .05, .1, '#ffffff', bt); }
+  if (kind === 'pistola') { g.box(0, -.05, .0, .07, .2, .1, P.c, { ...bt, rx: -.3 }); g.box(0, .05, .14, .08, .1, .34, P.c, bt); g.box(0, .08, .36, .06, .06, .44, P.l, bt); g.box(0, .13, .02, .04, .08, .06, P.d, bt); g.box(0, .08, .59, .08, .08, .05, P.g, bt); }
+  if (kind === 'canhao') { g.box(0, .02, .3, .3, .3, .8, '#3a4148', bt); g.box(0, .02, .72, .36, .36, .1, '#59666a', bt); g.box(0, .02, .775, .2, .2, .02, '#14181a', bt); g.box(0, .02, -.12, .24, .24, .1, '#59666a', bt); }
+  if (kind === 'bomba') { g.box(0, 0, .14, .3, .3, .3, '#23292e', { ...bt, ry: .4 }); g.box(0, .18, .14, .1, .1, .1, '#59666a', bt); g.box(0, .27, .16, .03, .12, .03, '#d8c08a', { ...bt, rx: .4 }); g.box(0, .35, .19, .07, .07, .07, '#ff9a3c', { ...bt, grad: 1 }); }
+  if (kind === 'berrante') { for (let i = 0; i < 6; i++) g.box(0, .02 * i * i * .5, .1 + i * .13, .1 + i * .035, .1 + i * .035, .16, i % 2 ? '#e8d8a0' : '#cdb878', { ...bt, rx: -.12 * i }); g.box(0, 0, .02, .07, .07, .1, '#5a3a24', bt); g.box(0, .28, .86, .32, .32, .05, '#5a3a24', { ...bt, rx: -.7 }); }
+  if (kind === 'rapieira') { g.box(0, 0, 0, .05, .06, .24, P.c, bt); g.box(0, 0, .13, .2, .2, .05, P.g, bt); g.box(0, -.07, .04, .04, .04, .22, P.g, bt); g.box(0, 0, .72, .03, .04, 1.12, P.l, bt); }
+  if (kind === 'punho') { g.box(0, 0, .06, .24, .22, .22, P.l, bt); for (let i = 0; i < 3; i++) g.box((i - 1) * .08, .02, .2, .06, .1, .08, P.d, bt); }
+  if (kind === 'foice') { g.box(0, 0, .3, .06, .06, 1.9, P.c, bt); for (let i = 0; i < 5; i++) g.box(0, .16 + i * .16, 1.2 - i * i * .025, .04, .2, .22 - i * .034, i % 2 ? '#dfe6ea' : P.l, { ...bt, rx: i * .14 }); g.box(0, .02, 1.2, .1, .12, .14, P.g, bt); }
+  if (kind === 'tridente') { g.box(0, 0, .25, .06, .06, 1.9, P.c, bt); g.box(0, 0, 1.2, .05, .44, .08, P.l, bt); for (const y of [-.2, 0, .2]) { g.box(0, y, 1.42, .04, .06, .4, P.l, bt); g.box(0, y, 1.64, .05, .1, .08, P.d, bt); } }
+  if (kind === 'martelo2' || kind === 'ancora') { g.box(0, 0, .4, .1, .1, 1.5, '#59666a', bt); g.box(0, 0, .02, .1, .5, .1, '#59666a', bt); g.box(0, 0, -.38, .1, .24, .08, '#8b989c', bt); for (const s of [-1, 1]) { g.box(0, s * .26, 1.06, .12, .5, .12, '#59666a', { ...bt, rx: s * .5 }); g.box(0, s * .5, .84, .14, .16, .26, '#8b989c', bt); } g.box(0, 0, 1.2, .14, .2, .14, '#8b989c', bt); }
+  if (kind === 'clava2' || kind === 'chave') { g.box(0, 0, .3, .08, .12, 1, '#a9b6bb', bt); g.box(0, 0, .9, .1, .3, .22, '#8b989c', bt); for (const s of [-1, 1]) g.box(0, s * .13, 1.06, .1, .1, .22, '#a9b6bb', { ...bt, rx: s * .2 }); g.box(0, 0, .2, .09, .14, .3, '#d8433b', bt); }
+  if (kind === 'pincel') { g.box(0, 0, .3, .07, .07, 1.5, '#a5713f', bt); g.box(0, 0, 1.08, .14, .14, .16, '#c3cdd2', bt); g.box(0, 0, 1.28, .18, .18, .3, '#e07ab0', { ...bt, grad: 1 }); g.box(0, 0, 1.46, .1, .1, .14, '#3f87d9', { ...bt, grad: 1 }); }
+  if (kind === 'vassoura') { g.box(0, 0, .3, .06, .06, 1.5, '#a5713f', bt); g.box(0, 0, 1.08, .1, .2, .08, '#d8433b', bt); g.box(0, 0, 1.3, .12, .42, .38, '#d8b970', { ...bt }); }
+  if (kind === 'colher') { g.box(0, 0, .3, .05, .05, 1, '#a5713f', bt); g.box(0, 0, .9, .1, .3, .32, '#c9a06a', bt); g.box(.04, 0, .9, .06, .2, .22, '#7a5030', bt); }
+  if (kind === 'frasco') { g.box(0, 0, .12, .22, .3, .22, '#a8e05a', { ...bt, grad: 1 }); g.box(0, .2, .12, .1, .14, .1, '#cfe4e2', bt); g.box(0, .29, .12, .12, .06, .12, '#7a5334', bt); }
+  if (kind === 'livro') { g.box(0, .02, .16, .4, .08, .32, '#8d2430', bt); g.box(0, .06, .16, .36, .06, .28, '#f2ead8', bt); }
+  if (kind === 'cassetete') { g.box(0, 0, .26, .08, .08, .7, '#23202a', bt); g.box(0, -.1, .06, .06, .16, .06, '#23202a', bt); }
+  if (kind === 'guarda_chuva') { g.box(0, 0, .3, .05, .05, 1.3, '#59666a', bt); g.box(0, 0, .7, .24, .24, .7, '#23202a', { ...bt }); g.box(0, 0, 1.1, .12, .12, .16, '#23202a', bt); g.box(0, -.08, -.3, .05, .18, .06, '#a5713f', bt); }
+  if (kind === 'tacape') { g.box(0, 0, .16, .09, .09, .6, '#7a5334', bt); g.box(0, 0, .66, .2, .2, .5, '#8a6340', { ...bt }); g.box(.06, .08, .7, .12, .12, .2, '#a5713f', bt); g.box(0, 0, .93, .17, .17, .08, '#c39a68', bt); }
   if (g.empty) return null;
   const m = new THREE.Mesh(g.build(), wmat()); m.castShadow = true; return m;
 }
 
-/* ---------- locomoção ---------- */
-export function poseHuman(R, s, dt) {
-  // s: {fwd, side (velocidade local), run, ground, vy, block, guard, dodge, stun, dead, talk, sit, armed}
-  const sp = Math.hypot(s.fwd, s.side); R.t += dt; const t = R.t; const amp = Math.min(1, sp / 5), run = s.run ? 1 : 0;
-  R.phase += dt * (sp > .2 ? (4.2 + sp * .95) : 0); const ph = R.phase, S = Math.sin(ph), Cc = Math.cos(ph);
-  R.begin();
-  const dx = sp > .01 ? s.fwd / sp : 1, dz = sp > .01 ? s.side / sp : 0; const A = (34 + run * 18) * amp;
-  R.r('lR', -S * A * dx, 0, S * A * .5 * dz); R.r('lL', S * A * dx, 0, -S * A * .5 * dz);
-  R.r('sR', (Math.max(0, Cc) * 58 + 6) * amp * (1 + run * .3)); R.r('sL', (Math.max(0, -Cc) * 58 + 6) * amp * (1 + run * .3));
-  R.p('ro', 0, -Math.abs(Cc) * .05 * amp + Math.sin(t * 2) * .008, 0);
-  R.r('to', (6 + run * 14) * amp * dx + Math.sin(t * 2) * 1.2, S * 8 * amp, 0); R.r('hi', 0, -S * 6 * amp, 0); R.r('he', -(4 + run * 9) * amp * dx + Math.sin(t * 1.3) * 1.5, Math.sin(t * .6) * 5 * (1 - amp), 0);
-  R.r('aR', S * A * .8 * dx, 0, -6); R.r('aL', -S * A * .8 * dx, 0, 6); R.r('fR', -14 - 34 * amp * (.6 + run)); R.r('fL', -14 - 34 * amp * (.6 + run));
-  R.r('ca', 5 + 26 * amp * Math.max(0, dx) + Math.sin(t * 3) * 3 * (1 + amp)); R.r('cb', 3 + 16 * amp + Math.sin(t * 3.4 + 1) * 5 * (1 + amp));
-  if (s.armed) { R.r('aR', -12, 0, -4); R.r('fR', -26); R.r('we', 44 + run * 26, 0, 0); }
-  if (s.guard && !s.block) { R.r('to', 6, -16, 0); R.r('he', -4, 14, 0); R.r('aR', -14, 0, 0); R.r('fR', -22); R.r('we', -18, 0, 0); R.r('aL', -28, 0, 8); R.r('fL', -46); R.p('ro', 0, -.05, 0); R.r('lL', -14); R.r('sL', 16); R.r('sR', 12); }
-  if (s.block) { R.r('to', 8, -10, 0); R.r('aR', -64, 26, 0); R.r('fR', -46, 0, 0); R.r('we', -30, 78, 0); R.r('aL', -72, -34, 0); R.r('fL', -58); R.p('ro', 0, -.08, 0); R.r('lL', -18); R.r('sL', 22); R.r('sR', 16); }
-  if (!s.ground) { R.r('lR', s.vy > 0 ? -44 : -20); R.r('sR', s.vy > 0 ? 66 : 34); R.r('lL', s.vy > 0 ? -8 : -30); R.r('sL', 30); R.r('aR', -20, 0, -34); R.r('aL', -20, 0, 34); R.r('to', s.vy > 0 ? 4 : 12); R.r('ca', s.vy < 0 ? 40 : 0); }
-  if (s.stun) { R.r('to', 22 + Math.sin(t * 9) * 5, Math.sin(t * 7) * 9, 0); R.r('he', 20, Math.sin(t * 6) * 16, 0); R.r('aR', 14, 0, -14); R.r('aL', 14, 0, 14); R.p('ro', 0, -.1, 0); R.r('lR', -16); R.r('sR', 26); R.r('lL', -10); R.r('sL', 24); }
-  if (s.flinch) { R.r('to', -20 * s.flinch, 14 * s.flinch, 0); R.r('he', -16 * s.flinch); R.r('aL', -30 * s.flinch, 0, 24 * s.flinch); }
-  if (s.talk) { R.r('aL', -34 - Math.sin(t * 3) * 14, 0, 8); R.r('fL', -50 - Math.sin(t * 3 + 1) * 16); R.r('he', Math.sin(t * 5) * 4); }
-  if (s.sit) { R.p('ro', 0, -.42, 0); R.r('lR', -86, 0, -10); R.r('lL', -86, 0, 10); R.r('sR', 74); R.r('sL', 74); R.r('to', 10); R.r('aR', -34); R.r('aL', -34); R.r('fR', -40); R.r('fL', -40); }
-  if (s.dead) { R.tgt.fill(0); for (let i = 0; i < R.n; i++) R.tgt[i * 9 + 6] = R.tgt[i * 9 + 7] = R.tgt[i * 9 + 8] = 1; R.r('sp', -88); R.p('ro', 0, -.66, 0); R.r('aR', -10, 0, -50); R.r('aL', -10, 0, 50); R.r('lR', 0, 0, -8); R.r('lL', -14, 0, 10); R.r('sL', 24); }
-}
+/* ---------- locomoção das criaturas ---------- */
+export { human, poseHuman, HB, spring } from './gente.js';
 export function poseGolem(R, s, dt) {
   const sp = Math.hypot(s.fwd, s.side); R.t += dt; R.phase += dt * (sp > .1 ? 2.6 + sp * 1.1 : 0); const S = Math.sin(R.phase), a = Math.min(1, sp / 2.4), t = R.t;
   R.begin(); R.r('lR', -S * 26 * a); R.r('lL', S * 26 * a); R.r('sR', Math.max(0, Math.cos(R.phase)) * 30 * a); R.r('sL', Math.max(0, -Math.cos(R.phase)) * 30 * a);
@@ -220,6 +212,7 @@ export function poseWolf(R, s, dt) {
   if (s.flinch) R.r('bo', -10 * s.flinch, 12 * s.flinch); if (s.dead) { R.r('ro', 0, 0, 86); R.p('ro', .3, .2, 0); }
 }
 export function poseSlime(R, s, dt) {
-  R.t += dt; const t = R.t; R.begin(); let y = 1 + Math.sin(t * 3) * .05; if (s.squash !== undefined) y = s.squash; if (s.stun) y = .55 + Math.sin(t * 12) * .06; if (s.flinch) y *= 1 - .3 * s.flinch; if (s.dead) y = .12;
-  const x = 1 / Math.sqrt(y); R.s('bo', x, y, x); R.r('tp', Math.sin(t * 4) * 5, 0, Math.cos(t * 3.4) * 5);
+  R.t += dt; const t = R.t, M = R.mv || (R.mv = { v: 0, y: 1 }), d = Math.min(dt, .04) || .001; R.begin(); let g = 1 + Math.sin(t * 3) * .04; if (s.squash !== undefined) g = s.squash; if (s.stun) g = .58 + Math.sin(t * 12) * .06; if (s.flinch) g -= .32 * s.flinch;
+  M.v += ((g - M.y) * 240 - M.v * 11) * d; M.y = Math.max(.3, Math.min(1.7, M.y + M.v * d)); let y = s.dead ? .12 : M.y; const x = 1 / Math.sqrt(y), i = R.ix.bo * 9; R.s('bo', x, y, x); R.cur[i + 6] = R.cur[i + 8] = x; R.cur[i + 7] = y;
+  R.r('bo', -M.v * 1.6, 0, Math.sin(t * 2.1) * 2); R.r('tp', Math.sin(t * 4) * 5 + M.v * 5, 0, Math.cos(t * 3.4) * 5); R.r('tr', Math.sin(t * 5) * 9, Math.sin(t * 3) * 14); R.s('ey', 1, Math.sin(t * 1.7) > .98 || s.stun ? .15 : 1, 1); if (s.guard) R.r('ey', 0, 0, 0);
 }

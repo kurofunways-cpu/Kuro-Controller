@@ -1,4 +1,8 @@
 // Itens, receitas, missões e falas. Tudo original de Brumal.
+import { LINHAS, ficha, ZONAS } from './bestiario.js';
+import { ARMADURAS, ACESSORIOS, ARMAS, VIS_ANTIGO, LOJA_ROUPA, LOJA_ARMAS, FORJA_EXTRA } from './roupas.js';
+import { BAUS_ZONA } from './zonas.js';
+export { LOJA_ROUPA, LOJA_ARMAS, ZONAS };
 export const ITEMS = {
   // materiais
   madeira: { n: 'Madeira', t: 'mat', v: 1, cor: '#a5713f', ic: 'log', d: 'Serve para cabo, viga e fogueira.' },
@@ -19,7 +23,7 @@ export const ITEMS = {
   brasa2: { n: 'Brasa gelada', t: 'chave', v: 0, cor: '#9fe6ff', ic: 'ember', d: 'Queima azul. A outra metade da Candeia.' },
   // consumíveis
   pocao: { n: 'Poção rubra', t: 'uso', v: 12, cor: '#e0463c', ic: 'flask', d: 'Recupera 45% da vida.' },
-  assado: { n: 'Cogumelo assado', t: 'uso', v: 5, cor: '#c98a4a', ic: 'mush', d: 'Recupera 20 de vida e todo o vigor.' },
+  assado: { n: 'Cogumelo assado', t: 'uso', v: 5, cor: '#c98a4a', ic: 'mush', d: 'Recupera 20 de vida e deixa você mais rápido por 10 segundos.' },
   // armas
   espada_velha: { n: 'Espada velha', t: 'arma', v: 4, cor: '#b9b3a4', ic: 'sword', dmg: 14, tipo: 'espada', pal: { l: '#aaa594', d: '#8a8474' }, d: 'Pertenceu a alguém menos sortudo.' },
   espada_cobre: { n: 'Espada de cobre', t: 'arma', v: 25, cor: '#d4804a', ic: 'sword', dmg: 21, tipo: 'espada', pal: { l: '#e09a62', d: '#b86d3c', g: '#6b4a2e' }, d: 'Leve, rápida e sempre um pouco morna.' },
@@ -30,16 +34,16 @@ export const ITEMS = {
   martelo_geada: { n: 'Martelo de geada', t: 'arma', v: 200, cor: '#a7dcea', ic: 'hammer', dmg: 64, tipo: 'martelo', pal: { l: '#a7cbd9', d: '#7ea7bd', g: '#9ff2ff', c: '#3c5560' }, d: 'O pesado abre uma onda de gelo.' },
   // armaduras
   tunica: { n: 'Túnica de errante', t: 'corpo', v: 3, cor: '#5b7f86', ic: 'vest', def: 2, look: {}, d: 'Remendada três vezes.' },
-  gibao: { n: 'Gibão de couro', t: 'corpo', v: 20, cor: '#9a6a42', ic: 'vest', def: 7, look: { camisa: '#6f4c33', peito: '#8a5d3b', friso: '#c9a06a', bracal: '#8a5d3b', ombro: '#7a5134' }, d: 'Range um pouco, protege bastante.' },
-  peitoral_cobre: { n: 'Peitoral de cobre', t: 'corpo', v: 45, cor: '#d4804a', ic: 'vest', def: 12, look: { camisa: '#4a5a5c', peito: '#cf7f4b', friso: '#eab380', bracal: '#cf7f4b', ombro: '#b86d3c' }, d: 'Brilha no sol. Se houvesse sol.' },
-  armadura_ferro: { n: 'Armadura de ferro', t: 'corpo', v: 90, cor: '#c3cdd2', ic: 'vest', def: 18, look: { camisa: '#3b474c', peito: '#a9b6bb', friso: '#ffb43c', bracal: '#a9b6bb', ombro: '#8d9a9f', elmo: '#97a5aa' }, d: 'Pesa menos do que parece.' },
-  manto_gralha: { n: 'Manto da Gralha', t: 'corpo', v: 80, cor: '#3a4148', ic: 'cape', def: 11, sta: 25, look: { camisa: '#2a2f34', peito: '#3a4148', friso: '#d9a441', bracal: '#3a4148', capa: '#1f2327', capaPonta: '#3a4148', ombro: '#1c2024' }, d: '+25 de vigor. Quase dá para voar.' },
+  gibao: { n: 'Gibão de couro', t: 'corpo', v: 20, cor: '#9a6a42', ic: 'vest', def: 7, look: { capa: null, cachecol: null, camisa: '#6f4c33', manga: '#d8cdb0', peito: '#8a5d3b', friso: '#c9a06a', bracal: '#8a5d3b', ombro: '#7a5134', ombroTipo: 'pele', saia: '#7a5134', calca: '#5a4a3a', joelho: '#8a5d3b', bandoleira: '#4a3022', luva: '#5a3a24', hat: 'bandana', hatC: '#8a5d3b' }, d: 'Range um pouco, protege bastante.' },
+  peitoral_cobre: { n: 'Peitoral de cobre', t: 'corpo', v: 45, cor: '#d4804a', ic: 'vest', def: 12, look: { cachecol: null, capa: '#2f6f6a', capaCurta: 1, camisa: '#4a5a5c', manga: '#4a5a5c', peito: '#cf7f4b', friso: '#eab380', bracal: '#cf7f4b', ombro: '#cf7f4b', greva: '#cf7f4b', tiras: '#8a4a2c', hat: 'elmo', hatC: '#cf7f4b', hatD: '#eab380' }, d: 'Brilha no sol. Se houvesse sol.' },
+  armadura_ferro: { n: 'Armadura de ferro', t: 'corpo', v: 90, cor: '#c3cdd2', ic: 'vest', def: 18, look: { cachecol: null, capa: '#5a2a28', capaBarra: '#ffb43c', camisa: '#3b474c', manga: '#3b474c', placas: '#8d9a9f', friso: '#ffb43c', bracal: '#a9b6bb', ombro: '#a9b6bb', ombroTipo: 'grande', greva: '#a9b6bb', joelho: '#ffb43c', saia: '#59666a', luva: '#6a777c', hat: 'elmoFechado', hatC: '#97a5aa', hatD: '#ffb43c', bota: '#59666a' }, d: 'Pesa menos do que parece.' },
+  manto_gralha: { n: 'Manto da Gralha', t: 'corpo', v: 80, cor: '#3a4148', ic: 'cape', def: 11, sta: 25, look: { cachecol: null, golaPele: '#1c2024', camisa: '#2f3a50', manga: '#46536a', peito: '#46536a', friso: '#ffcf4a', bracal: '#d9a441', capa: '#1f2327', capaPonta: '#55637c', ombro: '#2a3346', ombroTipo: 'folha', calca: '#23272b', bota: '#d99a2e', luva: '#23272b', capuz: '#1f2327', hat3: 'pena', hat3C: '#55637c' }, d: 'Quase dá para voar.' },
   // acessórios
-  anel_vigor: { n: 'Anel de vigor', t: 'acess', v: 30, cor: '#5aa0ea', ic: 'ring', sta: 25, d: '+25 de vigor.' },
+  anel_vigor: { n: 'Anel de fôlego', t: 'acess', v: 30, cor: '#5aa0ea', ic: 'ring', sta: 25, d: 'Esquiva e golpe pesado voltam 10% antes.' },
   amuleto_rubro: { n: 'Amuleto rubro', t: 'acess', v: 30, cor: '#e0463c', ic: 'amulet', hp: 35, d: '+35 de vida.' },
   bracelete: { n: 'Bracelete do espelho', t: 'acess', v: 40, cor: '#ffe08a', ic: 'ring', parry: .09, d: 'Janela de aparo mais longa.' },
   botas_vento: { n: 'Fivelas do vento', t: 'acess', v: 40, cor: '#a9dfd6', ic: 'boot', spd: .1, d: '+10% de velocidade.' },
-  pena_negra: { n: 'Pena negra', t: 'acess', v: 40, cor: '#5b6670', ic: 'feather', dodge: .45, d: 'Esquiva custa bem menos vigor.' },
+  pena_negra: { n: 'Pena negra', t: 'acess', v: 40, cor: '#5b6670', ic: 'feather', dodge: .35, d: 'A esquiva volta 35% antes.' },
   dente_norte: { n: 'Dente do Norte', t: 'acess', v: 50, cor: '#cfeaf2', ic: 'fang', dmgp: .12, d: '+12% de dano.' },
   concha: { n: 'Concha que canta', t: 'acess', v: 50, cor: '#f0b9a0', ic: 'shell', xp: .25, d: '+25% de experiência.' },
   // ferramentas
@@ -47,6 +51,9 @@ export const ITEMS = {
   picareta2: { n: 'Picareta reforçada', t: 'ferr', v: 1, cor: '#eba06a', ic: 'pick', tier: 2, d: 'Quebra ferro e cristal também.' },
   machado: { n: 'Machado de lenha', t: 'ferr', v: 1, cor: '#8b989c', ic: 'axe', tier: 1, d: 'Para árvores.' },
 };
+for (const k in VIS_ANTIGO) ITEMS[k].vis = VIS_ANTIGO[k];
+for (const T of [ARMADURAS, ACESSORIOS, ARMAS]) for (const k in T) ITEMS[k] = { ...T[k], cor: T[k].cor };
+for (const k in ITEMS) if (ITEMS[k].t === 'arma') ITEMS[k].pal = ITEMS[k].pal || {};
 export const RECIPES = [
   { out: 'espada_cobre', need: { cobre: 6, madeira: 4 } },
   { out: 'gibao', need: { couro: 4, pano: 3 } },
@@ -58,11 +65,13 @@ export const RECIPES = [
   { out: 'armadura_ferro', need: { ferro: 14, couro: 5, nucleo: 2 } },
   { out: 'lamina_bruma', need: { cristal: 6, ferro: 8, presa: 3 } },
 ];
+RECIPES.push(...FORJA_EXTRA); RECIPES.sort((a, b) => (ITEMS[a.out].v || 0) - (ITEMS[b.out].v || 0));
 export const SHOP = [{ out: 'pocao', p: 14 }, { out: 'assado', p: 6 }, { out: 'cobre', p: 6 }, { out: 'couro', p: 7 }, { out: 'amuleto_rubro', p: 85 }];
 export const COOK = [{ out: 'assado', need: { cogumelo: 1, madeira: 1 } }, { out: 'pocao', need: { rubra: 1, cogumelo: 1 } }];
 export const CHESTS = {
   campos: { pocao: 2, lascas: 30, cobre: 3 }, bosque: { pena_negra: 1, lascas: 40 }, pedreira: { nucleo: 1, ferro: 4, lascas: 50 }, neve: { cristal: 3, lascas: 70, pocao: 2 }, acamp: { lascas: 45, couro: 3, pano: 2 }, brejo: { botas_vento: 1, gosma: 3 }, praia: { cristal: 2, lascas: 55 }, oeste: { couro: 4, lascas: 45, pocao: 1 },
 };
+Object.assign(CHESTS, BAUS_ZONA);
 export const QUESTS = {
   m1: { n: 'Fumaça na estrada', main: 1, giver: 'candela', goal: 5, kind: 'ladrao', d: 'Derrote 5 ladrões na estrada do Bosque Âmbar.', back: 'Volte para Dona Candela na vila.', at: [-86, -12], r: { lascas: 60, xp: 80, pocao: 2, apito: 1 } },
   m2: { n: 'O que brilha', main: 1, giver: 'candela', goal: 1, kind: 'barao', d: 'Entre no Ninho da Gralha e derrote o Barão Gralha.', back: 'Leve a brasa roubada para Dona Candela.', at: [-140, -86], r: { lascas: 120, xp: 200 } },
@@ -79,6 +88,7 @@ export const NPCS = {
   mila: { n: 'Mila Frasqueira', look: { pele: '#e0b08c', camisa: '#4f8a72', colete: '#2f5a4c', cabelo: '#c2592f', penteado: 'tranca', mochila: '#7a5a3c', calca: '#4a5a4c' }, sc: .94 },
   quindim: { n: 'Mestre Quindim', look: { pele: '#c9926a', camisa: '#d9a441', calca: '#33464a', cabelo: '#efe9dc', penteado: 'careca', barba: '#efe9dc', bandoleira: '#7a3b2e', bracal: '#7a5230' }, sc: .92 },
   ze: { n: 'Zé Brisa', look: { pele: '#a8704a', camisa: '#e6dcc4', calca: '#3f6f8a', chapeu: '#d8b970', cabelo: '#2a211d', bota: '#a8704a', barba: '#8b8a80' } },
+  alinhavo: { n: 'Dona Alinhavo', look: { pele: '#8a5a3c', camisa: '#c07b8a', saia: '#7f9fc0', saiaFriso: '#ffd45e', calca: '#7f9fc0', cabelo: '#2b2522', penteado: 'rabo', avental: '#f2ead8', brinco: '#ffd45e', hat: 'oculos', hatC: '#d9a441', hatD: '#f4f7f3', remendos: '#ffd45e' }, sc: .96 },
   nilo: { n: 'Nilo', look: { pele: '#d9a47c', camisa: '#7a98a5', cachecol: '#ece4d2', gorro: '#a8443a', cabelo: '#6b4a30', barba: '#8a5a34', calca: '#4c5a62', luva: '#a8443a' } },
 };
 // falas: função do estado -> { txt:[...], opts:[...] }
@@ -98,11 +108,12 @@ export function talk(id, G) {
     return { txt: ['Olhe só. Dá para ver o mar daqui.', 'A ilha é sua para andar, errante. A Candeia fica acesa.'], opts: [{ t: 'Até mais', a: 'sair' }] };
   }
   if (id === 'tiao') {
-    const forge = { t: 'Abrir a forja', a: 'forja' }, bye = { t: 'Até mais', a: 'sair' };
-    if (!q('tiao')) return { txt: ['Tião Bigorna. Faço espada, conserto panela e não dou desconto.', 'Essa sua picareta não arranha nem ferro. Traga 6 madeiras e 6 pedras que eu reforço.'], opts: [{ t: 'Combinado', a: 'aceitar', q: 'tiao' }, forge, bye] };
-    if (q('tiao') === 1) return has('tiao') ? { txt: ['Boa madeira. Pedra honesta. Passe para cá.'], opts: [{ t: 'Entregar material', a: 'entregar', q: 'tiao' }, forge] } : { txt: ['Seis madeiras, seis pedras. Encoste numa árvore ou numa rocha e bata.'], opts: [forge, bye] };
-    return { txt: ['O fogo está bom hoje. Aproveite.'], opts: [forge, bye] };
+    const forge = { t: 'Abrir a forja', a: 'forja' }, armas = { t: 'Ver armas', a: 'armas' }, bye = { t: 'Até mais', a: 'sair' };
+    if (!q('tiao')) return { txt: ['Tião Bigorna. Faço espada, conserto panela e não dou desconto.', 'Essa sua picareta não arranha nem ferro. Traga 6 madeiras e 6 pedras que eu reforço.'], opts: [{ t: 'Combinado', a: 'aceitar', q: 'tiao' }, forge, armas, bye] };
+    if (q('tiao') === 1) return has('tiao') ? { txt: ['Boa madeira. Pedra honesta. Passe para cá.'], opts: [{ t: 'Entregar material', a: 'entregar', q: 'tiao' }, forge] } : { txt: ['Seis madeiras, seis pedras. Encoste numa árvore ou numa rocha e bata.'], opts: [forge, armas, bye] };
+    return { txt: ['O fogo está bom hoje. Aproveite.'], opts: [forge, armas, bye] };
   }
+  if (id === 'alinhavo') return { txt: [G.s.tips.alinhavo ? 'Vire para a luz. Hum. Dá para salvar.' : 'Credo, quem costurou essa túnica? Um urso?', 'Vendo roupa e enfeite. O resto você arranca de quem estiver usando. Todo inimigo veste alguma coisa que vale a pena.'].slice(0, G.s.tips.alinhavo ? 1 : 2), opts: [{ t: 'Ver roupas', a: 'roupas' }, { t: 'Ver acessórios', a: 'enfeites' }, { t: 'Até mais', a: 'sair' }] };
   if (id === 'mila') {
     const shop = { t: 'Ver a banca', a: 'loja' }, bye = { t: 'Até mais', a: 'sair' };
     if (!q('mila')) return { txt: ['Poção para corte, para tombo e para coragem! A de coragem é só água, mas funciona.', 'Preciso de gosma. Fresca. Tem de sobra no brejo, ao sul. Quatro já dão uma panela.'], opts: [{ t: 'Trago as gosmas', a: 'aceitar', q: 'mila' }, shop, bye] };
@@ -110,7 +121,7 @@ export function talk(id, G) {
     return { txt: ['Freguês com sorte volta. Você voltou!'], opts: [shop, bye] };
   }
   if (id === 'quindim') {
-    if (!q('quindim')) return give('quindim', ['Você segura a espada como quem segura uma vassoura.', 'Escute: segurar o bloqueio gasta vigor. Mas bloquear no instante exato do golpe é aparar. Não dói, não cansa e deixa o outro tonto.', 'O brilho amarelo na arma avisa a hora. Se o brilho for vermelho, não apare: esquive. Treine no boneco giratório.'], 'Vou treinar');
+    if (!q('quindim')) return give('quindim', ['Você segura a espada como quem segura uma vassoura.', 'Escute: o escudo aguenta alguns golpes e depois quebra. Mas bloquear no instante exato do golpe é aparar. Não dói, não gasta a guarda e deixa o outro tonto.', 'O brilho amarelo na arma avisa a hora. Se o brilho for vermelho, não apare: esquive. Treine no boneco giratório.'], 'Vou treinar');
     if (q('quindim') === 1) return { txt: ['Fique perto do boneco giratório. Brilho amarelo... e aperte o bloqueio. Três vezes.'], opts: [{ t: 'De novo, então', a: 'sair' }] };
     if (q('quindim') === 2) return { txt: ['Três! E sem fechar os olhos. Quase.', 'Este bracelete era meu. Perdoa quem se atrasa um pouquinho.'], opts: [{ t: 'Receber o bracelete', a: 'entregar', q: 'quindim' }] };
     return { txt: ['Vermelho, esquiva. Amarelo, apara. O resto é enfeite.'], opts: [{ t: 'Obrigado, mestre', a: 'sair' }] };
@@ -145,3 +156,11 @@ export const ENEMIES = {
   boneco: { n: 'Boneco de palha', hp: 9999, sp: 0, r: .45, aggro: 0, xp: 0, gold: [0, 0], poise: 99, fixed: 1, drop: [], atk: [] },
   giratorio: { n: 'Boneco giratório', hp: 9999, sp: 0, r: .5, aggro: 4.2, xp: 0, gold: [0, 0], poise: 99, fixed: 1, drop: [], atk: [{ id: 'volta', w: .95, s: .3, e: 1, d: 3, rg: 3.6, cd: 1.1, parry: 1, arc: 7, spin: 1 }] },
 };
+
+// ficha de bestiário das criaturas da primeira versão
+const B0 = { ladrao: ['campos', 2, 'ladino', 'Trabalha em bando e reclama do chefe.'], bruto: ['bosque', 4, 'bruto', 'Foi contratado pelo tamanho.'], atirador: ['bosque', 3, 'arqueiro', 'Pedra é de graça. Mira, nem tanto.'], gosma: ['brejo', 3, 'gosma', 'Mila jura que é remédio.'], pedregulho: ['pedreira', 5, 'bruto', 'Montanha pequena, raiva grande.'], lobo: ['neve', 6, 'fera', 'Abaixa antes de saltar. Preste atenção.'], barao: ['bosque', 6, 'chefe', 'O que coleciona brilho.'], colosso: ['neve', 12, 'chefe', 'O frio que aprendeu a andar.'], boneco: ['campos', 1, 'treino', 'Aguenta tudo calado.'], giratorio: ['campos', 1, 'treino', 'Gira, bate e não pede desculpa.'] };
+for (const k in B0) Object.assign(ENEMIES[k], { zona: B0[k][0], nv: B0[k][1], papel: B0[k][2], d: B0[k][3] }); for (const k of ['barao', 'colosso']) Object.assign(ENEMIES[k], { arena: 1, mini: 1 });
+for (const l of LINHAS) ENEMIES[l[0]] = ficha(l);
+export const ORDEM_B = Object.keys(ZONAS).flatMap(z => Object.keys(ENEMIES).filter(k => ENEMIES[k].zona === z && ENEMIES[k].papel !== 'treino').sort((a, b) => ENEMIES[a].nv - ENEMIES[b].nv));
+// onde conseguir cada peça
+export const ORIGEM = {}; for (const k in ENEMIES) for (const [it, p] of ENEMIES[k].drop) if (ITEMS[it] && /arma|corpo|acess/.test(ITEMS[it].t)) (ORIGEM[it] = ORIGEM[it] || []).push(k);

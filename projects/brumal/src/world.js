@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PASSAGENS } from './zonas.js';
 import { GeoB, C, clamp, clamp01, lerp, smooth, fbm, noise, rng, hash2, TAU } from './util.js';
 
 export const SIZE = 528, CELL = 4, N = SIZE / CELL, HALF = SIZE / 2, CH = 22, NC = N / CH;
@@ -57,10 +58,13 @@ function rawH(x, z) {
   }
   h = lerp(-7, h, edge);
   for (const k in PLACES) { const f = PLACES[k]; const w = 1 - smooth(f.r, f.r + 15, Math.hypot(x - f.x, z - f.z)); if (w > 0) h = lerp(h, f.h, w); }
+  for (const p of PASSAGENS) if (p.tipo !== 'barco') { const d2 = Math.hypot(x - p.x, z - p.z); if (d2 < 13) { if (p.h === undefined) { p.h = -99; p.h = Math.max(1.8, rawH(p.x, p.z)); } if (p.h > -90) h = lerp(h, p.h, 1 - smooth(6, 13, d2)); } }
   return h;
 }
 const H = new Float32Array((N + 1) * (N + 1));
+export const ZB = []; // grades de altura das regiões novas, por índice
 export function heightAt(x, z) {
+  if (x > 1000) { const Z = ZB[Math.round(x / 2000)]; if (!Z) return 0; let gx = (x - Z.ox + Z.half) / CELL, gz = (z + Z.half) / CELL; gx = clamp(gx, 0, Z.N - .001); gz = clamp(gz, 0, Z.N - .001); const ix = gx | 0, iz = gz | 0, fx = gx - ix, fz = gz - iz, W = Z.N + 1, H = Z.H, a = H[iz * W + ix], c = H[iz * W + ix + 1], b = H[(iz + 1) * W + ix], d = H[(iz + 1) * W + ix + 1]; return fx + fz < 1 ? a + (c - a) * fx + (b - a) * fz : d + (b - d) * (1 - fx) + (c - d) * (1 - fz); }
   let gx = (x + HALF) / CELL, gz = (z + HALF) / CELL;
   gx = clamp(gx, 0, N - .001); gz = clamp(gz, 0, N - .001);
   const ix = gx | 0, iz = gz | 0, fx = gx - ix, fz = gz - iz, W = N + 1;
@@ -68,6 +72,7 @@ export function heightAt(x, z) {
   return fx + fz < 1 ? a + (c - a) * fx + (b - a) * fz : d + (b - d) * (1 - fx) + (c - d) * (1 - fz);
 }
 export function regionBase(x, z) {
+  if (x > 1000) { const Z = ZB[Math.round(x / 2000)]; return Z ? Z.id : 'campos'; }
   const w = (noise(x * .03, z * .03) - .5) * 16;
   if (Math.hypot(x - 118, z - 8) < 62 + w * .4) return 'pedreira';
   if (z + w < -90 && x > -100 + w) return 'neve';
@@ -76,6 +81,7 @@ export function regionBase(x, z) {
   return 'campos';
 }
 export function regionAt(x, z) {
+  if (x > 1000) return regionBase(x, z);
   for (const k of ['vila', 'acamp', 'ninho', 'trono']) { const p = PLACES[k]; if (Math.hypot(x - p.x, z - p.z) < p.r + 4) return k; }
   return regionBase(x, z);
 }
@@ -142,7 +148,7 @@ export function blocked(x, y, z, pad = .25) {
 }
 
 /* ---------- construção ---------- */
-export const W = { nodes: [], chests: [], npcSpots: {}, fires: [], lamps: [], spawns: [], gates: {}, inst: [], solidMat: null };
+export const W = { novosPontos: [], passagens: [], nodes: [], chests: [], npcSpots: {}, fires: [], lamps: [], spawns: [], gates: {}, inst: [], solidMat: null };
 const cols = {
   campos: ['#7fa35a', '#73964f', '#8aa95c'], bosque: ['#93703a', '#a67a38', '#7d6a3a'], pedreira: ['#9c8d77', '#8b7d6a', '#a99a80'],
   brejo: ['#5a6844', '#4d5a3f', '#65704a'], neve: ['#dfeaee', '#cfdfe6', '#ecf3f4'],
@@ -193,7 +199,7 @@ export function buildWorld(scene) {
       const bx = x + Math.cos(a) * d, bz = z + Math.sin(a) * d, sx = w * (.45 + R() * .45), sz = w * (.45 + R() * .45), bh = ht * f * (.75 + R() * .35), ry = (R() - .5) * .9;
       const g0 = h(bx, bz) - 4;
       if (pathDist(bx, bz) < Math.max(sx, sz) * .7 + 4) continue;
-      let bad = false; for (const k in PLACES) { const p = PLACES[k]; if (Math.hypot(bx - p.x, bz - p.z) < p.r + Math.max(sx, sz) * .7 + (k === 'pedreira' ? 14 : 2)) bad = true; } if (bad) continue;
+      let bad = false; for (const k in PLACES) { const p = PLACES[k]; if (Math.hypot(bx - p.x, bz - p.z) < p.r + Math.max(sx, sz) * .7 + (k === 'pedreira' ? 14 : 2)) bad = true; } for (const p of PASSAGENS) if (Math.hypot(bx - p.x, bz - p.z) < 8 + Math.max(sx, sz) * .7) bad = true; if (bad) continue;
       B(bx, g0 + (bh + 4) / 2, bz, sx, bh + 4, sz, pal[(R() * 3) | 0], { ry, taper: .86, grad: .62 });
       const top = g0 + bh + 4;
       B(bx, top + .25, bz, sx * .88, .7, sz * .88, snow ? '#eef5f6' : am ? '#a9742f' : kind === 'pedreira' ? '#b8a585' : '#7d9f63', { ry, taper: .92 });
@@ -277,6 +283,10 @@ export function buildWorld(scene) {
   { const x = -17, z = 1, y = vy; B(x, y + .55, z, 1.2, 1.1, 3.8, '#7c5a3c'); B(x, y + 1.15, z, 1.5, .12, 4.1, '#96704a'); boxCol(x, z, 1.3, 3.9, 0, y - 1, y + 1.2); for (const s of [-1.8, 1.8]) for (const q of [-.8, 1.2]) B(x - q, y + 1.4, z + s, .14, 2.9, .14, '#553b2a');
     for (let i = 0; i < 5; i++) B(x - .1, y + 2.85, z - 1.64 + i * .82, 2.9, .12, .82, i % 2 ? '#d8c7a3' : '#a8443a', { rz: -.14, bottom: true });
     for (let i = 0; i < 5; i++) { G(x + .15, y + 1.4, z - 1.4 + i * .7, .2, .34, .2, ['#e0584a', '#5fb0c4', '#e0584a', '#8bc45f', '#c07be0'][i]); B(x + .15, y + 1.62, z - 1.4 + i * .7, .1, .12, .1, '#7a5334'); } W.npcSpots.mila = { x: x - 1.5, z, ry: Math.PI / 2 }; }
+  // ateliê da Dona Alinhavo
+  { const x = -11.5, z = -19, y = vy; B(x, y + .06, z, 6.4, .2, 5, '#a5764a'); for (const [a, b] of [[-3, -2.3], [3, -2.3], [-3, 2.3], [3, 2.3]]) { B(x + a, y + 1.6, z + b, .2, 3.3, .2, '#553b2a'); cirCol(x + a, z + b, .2, y - 1, y + 3, { thin: 1, noStand: 1 }); } for (let i = 0; i < 6; i++) B(x - 2.75 + i * 1.1, y + 3.3, z, 1.1, .12, 5.6, ['#7f9fc0', '#f2ead8', '#c07b8a'][i % 3], { bottom: true, rx: .06 });
+    B(x, y + 1.9, z - 2.3, 6, 3.4, .16, '#c9b595'); const cores = ['#a8443a', '#3f87d9', '#6fa35a', '#ffd45e', '#7c3f58']; for (let i = 0; i < 5; i++) { B(x - 2.2 + i * 1.1, y + 1.7, z - 1.9, .7, 1.2, .24, cores[i], { taper: 1.1 }); B(x - 2.2 + i * 1.1, y + 2.34, z - 1.9, .1, .2, .1, '#33302c'); } B(x, y + 2.5, z - 1.9, 5.6, .07, .07, '#33302c', { bottom: true });
+    for (const s of [-1, 1]) { const mx = x + s * 2.2, mz = z + 1.4; B(mx, y + .5, mz, .12, .9, .12, '#553b2a'); B(mx, y + 1.3, mz, .62, .9, .4, s < 0 ? '#c3cdd2' : '#54304a', { taper: 1.14 }); B(mx, y + 1.86, mz, .3, .3, .3, '#e8d8b8'); cirCol(mx, mz, .35, y - 1, y + 2, { thin: 1 }); } B(x + 1.2, y + .6, z - .5, 1.6, .9, .8, '#8a5d3b'); B(x + 1.2, y + 1.14, z - .5, .5, .2, .4, '#f2ead8'); boxCol(x, z - 2.3, 6, .3, 0, y - 1, y + 3.4); boxCol(x + 1.2, z - .5, 1.6, .8, 0, y - 1, y + 1.05); W.lamps.push(new THREE.Vector3(x, y + 2.8, z)); G(x, y + 2.8, z, .3, .34, .3, '#ffcf6e'); W.npcSpots.alinhavo = { x: x - .7, z: z + .2, ry: .35, y: y + .16 }; }
   // pátio de treino
   fence(8, 20, 24, 20); fence(24, 20, 27, 30); fence(8, 20, 5, 30); W.npcSpots.quindim = { x: 9.8, z: 22.4, ry: .9 };
   W.dummies = [[13, 27], [16, 28], [19, 27]]; W.spinner = [22, 24];
@@ -338,6 +348,11 @@ export function buildWorld(scene) {
     verde: g => { g.box(0, 1.3, 0, .5, 3, .5, '#664b38', { taper: .75 }); g.box(0, 3.1, 0, 2.7, 1.5, 2.7, '#5f8f4c', { ry: .4, taper: .88, bottom: true }); g.box(.4, 4.2, .2, 1.9, 1.2, 1.9, '#72a256', { ry: 1, taper: .8 }); g.box(-.8, 3.6, -.4, 1.4, 1.1, 1.4, '#547f45', { ry: .2, bottom: true }); },
     pinho: g => { g.box(0, .9, 0, .5, 2.2, .5, '#55402f'); for (let i = 0; i < 4; i++) { const s = 2.9 - i * .68, y = 1.9 + i * 1.12; g.box(0, y, 0, s, 1.15, s, i % 2 ? '#3d6a66' : '#355e5c', { ry: i * .7, taper: .45, bottom: true }); g.box(0, y + .42, 0, s * .68, .34, s * .68, '#e8f1f3', { ry: i * .7, taper: .75 }); } },
     mangue: g => { g.box(0, 1.6, 0, .6, 3.6, .6, '#4a4437', { taper: .6, rz: .08 }); for (let i = 0; i < 4; i++) g.box(Math.cos(i * 1.6) * .55, .4, Math.sin(i * 1.6) * .55, .24, 1.7, .24, '#4a4437', { rz: Math.cos(i * 1.6) * .6, rx: -Math.sin(i * 1.6) * .6 }); g.box(.1, 3.7, 0, 3.4, .8, 3, '#4e6b42', { ry: .5, taper: .85, bottom: true }); g.box(-.5, 4.3, .3, 1.8, .7, 1.8, '#5d7a4a', { ry: .2, taper: .8 }); for (let i = 0; i < 5; i++) g.box(Math.cos(i * 1.3) * 1.3, 2.8, Math.sin(i * 1.3) * 1.2, .16, 1.3 + (i % 3) * .4, .16, '#6f8a56', { bottom: true }); },
+    palmeira: g => { for (let i = 0; i < 5; i++) g.box(.06 * i * i * .5, .6 + i * .95, 0, .42 - i * .03, 1.05, .42 - i * .03, i % 2 ? '#8a6a44' : '#7a5a38', { rz: -.05 * i }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; g.box(.6 + Math.cos(a) * .9, 5 - .1, Math.sin(a) * .9, 1.9, .09, .5, i % 2 ? '#5f9a4c' : '#73ae58', { ry: -a, rz: -.28, bottom: true }); g.box(.6 + Math.cos(a) * 2, 4.5, Math.sin(a) * 2, .9, .08, .36, '#5f9a4c', { ry: -a, rz: -.8, bottom: true }); } for (let i = 0; i < 3; i++) g.box(.6 + Math.cos(i * 2.1) * .3, 4.7, Math.sin(i * 2.1) * .3, .28, .28, .28, '#6a4428', { bottom: true }); },
+    cactao: g => { g.box(0, 1.7, 0, .7, 3.6, .7, '#6fa35a', { taper: .86 }); g.box(.62, 1.9, 0, .8, .36, .36, '#64984f', { bottom: true }); g.box(.95, 2.5, 0, .36, 1.3, .36, '#6fa35a'); g.box(-.6, 1.4, 0, .7, .34, .34, '#64984f', { bottom: true }); g.box(-.86, 1.9, 0, .34, 1.1, .34, '#6fa35a'); g.box(0, 3.6, 0, .34, .24, .34, '#e07ab0', { taper: .5 }); for (const s of [-1, 0, 1]) g.box(s * .22, 1.7, .36, .05, 3.3, .04, '#55803a'); },
+    cogumelao: g => { g.box(0, 2.3, 0, .84, 4.8, .84, '#d8d0b8', { taper: .7 }); g.box(0, 5, 0, 3.6, .8, 3.6, '#5fa88a', { ry: .3, taper: .7, bottom: true }); g.box(0, 5.6, 0, 2.1, .5, 2.1, '#78c4a0', { ry: .3, taper: .5 }); for (let i = 0; i < 6; i++) g.box(Math.cos(i) * 1.05, 5.5, Math.sin(i) * 1.05, .36, .1, .36, '#e8fff0', { ry: i, grad: 1 }); g.box(.7, .6, .3, .3, 1.2, .3, '#d8d0b8'); g.box(.7, 1.3, .3, 1.1, .3, 1.1, '#78c4a0', { taper: .6, bottom: true }); },
+    cristalao: g => { for (let i = 0; i < 6; i++) { const a = i * 1.05, r = i ? .7 : 0; g.box(Math.cos(a) * r, (i ? 1.2 : 2), Math.sin(a) * r, i ? .5 : .9, i ? 2.6 : 4.4, i ? .5 : .9, i % 2 ? '#5fa8ff' : '#8fd8ff', { taper: .12, rz: -Math.cos(a) * .3 * (i ? 1 : 0), rx: Math.sin(a) * .3 * (i ? 1 : 0), grad: .55 }); } },
+    seco: g => { g.box(0, 1.4, 0, .46, 3.2, .46, '#5a4a42', { taper: .6, rz: .06 }); for (const [x, y, z, r, q] of [[.5, 2.6, 0, -.9, 1.3], [-.5, 2.2, .1, .8, 1.2], [.1, 3.3, .4, .1, 1], [.9, 3.2, 0, -.3, .8]]) g.box(x, y, z, .18, q, .18, '#4a3c36', { rz: r, rx: z, taper: .5, bottom: true }); },
     toco: g => { g.box(0, .25, 0, .7, .6, .7, '#6a4c36', { taper: .85 }); g.box(0, .57, 0, .58, .06, .58, '#c39a68'); },
   };
   const rockG = (a, b, cr, gl) => g => { g.box(0, .45, 0, 1.6, 1.3, 1.4, a, { ry: .3, taper: .75 }); g.box(.6, .25, .4, .9, .8, .9, b, { ry: .9, taper: .8 }); g.box(-.6, .3, -.3, .9, .9, 1, b, { ry: .1, taper: .7 }); if (cr) for (let i = 0; i < 6; i++) { const t = i / 6 * TAU + .3; g.box(Math.cos(t) * .62, .5 + (i % 3) * .28, Math.sin(t) * .56, .3, .3, .3, i % 2 ? cr : gl, { ry: i, rx: i * .7, grad: 1 }); } };
@@ -348,7 +363,7 @@ export function buildWorld(scene) {
     rubra: g => { for (const [x, z, s] of [[0, 0, 1], [.25, -.1, .8], [-.2, .18, .75]]) { g.box(x, .28 * s, z, .06, .6 * s, .06, '#4f7a42'); g.box(x, .62 * s, z, .26 * s, .2 * s, .26 * s, '#e0463c', { ry: .7, bottom: true }); g.box(x, .74 * s, z, .1, .08, .1, '#ffd76a'); } },
   };
   const lists = {}; const put = (kind, x, z, s, ry, extra) => { const y = h(x, z); (lists[kind] = lists[kind] || []).push({ kind, x, y, z, s, ry, ...extra }); };
-  const freeSpot = (x, z, r) => { if (pathDist(x, z) < 3.4) return false; for (const k in PLACES) { const p = PLACES[k]; if (k !== 'pedreira' && Math.hypot(x - p.x, z - p.z) < p.r + 3) return false; } for (const f of W.fires) if (Math.hypot(x - f.x, z - f.z) < 5) return false; for (const c of W.chests) if (Math.hypot(x - c.x, z - c.z) < 6) return false; for (const c of gather(x, z, r)) { const cr = c.r ?? Math.hypot(c.hx, c.hz); if (c.r !== undefined ? Math.hypot(x - c.x, z - c.z) < cr + r : inObb(c, x, z, r)) return false; } return true; };
+  const freeSpot = (x, z, r) => { if (pathDist(x, z) < 3.4) return false; for (const p of PASSAGENS) if (Math.hypot(x - p.x, z - p.z) < 7) return false; for (const k in PLACES) { const p = PLACES[k]; if (k !== 'pedreira' && Math.hypot(x - p.x, z - p.z) < p.r + 3) return false; } for (const f of W.fires) if (Math.hypot(x - f.x, z - f.z) < 5) return false; for (const c of W.chests) if (Math.hypot(x - c.x, z - c.z) < 6) return false; for (const c of gather(x, z, r)) { const cr = c.r ?? Math.hypot(c.hx, c.hz); if (c.r !== undefined ? Math.hypot(x - c.x, z - c.z) < cr + r : inObb(c, x, z, r)) return false; } return true; };
   const inObb = (c, x, z, r) => { const dx = x - c.x, dz = z - c.z; return Math.abs(dx * c.c - dz * c.s) < c.hx + r && Math.abs(dx * c.s + dz * c.c) < c.hz + r; };
   const dens = { campos: .11, bosque: .52, pedreira: .02, brejo: .24, neve: .34 };
   const tk = { campos: 'verde', bosque: 'ambar', pedreira: 'verde', brejo: 'mangue', neve: 'pinho' };
@@ -369,7 +384,7 @@ export function buildWorld(scene) {
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3();
   W.setInst = (n, scale = 1, wob = 0) => { E.set(wob, n.ry, wob * .6); Q.setFromEuler(E); M4.compose(P.set(n.x, n.y - .08, n.z), Q, S.setScalar(n.s * scale)); n.mesh.setMatrixAt(n.i, M4); n.mesh.instanceMatrix.needsUpdate = true; };
   let id = 0; const col = new THREE.Color();
-  for (const kind in lists) {
+  W.mkNodes = lists => { for (const kind in lists) {
     const g = new GeoB(); (treeGeo[kind] || nodeGeo[kind])(g); const geo = g.build();
     const groups = {}; for (const n of lists[kind]) { const k = Math.floor((n.x + HALF) / 132) + ',' + Math.floor((n.z + HALF) / 132); (groups[k] = groups[k] || []).push(n); }
     for (const k in groups) {
@@ -377,7 +392,8 @@ export function buildWorld(scene) {
       arr.forEach((n, i) => { n.mesh = im; n.i = i; n.id = id++; n.maxHp = n.type === 'arvore' ? 4 : n.type === 'planta' ? 1 : kind === 'pedra' ? 3 : 4; n.hp = n.maxHp; n.alive = true; n.wob = 0; W.setInst(n); const v = .9 + hash2(n.id, 5) * .2; im.setColorAt(i, col.setRGB(v, v, v)); W.nodes.push(n); });
       im.computeBoundingSphere(); scene.add(im); W.inst.push(im);
     }
-  }
+  } }; W.mkNodes(lists);
+  W.u = waterU; W.chestsZ = (id, x, z, y, ox) => { const c = { id, x: x + ox, y, z, ry: Math.atan2(-x, 74 - z) }; W.chests.push(c); addCol({ x: c.x, z, r: .6, bottom: y - .5, top: y + .8, thin: 1 }); if (W.onChest) W.onChest(c); }; W.passagem = p => { p.y = p.y ?? heightAt(p.x, p.z); W.passagens.push(p); if (p.tipo !== 'barco') { const k = p.tipo === 'quadro' ? 2.4 : p.tipo === 'porta' ? 1 : 2.1; for (const s of [-1, 1]) addCol({ x: p.x + Math.cos(p.ry) * s * k, z: p.z - Math.sin(p.ry) * s * k, r: .55, bottom: p.y - 1, top: p.y + 5, thin: 1, noStand: 1 }); } if (W.onPassagem) W.onPassagem(p); };
   // tocos
   { const g = new GeoB(); treeGeo.toco(g); const trees = W.nodes.filter(n => n.type === 'arvore'); const im = new THREE.InstancedMesh(g.build(), mat, 40); im.count = 0; im.frustumCulled = false; scene.add(im); W.stumps = { im, list: [] };
     W.refreshStumps = () => { const L = W.nodes.filter(n => n.type === 'arvore' && !n.alive).slice(0, 40); im.count = L.length; L.forEach((n, i) => { M4.compose(P.set(n.x, n.y - .05, n.z), Q.identity(), S.setScalar(n.s)); im.setMatrixAt(i, M4); }); im.instanceMatrix.needsUpdate = true; }; }
@@ -434,14 +450,14 @@ function buildGrass(scene) {
 }
 export function setGrass(n) { grassN = n; grass.count = 0; lastG = null; grass.visible = n > 0; }
 let lastG = null; const gm = new THREE.Matrix4(), gq = new THREE.Quaternion(), gp = new THREE.Vector3(), gs = new THREE.Vector3(), ge = new THREE.Euler(), gc = new THREE.Color();
-const gcol = { campos: ['#8db562', '#7aa453', '#b9b65e'], bosque: ['#c08a3c', '#a88640', '#d29c48'], brejo: ['#6f8a4c', '#8a9a58', '#5d7845'], neve: ['#b9cdd2', '#a7bfc6', '#d5e2e4'], pedreira: ['#b3a27c', '#a4936e', '#a4936e'] };
+const gcol = { costa: ['#a9c46a', '#8ab05a', '#c9c47a'], raizes: ['#5f8a5a', '#4f7a5a', '#7fae7a'], campos: ['#8db562', '#7aa453', '#b9b65e'], bosque: ['#c08a3c', '#a88640', '#d29c48'], brejo: ['#6f8a4c', '#8a9a58', '#5d7845'], neve: ['#b9cdd2', '#a7bfc6', '#d5e2e4'], pedreira: ['#b3a27c', '#a4936e', '#a4936e'] };
 export function updateGrass(px, pz) {
   if (!grassN) return; const cx = Math.round(px / 6), cz = Math.round(pz / 6), k = cx + ',' + cz; if (k === lastG) return; lastG = k;
   const n = Math.floor(Math.sqrt(grassN)), st = GS * 2 / n; let c = 0; const ox = Math.floor((cx * 6) / st), oz = Math.floor((cz * 6) / st);
   for (let j = -n / 2 | 0; j < n / 2; j++) for (let i = -n / 2 | 0; i < n / 2; i++) {
     const ix = ox + i, iz = oz + j, r = hash2(ix, iz), r2 = hash2(ix + 991, iz - 77), x = (ix + r) * st, z = (iz + r2) * st; const reg = regionBase(x, z);
-    if ((reg === 'pedreira' && r2 < .8) || (reg === 'neve' && r2 < .6)) continue; if (noise(x * .09, z * .09) < .36) continue;
-    const y = heightAt(x, z); if (y < .8 || Math.hypot(x, z) < 22 || pathDist(x, z) < 2.6 || groundAt(x, z, 1e3, 0) > y + .1) continue;
+    if (!gcol[reg]) continue; if ((reg === 'pedreira' && r2 < .8) || (reg === 'neve' && r2 < .6)) continue; if (noise(x * .09, z * .09) < .36) continue;
+    const y = heightAt(x, z); if (y < .8 || Math.hypot(x, z) < 22 || (x > 1000 && noise(x * .06, z * .06) < .55) || pathDist(x, z) < 2.6 || groundAt(x, z, 1e3, 0) > y + .1) continue;
     const s = .8 + r * .9; gm.compose(gp.set(x, y - .03, z), gq.setFromEuler(ge.set(0, r * 6.28, 0)), gs.set(s, s * (.8 + r2 * .7), s)); grass.setMatrixAt(c, gm); grass.setColorAt(c, gc.copy(C(gcol[reg][(r2 * 3) | 0]))); if (++c >= 1500) break;
   }
   grass.count = c; grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true;
