@@ -1,260 +1,200 @@
-12-27 04:44:38.435   522  2111 I ActivityManager: Process com.google.android.gms.ui (pid 4331) has died: fg  SVC 
-12-27 04:44:38.435   522  2111 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 1000ms for start-requested
-12-27 04:44:38.913  5718  5908 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:38.986  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:39.765  3181  3251 W libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-27 04:44:39.766  3181  3251 W libc    : Access denied finding property "service.adb.tls.port"
-12-27 04:44:42.187  5748  5821 W libc    : Access denied finding property "ro.hardware.chipname"
-12-27 04:44:42.349  3181  4832 W libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-27 04:44:42.353  3181  4832 W libc    : Access denied finding property "service.adb.tls.port"
-12-27 04:44:43.307  3181  4832 W libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-27 04:44:43.308  3181  4832 W libc    : Access denied finding property "service.adb.tls.port"
-12-27 04:44:46.247  5718  6121 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.367  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.389  5718  6121 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.414  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.468  5718  5922 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.501  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.542  5718  6121 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.565  5718  6121 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.583  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.670  5718  6121 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.737  5718  6149 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.770  5718  6150 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.839  5718  5921 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:46.895  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:47.066  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.268  5718  5921 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.292  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.435  5718  5921 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.499  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.562  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.584  5718  6148 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.726  5718  6148 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.734  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.830  5718  6152 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.852  5718  6152 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.886  5718  6148 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.952  5718  6148 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:49.961  5718  5921 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:50.099  5718  5921 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:50.141  5718  6148 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:50.159  1849  2177 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-27 04:44:50.189  5718  6121 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:50.384  5718  6121 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:50.420  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:50.438  1849  2229 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-27 04:44:50.580  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:50.700  5718  6189 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:50.731  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:50.749  5718  5922 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:50.800  5718  5921 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:50.971  5718  5921 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:50.999  3181  4832 W libc    : Access denied finding property "persist.adb.tls_server.enable"
-12-27 04:44:51.004  3181  4832 W libc    : Access denied finding property "service.adb.tls.port"
-12-27 04:44:51.031  5718  6189 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.134  5718  6189 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.164  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.284  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.299  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.317  5718  6152 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.366  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.396  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.409  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.426  5718  6123 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.482  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.549  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.570  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.592  5718  6189 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.606  5718  6189 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.628  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.633  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.638  5718  5923 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.660  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.673  5718  5923 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.676  5718  5923 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.683  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.690  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.717  5718  5923 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.723  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.736  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.759  5718  5914 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.764  5718  6148 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.793  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.810  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.821  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.824  5718  6121 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.832  5718  6150 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.845  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.873  5718  6150 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.885  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.895  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.901  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.912  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.924  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.930  5718  6189 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.940  5718  6189 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.963  5718  6189 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.978  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.982  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.985  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:51.991  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.001  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.023  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.043  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.054  5718  6189 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.068  5718  6189 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.081  5718  5914 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.107  5718  6148 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.116  5718  5914 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.133  5718  5914 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.162  5718  5914 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.196  5718  6121 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.204  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.218  5718  5910 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.244  5718  5910 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.267  5718  5921 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.310  5718  5910 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.318  5718  6121 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.330  5718  5923 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.375  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.393  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.420  5718  6150 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.430  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.441  5718  6150 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.464  5718  5923 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.480  5718  6150 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.512  5718  5923 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.531  5718  5923 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.542  5718  5922 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.556  5718  6150 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.579  5718  6123 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.596  5718  6123 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.615  5718  5923 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.622  5718  6152 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.643  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.658  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.663  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.674  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.697  5718  5923 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.707  5718  6123 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.721  5718  5923 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.726  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.738  5718  6149 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.747  5718  5911 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.750  5718  5914 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.787  5718  5914 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.800  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.832  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.848  5718  6152 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.950  5718  6152 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:52.982  5718  6152 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:53.017  5718  6152 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:53.032  5718  6152 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:53.037  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:53.060  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:53.063  5718  6150 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.624  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.678  5718  5914 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.708  5718  5914 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.737  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.757  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.776  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.792  5718  5925 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.820  5718  6223 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.886  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.897  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.920  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.940  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.973  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:55.989  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.003  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.006  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.017  5718  6149 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.027  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.037  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.042  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.051  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.105  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.116  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.124  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.129  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.139  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.149  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.154  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.158  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.161  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.168  5718  6187 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.172  5718  5910 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.176  5718  5910 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.184  5718  5922 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.191  5718  5922 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.197  5718  6123 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.204  5718  6123 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.211  5718  6123 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.216  5718  5922 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.225  5718  6123 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.230  5718  6123 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.240  5718  6123 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.267  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.275  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.283  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.290  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.299  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.309  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.318  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.322  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.329  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.334  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.339  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.344  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.352  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.358  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.362  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.369  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.374  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.378  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.383  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.391  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.399  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.403  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.408  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.412  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.415  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.420  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.426  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.430  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.434  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.438  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.451  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.456  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.468  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.476  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.510  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.519  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.541  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.555  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.566  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.581  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.586  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.591  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.601  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.615  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.620  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.624  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.628  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.632  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.641  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.645  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.649  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.655  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.660  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.665  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.669  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.674  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.685  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.692  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.698  5718  5914 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:44:56.702  5718  5914 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:45:01.150  5718  5914 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
-12-27 04:45:01.160  5718  6151 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-27 04:47:57.650   518   756 I am_proc_died: [0,969,WebViewLoader-x86_64,-700,0]
+12-27 04:47:57.651   518   756 I am_low_memory: 3
+12-27 04:48:01.489   518   598 I wm_finish_activity: [0,16192989,5,com.android.settings/.FallbackHome,app-request]
+12-27 04:48:03.177   518   756 I wm_finish_activity: [0,17358953,6,com.google.android.googlesdksetup/.DefaultActivity,app-request]
+12-27 04:48:05.516   518  1886 I wm_destroy_activity: [0,16192989,5,com.android.settings/.FallbackHome,finish-idle]
+12-27 04:48:05.517   518  1886 I wm_destroy_activity: [0,17358953,6,com.google.android.googlesdksetup/.DefaultActivity,finish-idle]
+12-27 04:48:05.554   518   756 I wm_task_removed: [6,1,0,removeChild, last child = ActivityRecord{108e069 u0 com.google.android.googlesdksetup/.DefaultActivity t-1 f}} in Task{d4111ab #6 type=home A=10158:com.google.android.googlesdksetup}]
+12-27 04:48:05.558   518  1886 I wm_task_removed: [5,1,0,removeChild, last child = ActivityRecord{f715dd u0 com.android.settings/.FallbackHome t-1 f}} in Task{7cbd552 #5 type=home A=1000:com.android.settings.FallbackHome}]
+12-27 04:48:12.665  3197  3197 W ziparchive: Unable to open '/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/base.dm': No such file or directory
+12-27 04:48:12.665  3197  3197 W ziparchive: Unable to open '/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/base.dm': No such file or directory
+12-27 04:48:12.699  3197  3210 I artd    : Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/base.apk --oat-fd=8 --oat-location=/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:34 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.0.0,app-version-code:10000,art-version:340818082
+12-27 04:48:12.699  3197  3210 I artd    : Opened FDs: 7:/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/base.apk 8:/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/oat/x86_64/base.odex.EdXqF0.tmp 9:/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/oat/x86_64/base.vdex.i3xtFl.tmp 10:/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/oat/x86_64/base.odex.swap.t3ODJw.tmp 
+12-27 04:48:12.786  3248  3248 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/base.apk --oat-fd=8 --oat-location=/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:34 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.0.0,app-version-code:10000,art-version:340818082
+12-27 04:48:12.786  3248  3248 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw== --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-version-name:1.0.0,app-version-code:10000,art-version:340818082
+12-27 04:48:12.899   518   578 I ArtService: Dexopt result: [packageName = com.kurofunways.brumal] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=205, dex2oatCpuTimeMillis=40, sizeBytes=32564, sizeBeforeBytes=0}
+12-27 04:48:12.910   518   578 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.kurofunways.brumal token=1 restoreSet=0
+12-27 04:48:13.514   518  1183 I wm_create_activity: [0,54817357,8,com.kurofunways.brumal/.MainActivity,NULL,NULL,NULL,268435456]
+12-27 04:48:13.515   518  1183 V SplashScreenExceptionList: SplashScreen checking exception for package com.kurofunways.brumal (target sdk:34) -> false
+12-27 04:48:13.520   842   873 V WindowManagerShell: Transition requested: android.os.BinderProxy@6c3eadf TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.kurofunways.brumal/.MainActivity } baseActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} topActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} origActivity=null realActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} numActivities=1 lastActiveTime=42386 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@a75232c} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{49f91f5 com.kurofunways.brumal.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 04:48:13.533   518  1183 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.kurofunways.brumal/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 04:48:13.943   518   556 I am_proc_start: [0,3329,10192,com.kurofunways.brumal,next-top-activity,{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity}]
+12-27 04:48:13.943   518   556 I ActivityManager: Start proc 3329:com.kurofunways.brumal/u0a192 for next-top-activity {com.kurofunways.brumal/com.kurofunways.brumal.MainActivity}
+12-27 04:48:14.459   518   598 I am_proc_bound: [0,3329,com.kurofunways.brumal]
+12-27 04:48:14.462   518   598 I wm_restart_activity: [0,54817357,8,com.kurofunways.brumal/.MainActivity]
+12-27 04:48:14.465   518   598 I wm_set_resumed_activity: [0,com.kurofunways.brumal/.MainActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-27 04:48:14.523   518  2227 D CoreBackPreview: Window{2ad74b u0 Splash Screen com.kurofunways.brumal}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d57ce51, mPriority=0, mIsAnimationCallback=false}
+12-27 04:48:14.826   518   545 V WindowManager: Sent Transition #7 createdAt=12-27 04:48:13.431 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.kurofunways.brumal/.MainActivity } baseActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} topActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} origActivity=null realActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} numActivities=1 lastActiveTime=42386 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{83b9f1c Task{ffaae44 #8 type=standard A=10192:com.kurofunways.brumal}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{7857725 com.kurofunways.brumal.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 04:48:14.826   518   545 V WindowManager:     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{83b9f1c Task{ffaae44 #8 type=standard A=10192:com.kurofunways.brumal}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x3e6fb7 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 endFixedRotation=1},{WCT{RemoteToken{9bf30fa Task{c0adbef #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd457d47 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-27 04:48:15.008  3329  3329 D nativeloader: Configuring clns-6 for other apk /data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kurofunways.brumal
+12-27 04:48:15.056  3329  3329 V GraphicsEnvironment: ANGLE GameManagerService for com.kurofunways.brumal: false
+12-27 04:48:15.057  3329  3329 V GraphicsEnvironment: com.kurofunways.brumal is not listed in per-application setting
+12-27 04:48:15.152   518   811 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.kurofunways.brumal, mAppProcessToken='null'}
+12-27 04:48:15.479   518   545 I wm_relaunch_resume_activity: [0,54817357,8,com.kurofunways.brumal/.MainActivity,80000000]
+12-27 04:48:16.099  3329  3479 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.kurofunways.brumal/app_webview/variations_seed_new"
+12-27 04:48:16.100  3329  3479 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.kurofunways.brumal/app_webview/variations_seed"
+12-27 04:48:16.502   843   843 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.kurofunways.brumal, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-27 04:48:16.573   518   518 I notification_cancel_all: [1000,518,com.kurofunways.brumal,0,0,0,5,NULL]
+12-27 04:48:16.904   518   548 I BLASTSyncEngine: Unfinished container: Task{ffaae44 #8 type=standard A=10192:com.kurofunways.brumal}
+12-27 04:48:16.950   518   545 V WindowManager:     info={id=8 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{83b9f1c Task{ffaae44 #8 type=standard A=10192:com.kurofunways.brumal}}} m=CHANGE f=NONE p=WCT{RemoteToken{eed6315 DefaultTaskDisplayArea@21548900}} leash=Surface(name=Task=8)/@0x3e6fb7 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 2340, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{eed6315 DefaultTaskDisplayArea@21548900}} m=CHANGE f=NONE p=WCT{RemoteToken{681c62a Display{#0 state=ON size=2340x1080 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0xd314086 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 2340, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{681c62a Display{#0 state=ON size=2340x1080 ROTATION_90}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x5826a3b sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 2340, 1080) d=0 r=0->1:3}]}
+12-27 04:48:17.190  1055  1055 D CarrierSvcBindHelper: onPackageAdded: com.kurofunways.brumal
+12-27 04:48:17.199  1055  1349 D ImsResolver: maybeAddedImsService, packageName: com.kurofunways.brumal
+12-27 04:48:17.234   518   556 I am_proc_start: [0,3527,99000,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{com.kurofunways.brumal/org.chromium.content.app.SandboxedProcessService0:0}]
+12-27 04:48:17.234   518   556 I ActivityManager: Start proc 3527:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.kurofunways.brumal/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 04:48:17.643   518  2743 I am_kill : [0,1097,com.google.android.apps.nexuslauncher,100,bg anr]
+12-27 04:48:17.689  1055  1055 D CarrierSvcBindHelper: onPackageModified: com.kurofunways.brumal
+12-27 04:48:18.039  3329  3329 I wm_on_create_called: [54817357,com.kurofunways.brumal.MainActivity,performCreate,2362]
+12-27 04:48:18.042  3329  3329 I wm_on_start_called: [54817357,com.kurofunways.brumal.MainActivity,handleStartActivity,0]
+12-27 04:48:18.054  3329  3329 I wm_on_resume_called: [54817357,com.kurofunways.brumal.MainActivity,RESUME_ACTIVITY,0]
+12-27 04:48:18.061  1055  1349 D ImsResolver: maybeAddedImsService, packageName: com.kurofunways.brumal
+12-27 04:48:18.599   132   132 W lowmemorykiller: Failed to open /proc/1097/oom_score_adj; errno=2: process 1097 might have been killed
+12-27 04:48:18.600   518  1669 I am_proc_died: [0,1097,com.google.android.apps.nexuslauncher,0,2]
+12-27 04:48:18.778  3329  3329 I wm_on_top_resumed_gained_called: [54817357,com.kurofunways.brumal.MainActivity,topStateChangedWhenResumed]
+12-27 04:48:18.780  3329  3329 I wm_on_top_resumed_lost_called: [54817357,com.kurofunways.brumal.MainActivity,pausing]
+12-27 04:48:18.780  3329  3329 I wm_on_paused_called: [54817357,com.kurofunways.brumal.MainActivity,performPause,0]
+12-27 04:48:18.780  3329  3329 I wm_on_stop_called: [54817357,com.kurofunways.brumal.MainActivity,handleRelaunchActivity,0]
+12-27 04:48:18.780  3329  3329 I wm_on_destroy_called: [54817357,com.kurofunways.brumal.MainActivity,performDestroy,0]
+12-27 04:48:18.781   518  2240 W InputManager-JNI: Input channel object 'c377e1d com.kurofunways.brumal/com.kurofunways.brumal.MainActivity (client)' was disposed without first being removed with the input manager!
+12-27 04:48:18.856  3329  3329 I wm_on_create_called: [54817357,com.kurofunways.brumal.MainActivity,performCreate,66]
+12-27 04:48:18.857  3329  3329 I wm_on_start_called: [54817357,com.kurofunways.brumal.MainActivity,handleStartActivity,0]
+12-27 04:48:18.857  3329  3329 I wm_on_resume_called: [54817357,com.kurofunways.brumal.MainActivity,RESUME_ACTIVITY,0]
+12-27 04:48:18.857  3329  3329 I wm_on_top_resumed_gained_called: [54817357,com.kurofunways.brumal.MainActivity,topWhenResuming]
+12-27 04:48:18.993   518   930 D CoreBackPreview: Window{f76f868 u0 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a7a2ae0, mPriority=0, mIsAnimationCallback=false}
+12-27 04:48:18.996   518   549 I input_focus: [Focus request f76f868 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity,reason=UpdateInputWindows]
+12-27 04:48:19.394   518   598 I WindowManager: finishDrawing of relaunch: Window{f76f868 u0 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} 3915ms
+12-27 04:48:19.436   518   629 I input_focus: [Focus entering f76f868 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-27 04:48:19.635   518   545 I sysui_multi_action: [319,1409,321,1404,322,6303,325,41,757,761,758,7,759,1,806,com.kurofunways.brumal,871,com.kurofunways.brumal.MainActivity,904,com.android.shell,905,0,945,1340,1320,4,1321,4]
+12-27 04:48:19.698   518  2159 W InputManager-JNI: Input channel object '2ad74b Splash Screen com.kurofunways.brumal (client)' was disposed without first being removed with the input manager!
+12-27 04:48:19.699   518  1885 D CoreBackPreview: Window{2ad74b u0 Splash Screen com.kurofunways.brumal EXITING}: Setting back callback null
+12-27 04:48:19.773   518  2230 I ImeTracker: com.kurofunways.brumal:2728c473: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 04:48:19.773   518  2230 I ImeTracker: com.kurofunways.brumal:2728c473: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 04:48:19.787   518   545 I wm_activity_launch_time: [0,54817357,com.kurofunways.brumal/.MainActivity,6303]
+12-27 04:48:19.787   518   545 I ActivityTaskManager: Displayed com.kurofunways.brumal/.MainActivity for user 0: +6s303ms
+12-27 04:48:19.845  1554  1554 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.kurofunways.brumal fieldId=0 fieldName=null extras=null}, false)
+12-27 04:48:24.796   518   578 I am_kill : [0,3989,com.android.intentresolver,905,change com.android.intentresolver]
+12-27 04:48:24.841  1629  1629 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.kurofunways.brumal], userId:[0], reason:[package is added.].
+12-27 04:48:25.052   518   578 I am_kill : [0,4038,com.android.nfc,905,change com.android.nfc]
+12-27 04:48:26.099  1629  1629 I AiAiEcho: AppFetcherImpl onPackageChanged com.kurofunways.brumal.
+12-27 04:48:26.160  1629  2478 I AiAiEcho: AppIndexer Package:[com.kurofunways.brumal] UserProfile:[0] Enabled:[true].
+12-27 04:48:26.160  1629  2478 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.kurofunways.brumal], userId:[0], reason:[package is updated.].
+12-27 04:48:26.220   518   578 I am_kill : [0,2162,com.google.android.gm,0,change com.google.android.gm]
+12-27 04:48:27.035   518   554 I am_pss  : [3329,10192,com.kurofunways.brumal,67208192,45051904,393216,199335936,0,2,4]
+12-27 04:48:27.941   518   578 I am_kill : [0,4291,com.google.android.settings.intelligence,0,change com.google.android.settings.intelligence]
+12-27 04:48:30.857  1465  3668 I BlockstoreStorage: Clearing Blockstore Data for package com.kurofunways.brumal [CONTEXT service_id=258 ]
+12-27 04:48:31.096  1409  4021 I FontLog : Package com.kurofunways.brumal has no metadata [CONTEXT service_id=132 ]
+12-27 04:48:31.818  3732  3828 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity}
+12-27 04:48:36.851   518   554 I am_pss  : [3329,10192,com.kurofunways.brumal,62833664,43683840,365568,191598592,0,2,4]
+12-27 04:49:04.086   518   629 I input_interaction: Interaction with: f76f868 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
+12-27 04:49:23.188   518   578 I am_kill : [0,4323,com.google.android.settings.intelligence,0,change com.google.android.settings.intelligence]
+12-27 04:49:31.266   518   629 I input_interaction: Interaction with: f76f868 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity (server), PointerEventDispatcher0 (server), 
+12-27 04:49:40.105   518   554 I am_pss  : [3329,10192,com.kurofunways.brumal,66429952,31232000,18304000,170852352,0,2,5]
+12-27 04:49:49.108     0     0 I init    : processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-27 04:49:49.111     0     0 I init    : processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-27 04:49:49.119     0     0 I init    : starting service 'exec 23 (/system/bin/lmkd --reinit)'...
+12-27 04:49:49.175     0     0 I init    : ... started service 'exec 23 (/system/bin/lmkd --reinit)' has pid 5583
+12-27 04:49:49.177     0     0 I init    : Command 'exec_background /system/bin/lmkd --reinit' action=lmkd.reinit=1 (/system/etc/init/lmkd.rc:11) took 64ms and succeeded
+12-27 04:49:49.015   132   132 I lowmemorykiller: lmkd data connection established
+12-27 04:49:49.051   132   132 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-27 04:49:49.051   132   132 I lowmemorykiller: Properties reinitilized
+12-27 04:49:49.052  5583  5583 I lowmemorykiller: lmkd updated properties successfully
+12-27 04:49:49.052   132   132 I lowmemorykiller: lmkd data connection dropped
+12-27 04:49:49.052   132   132 I lowmemorykiller: closing lmkd data connection
+12-27 04:49:49.254     0     0 I init    : Service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5583) exited with status 0 oneshot service took 0.128000 seconds in background
+12-27 04:49:49.262     0     0 I init    : Sending signal 9 to service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5583) process group...
+12-27 04:49:53.605   518   546 I wm_pause_activity: [0,54817357,com.kurofunways.brumal/.MainActivity,userLeaving=true,pauseBackTasks]
+12-27 04:49:53.624   518   546 I wm_add_to_stopping: [0,54817357,com.kurofunways.brumal/.MainActivity,makeInvisible]
+12-27 04:49:53.727   518   629 I input_focus: [Focus leaving f76f868 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity (server),reason=Waiting for window because NO_WINDOW]
+12-27 04:49:54.175   518   548 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{344724d u0 com.kurofunways.brumal/.MainActivity t8}
+12-27 04:49:54.287  3329  3329 I wm_on_top_resumed_lost_called: [54817357,com.kurofunways.brumal.MainActivity,topStateChangedWhenResumed]
+12-27 04:49:54.427  3329  3329 I wm_on_paused_called: [54817357,com.kurofunways.brumal.MainActivity,performPause,128]
+12-27 04:49:55.682   518   545 V WindowManager:     info={id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{9bf30fa Task{c0adbef #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xd457d47 sb=Rect(0, 0 - 2340, 1080) eb=Rect(0, 0 - 2340, 1080) d=0 endFixedRotation=0},{WCT{RemoteToken{83b9f1c Task{ffaae44 #8 type=standard A=10192:com.kurofunways.brumal}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0x3e6fb7 sb=Rect(0, 0 - 2340, 1080) eb=Rect(0, 0 - 2340, 1080) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=Surface(name=WallpaperWindowToken{6807249 token=android.os.Binder@462f613})/@0xf46a2a0 - rotation-leash)/@0xc86b9ec sb=Rect(0, 0 - 2340, 1080) eb=Rect(0, 0 - 1080, 2340) d=0 r=1->0:-1}]}
+12-27 04:49:56.779  1554  1554 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.kurofunways.brumal fieldId=0 fieldName=null extras=null}, true)
+12-27 04:49:57.998   518   548 I wm_stop_activity: [0,54817357,com.kurofunways.brumal/.MainActivity]
+12-27 04:49:58.006  3329  3329 I wm_on_stop_called: [54817357,com.kurofunways.brumal.MainActivity,STOP_ACTIVITY_ITEM,0]
+12-27 04:49:58.954   518  2240 I wm_set_resumed_activity: [0,com.kurofunways.brumal/.MainActivity,bringingFoundTaskToFront]
+12-27 04:49:58.954   518  2240 I wm_new_intent: [0,54817357,8,com.kurofunways.brumal/.MainActivity,NULL,NULL,NULL,268435456]
+12-27 04:49:58.976   842   873 V WindowManagerShell: Transition requested: android.os.BinderProxy@28bf9a0 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.kurofunways.brumal/.MainActivity } baseActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} topActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} origActivity=null realActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} numActivities=1 lastActiveTime=142475 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d683959} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{aafb91e com.kurofunways.brumal.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 04:49:58.977   518  2240 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.kurofunways.brumal/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=2
+12-27 04:49:58.999   518  1829 I wm_set_resumed_activity: [0,com.kurofunways.brumal/.MainActivity,resumeTopActivity - onActivityStateChanged]
+12-27 04:49:59.000   518  1829 I wm_resume_activity: [0,54817357,8,com.kurofunways.brumal/.MainActivity]
+12-27 04:49:59.101  3329  3329 I wm_on_restart_called: [54817357,com.kurofunways.brumal.MainActivity,performRestart,0]
+12-27 04:49:59.101  3329  3329 I wm_on_start_called: [54817357,com.kurofunways.brumal.MainActivity,handleStartActivity,0]
+12-27 04:49:59.111  3329  3329 I wm_on_resume_called: [54817357,com.kurofunways.brumal.MainActivity,RESUME_ACTIVITY,7]
+12-27 04:49:59.111  3329  3329 I wm_on_top_resumed_gained_called: [54817357,com.kurofunways.brumal.MainActivity,topWhenResuming]
+12-27 04:49:59.113   842   873 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity}
+12-27 04:49:59.145   518   549 I input_focus: [Focus request f76f868 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity,reason=UpdateInputWindows]
+12-27 04:49:59.585   518   629 I input_focus: [Focus entering f76f868 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-27 04:49:59.593   518   545 I sysui_multi_action: [319,556,321,481,322,521,325,147,757,761,758,9,759,2,806,com.kurofunways.brumal,871,com.kurofunways.brumal.MainActivity,904,com.android.shell,905,0,1320,4,1321,4]
+12-27 04:49:59.593   518   545 V WindowManager: Sent Transition #11 createdAt=12-27 04:49:58.953 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.kurofunways.brumal/.MainActivity } baseActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} topActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} origActivity=null realActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} numActivities=1 lastActiveTime=142475 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{83b9f1c Task{ffaae44 #8 type=standard A=10192:com.kurofunways.brumal}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{7857725 com.kurofunways.brumal.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 04:49:59.593   518   545 V WindowManager:     info={id=11 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{83b9f1c Task{ffaae44 #8 type=standard A=10192:com.kurofunways.brumal}}} m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0x3e6fb7 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 endFixedRotation=1},{WCT{RemoteToken{9bf30fa Task{c0adbef #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd457d47 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-27 04:49:59.849   518  2229 I ImeTracker: com.kurofunways.brumal:7818ab1e: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 04:49:59.849   518  2229 I ImeTracker: com.kurofunways.brumal:7818ab1e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 04:49:59.899   518   545 V WindowManager:     info={id=12 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{83b9f1c Task{ffaae44 #8 type=standard A=10192:com.kurofunways.brumal}}} m=CHANGE f=NONE p=WCT{RemoteToken{eed6315 DefaultTaskDisplayArea@21548900}} leash=Surface(name=Task=8)/@0x3e6fb7 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 2340, 1080) d=0 r=0->1:0},{WCT{RemoteToken{eed6315 DefaultTaskDisplayArea@21548900}} m=CHANGE f=NONE p=WCT{RemoteToken{681c62a Display{#0 state=ON size=2340x1080 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0xd314086 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 2340, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{681c62a Display{#0 state=ON size=2340x1080 ROTATION_90}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x5826a3b sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 2340, 1080) d=0 r=0->1:3}]}
+12-27 04:50:00.051  1554  1554 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.kurofunways.brumal fieldId=0 fieldName=null extras=null}, false)
+12-27 04:50:06.434   518   541 I am_proc_died: [0,1409,com.google.android.gms.persistent,0,5]
+12-27 04:50:06.472   518  2226 I am_proc_died: [0,1465,com.google.android.gms,0,5]
+12-27 04:50:08.318   518   919 I am_proc_died: [0,4529,com.google.android.gms.ui,0,10]
+12-27 04:50:09.327   518  2249 I ActivityManager: Force stopping com.kurofunways.brumal appid=10192 user=0: from pid 5984
+12-27 04:50:09.332   518  2249 I ActivityManager: Killing 3329:com.kurofunways.brumal/u0a192 (adj 0): stop com.kurofunways.brumal due to from pid 5984
+12-27 04:50:09.334   518  2249 I am_kill : [0,3329,com.kurofunways.brumal,0,stop com.kurofunways.brumal due to from pid 5984]
+12-27 04:50:09.338   518  2249 I am_kill : [0,3527,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-27 04:50:09.338   518  2249 W ActivityTaskManager: Force removing ActivityRecord{344724d u0 com.kurofunways.brumal/.MainActivity t8 f}}: app died, no saved state
+12-27 04:50:09.339   518  2249 I wm_finish_activity: [0,54817357,8,com.kurofunways.brumal/.MainActivity,proc died without state saved]
+12-27 04:50:09.339   842   873 V WindowManagerShell: Transition requested: android.os.BinderProxy@7e53434 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.kurofunways.brumal/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} numActivities=0 lastActiveTime=147869 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6b7425d} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 04:50:09.345   518  2249 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{344724d u0 com.kurofunways.brumal/.MainActivity t8} (client)' was disposed without first being removed with the input manager!
+12-27 04:50:09.396   518   629 I input_focus: [Focus leaving f76f868 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity (server),reason=NO_WINDOW]
+12-27 04:50:09.420  1055  1055 D CarrierSvcBindHelper: onHandleForceStop: [com.kurofunways.brumal]
+12-27 04:50:09.447   518  1885 I ImeTracker: com.kurofunways.brumal:5ec5cf93: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-27 04:50:09.447   518   542 I WindowManager: WIN DEATH: Window{f76f868 u0 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity}
+12-27 04:50:09.447   518   542 W InputManager-JNI: Input channel object 'f76f868 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity (client)' was disposed without first being removed with the input manager!
+12-27 04:50:09.449   518  1885 I ImeTracker: com.kurofunways.brumal:5ec5cf93: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 04:50:09.492   518  2582 V ActivityManager: Got obituary of 3329:com.kurofunways.brumal
+12-27 04:50:09.502   518   549 W WindowManager: Failed to deliver inset control state change to w=Window{f76f868 u0 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity EXITING}
+12-27 04:50:09.509   518  1885 I am_proc_died: [0,3527,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-27 04:50:09.519   518   518 I notification_cancel_all: [1000,518,com.kurofunways.brumal,0,0,0,5,NULL]
+12-27 04:50:09.786   518   545 V WindowManager: Sent Transition #13 createdAt=12-27 04:50:09.339 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.kurofunways.brumal/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} numActivities=0 lastActiveTime=147869 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{83b9f1c Task{ffaae44 #8 type=standard A=10192:com.kurofunways.brumal}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 04:50:09.787   518   545 V WindowManager:     info={id=13 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{83b9f1c Task{ffaae44 #8 type=standard A=10192:com.kurofunways.brumal}}} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x3e6fb7 sb=Rect(0, 0 - 2340, 1080) eb=Rect(0, 0 - 2340, 1080) d=0},{WCT{RemoteToken{9bf30fa Task{c0adbef #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd457d47 sb=Rect(0, 0 - 2340, 1080) eb=Rect(0, 0 - 2340, 1080) d=0 endFixedRotation=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=Surface(name=WallpaperWindowToken{6807249 token=android.os.Binder@462f613})/@0xf46a2a0 - rotation-leash)/@0xf98bcd2 sb=Rect(0, 0 - 2340, 1080) eb=Rect(0, 0 - 1080, 2340) d=0 r=1->0:-1}]}
+12-27 04:50:09.813   518  1116 W WindowManager: Exception thrown during dispatchAppVisibility Window{f76f868 u0 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity EXITING}
+12-27 04:50:09.951  1554  1554 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.kurofunways.brumal fieldId=0 fieldName=null extras=null}, true)
+12-27 04:50:10.006   518   549 W WindowManager: Failed to deliver inset control state change to w=Window{f76f868 u0 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity EXITING}
+12-27 04:50:10.236   518  1669 I wm_task_removed: [8,8,0,removeChild, last child = ActivityRecord{344724d u0 com.kurofunways.brumal/.MainActivity t-1 f}} in Task{ffaae44 #8 type=standard A=10192:com.kurofunways.brumal}]
+12-27 04:50:21.447   518   598 I wm_create_activity: [0,67814783,9,com.kurofunways.brumal/.MainActivity,NULL,NULL,NULL,268435456]
+12-27 04:50:21.447   518   598 V SplashScreenExceptionList: SplashScreen checking exception for package com.kurofunways.brumal (target sdk:34) -> false
+12-27 04:50:21.449   842   873 V WindowManagerShell: Transition requested: android.os.BinderProxy@6136d70 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.kurofunways.brumal/.MainActivity } baseActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} topActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} origActivity=null realActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} numActivities=1 lastActiveTime=170318 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@63de8e9} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{289596e com.kurofunways.brumal.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 04:50:21.450   518   598 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.kurofunways.brumal/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-27 04:50:21.476   518   556 I am_proc_start: [0,6302,10192,com.kurofunways.brumal,next-top-activity,{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity}]
+12-27 04:50:21.477   518   556 I ActivityManager: Start proc 6302:com.kurofunways.brumal/u0a192 for next-top-activity {com.kurofunways.brumal/com.kurofunways.brumal.MainActivity}
+12-27 04:50:21.489   518  2159 D CoreBackPreview: Window{5a65e38 u0 Splash Screen com.kurofunways.brumal}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@42de577, mPriority=0, mIsAnimationCallback=false}
+12-27 04:50:21.601   518   545 V WindowManager: Sent Transition #15 createdAt=12-27 04:50:21.445 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.kurofunways.brumal/.MainActivity } baseActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} topActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} origActivity=null realActivity=ComponentInfo{com.kurofunways.brumal/com.kurofunways.brumal.MainActivity} numActivities=1 lastActiveTime=170318 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{3eed81 Task{ffcf94c #9 type=standard A=10192:com.kurofunways.brumal}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{9ee9e26 com.kurofunways.brumal.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 04:50:21.628   518   545 V WindowManager:     info={id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{3eed81 Task{ffcf94c #9 type=standard A=10192:com.kurofunways.brumal}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x9aff605 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 endFixedRotation=1},{WCT{RemoteToken{9bf30fa Task{c0adbef #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd457d47 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-27 04:50:21.728   518  1885 I am_proc_bound: [0,6302,com.kurofunways.brumal]
+12-27 04:50:21.940   518  1885 I wm_restart_activity: [0,67814783,9,com.kurofunways.brumal/.MainActivity]
+12-27 04:50:21.940   518  1885 I wm_set_resumed_activity: [0,com.kurofunways.brumal/.MainActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-27 04:50:22.116  6302  6302 D nativeloader: Configuring clns-6 for other apk /data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~CdqDp_zNA_0OMc3KWF5JWw==/com.kurofunways.brumal-dBOcs2QXtIXDT91fXBdBnw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kurofunways.brumal
+12-27 04:50:22.122   518   545 V WindowManager:     info={id=16 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{3eed81 Task{ffcf94c #9 type=standard A=10192:com.kurofunways.brumal}}} m=CHANGE f=NONE p=WCT{RemoteToken{eed6315 DefaultTaskDisplayArea@21548900}} leash=Surface(name=Task=9)/@0x9aff605 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 2340, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{eed6315 DefaultTaskDisplayArea@21548900}} m=CHANGE f=NONE p=WCT{RemoteToken{681c62a Display{#0 state=ON size=2340x1080 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0xd314086 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 2340, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{681c62a Display{#0 state=ON size=2340x1080 ROTATION_90}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x5826a3b sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 2340, 1080) d=0 r=0->1:3}]}
+12-27 04:50:22.130  6302  6302 V GraphicsEnvironment: ANGLE GameManagerService for com.kurofunways.brumal: false
+12-27 04:50:22.130  6302  6302 V GraphicsEnvironment: com.kurofunways.brumal is not listed in per-application setting
+12-27 04:50:22.886   518  2240 W ProcessStats: Tracking association SourceState{fbd47c2 com.kurofunways.brumal/10192 BTop #11130} whose proc state 2 is better than process ProcessState{a338be2 com.google.android.gms/10131 pkg=com.google.android.gms} proc state 6 (30535 skipped)
+12-27 04:50:22.920   518   556 I am_proc_start: [0,6329,99001,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{com.kurofunways.brumal/org.chromium.content.app.SandboxedProcessService0:0}]
+12-27 04:50:22.920   518   556 I ActivityManager: Start proc 6329:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.kurofunways.brumal/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 04:50:23.009  6302  6341 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kurofunways.brumal/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-27 04:50:23.010  6302  6341 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kurofunways.brumal/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 04:50:23.051  6302  6302 I wm_on_create_called: [67814783,com.kurofunways.brumal.MainActivity,performCreate,835]
+12-27 04:50:23.051  6302  6302 I wm_on_start_called: [67814783,com.kurofunways.brumal.MainActivity,handleStartActivity,0]
+12-27 04:50:23.055  6302  6302 I wm_on_resume_called: [67814783,com.kurofunways.brumal.MainActivity,RESUME_ACTIVITY,1]
+12-27 04:50:23.132  6302  6302 I wm_on_top_resumed_gained_called: [67814783,com.kurofunways.brumal.MainActivity,topStateChangedWhenResumed]
+12-27 04:50:23.145   518  2226 D CoreBackPreview: Window{ccf6acc u0 com.kurofunways.brumal/com.kurofunways.brumal.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f24200b, mPriority=0, mIsAnimationCallback=false}
+12-27 04:50:23.147   518   549 I input_focus: [Focus request ccf6acc com.kurofunways.brumal/com.kurofunways.brumal.MainActivity,reason=UpdateInputWindows]
+12-27 04:50:23.348   518   545 I sysui_multi_action: [319,156,321,116,322,1899,325,170,757,761,758,7,759,1,806,com.kurofunways.brumal,871,com.kurofunways.brumal.MainActivity,904,com.android.shell,905,0,945,466,1320,4,1321,4]
+12-27 04:50:23.349   518   545 I wm_activity_launch_time: [0,67814783,com.kurofunways.brumal/.MainActivity,1899]
+12-27 04:50:23.349   518   545 I ActivityTaskManager: Displayed com.kurofunways.brumal/.MainActivity for user 0: +1s899ms
+12-27 04:50:23.353   518   629 I input_focus: [Focus entering ccf6acc com.kurofunways.brumal/com.kurofunways.brumal.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-27 04:50:23.393   518  2226 I ImeTracker: com.kurofunways.brumal:2f81646b: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 04:50:23.393   518  2226 I ImeTracker: com.kurofunways.brumal:2f81646b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 04:50:23.395  1554  1554 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.kurofunways.brumal fieldId=0 fieldName=null extras=null}, false)
+12-27 04:50:23.397   518  1885 W InputManager-JNI: Input channel object '5a65e38 Splash Screen com.kurofunways.brumal (client)' was disposed without first being removed with the input manager!
+12-27 04:50:23.416   518  2240 D CoreBackPreview: Window{5a65e38 u0 Splash Screen com.kurofunways.brumal EXITING}: Setting back callback null
+12-27 04:50:31.997   518   554 I am_pss  : [6302,10192,com.kurofunways.brumal,75179008,51978240,658432,195641344,0,2,8]
+12-27 04:50:42.056   518   554 I am_pss  : [6302,10192,com.kurofunways.brumal,75394048,51806208,658432,196243456,0,2,6]
+12-27 04:50:43.420   518  2227 W ProcessStats: Tracking association SourceState{c12c2f6 com.kurofunways.brumal/10192 BTop #12482} whose proc state 2 is better than process ProcessState{9dbcb8 com.google.android.gms.persistent/10131 pkg=com.google.android.gms} proc state 4 (721 skipped)
+12-27 04:50:56.380   518   629 I input_interaction: Interaction with: ccf6acc com.kurofunways.brumal/com.kurofunways.brumal.MainActivity (server), [Gesture Monitor] swipe-up (server), [Gesture Monitor] edge-swipe (server), PointerEventDispatcher0 (server), 
