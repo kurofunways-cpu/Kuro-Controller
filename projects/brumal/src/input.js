@@ -9,14 +9,15 @@ export function setDev(d) { if (I.dev === d) return; I.dev = d; document.body.da
 
 /* ---- teclado e mouse ---- */
 const KEYS = { KeyF: 'use', KeyE: 'use', Space: 'jump', KeyQ: 'dodge', AltLeft: 'dodge', KeyR: 'pot', KeyT: 'food', Tab: 'lock', KeyI: 'menu', Escape: 'menu', KeyM: 'map', KeyC: 'heavy', KeyX: 'hotL', KeyJ: 'atk', KeyK: 'block', KeyL: 'heavy', Digit1: 'hotL', Digit2: 'hotR', KeyH: 'mont', Enter: 'ok' }; const kd = {};
+const toq = {}; // aperto que ainda não foi lido: um toque rápido nunca se perde, mesmo com poucos quadros por segundo
 const NAVK = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };
-addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName) && e.code !== 'Escape') return; if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'AltLeft') e.preventDefault(); if (e.repeat) { if (I.menu && NAVK[e.code]) I.nav = NAVK[e.code]; return; } setDev('kb'); kd[e.code] = 1; if (I.menu && NAVK[e.code]) I.nav = NAVK[e.code]; if (KEYS[e.code]) src.k[KEYS[e.code]] = 1; if (e.code === 'KeyQ' && I.menu) src.k.tabL = 1; if (e.code === 'KeyE' && I.menu) src.k.tabR = 1; if (e.code === 'Escape') src.k.back = 1; });
+addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName) && e.code !== 'Escape') return; if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'AltLeft') e.preventDefault(); if (e.repeat) { if (I.menu && NAVK[e.code]) I.nav = NAVK[e.code]; return; } setDev('kb'); kd[e.code] = 1; if (I.menu && NAVK[e.code]) I.nav = NAVK[e.code]; if (KEYS[e.code]) toq[KEYS[e.code]] = src.k[KEYS[e.code]] = 1; if (e.code === 'KeyQ' && I.menu) src.k.tabL = 1; if (e.code === 'KeyE' && I.menu) src.k.tabR = 1; if (e.code === 'Escape') src.k.back = 1; });
 addEventListener('keyup', e => { kd[e.code] = 0; if (KEYS[e.code]) src.k[KEYS[e.code]] = 0; src.k.tabL = src.k.tabR = 0; if (e.code === 'Escape') src.k.back = 0; });
-addEventListener('blur', () => { for (const k in kd) kd[k] = 0; src.k = {}; src.t = {}; });
+addEventListener('blur', () => { for (const k in kd) kd[k] = 0; src.k = {}; src.t = {}; for (const k in toq) toq[k] = 0; });
 let mlx = 0, mly = 0; export let canvasEl;
 export function bindMouse(cv) {
   canvasEl = cv;
-  cv.addEventListener('mousedown', e => { if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return; if (performance.now() - lastTouch < 800) return; setDev('kb'); if (document.pointerLockElement !== cv) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (x) { } } src.k[e.button === 2 ? 'block' : e.button === 1 ? 'lock' : 'atk'] = 1; });
+  cv.addEventListener('mousedown', e => { if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return; if (performance.now() - lastTouch < 800) return; setDev('kb'); if (document.pointerLockElement !== cv) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (x) { } } { const a = e.button === 2 ? 'block' : e.button === 1 ? 'lock' : 'atk'; toq[a] = src.k[a] = 1; } });
   addEventListener('mouseup', e => { src.k[e.button === 2 ? 'block' : e.button === 1 ? 'lock' : 'atk'] = 0; });
   addEventListener('mousemove', e => { if (document.pointerLockElement === cv) { mlx += e.movementX; mly += e.movementY; } });
   addEventListener('contextmenu', e => e.preventDefault());
@@ -31,7 +32,7 @@ export function bindTouch(root, joyEl, knob) {
     lastTouch = performance.now(); setDev('touch'); if (I.menu) return;
     for (const t of e.changedTouches) {
       const b = t.target.closest && t.target.closest('[data-act]');
-      if (b) { src.t[b.dataset.act] = 1; b.classList.add('on'); btns.set(t.identifier, { b, x: t.clientX, y: t.clientY }); continue; }
+      if (b) { toq[b.dataset.act] = src.t[b.dataset.act] = 1; b.classList.add('on'); btns.set(t.identifier, { b, x: t.clientX, y: t.clientY }); continue; }
       if (t.target.closest && t.target.closest('.solid')) continue;
       if (t.clientX < innerWidth * .42 && !joy) { joy = { id: t.identifier, x: t.clientX, y: t.clientY }; base(t.clientX, t.clientY); }
       else if (!look) look = { id: t.identifier, x: t.clientX, y: t.clientY };
@@ -49,7 +50,7 @@ export function bindTouch(root, joyEl, knob) {
   };
   const end = e => { lastTouch = performance.now(); for (const t of e.changedTouches) { if (joy && t.identifier === joy.id) { joy = null; jx = jy = 0; jrun = false; joyEl.classList.remove('on', 'run'); joyEl.style.left = joyEl.style.top = ''; knob.style.transform = 'translate(-50%,-50%)'; } if (look && t.identifier === look.id) look = null; const b = btns.get(t.identifier); if (b) { src.t[b.b.dataset.act] = 0; b.b.classList.remove('on'); btns.delete(t.identifier); } } };
   area.addEventListener('touchstart', start, { passive: false }); area.addEventListener('touchmove', move, { passive: false }); area.addEventListener('touchend', end); area.addEventListener('touchcancel', end);
-  I.releaseTouch = () => { joy = look = null; jx = jy = 0; jrun = false; joyEl.classList.remove('on', 'run'); joyEl.style.left = joyEl.style.top = ''; knob.style.transform = 'translate(-50%,-50%)'; for (const [, b] of btns) b.b.classList.remove('on'); btns.clear(); src.t = {}; };
+  I.releaseTouch = () => { joy = look = null; jx = jy = 0; jrun = false; joyEl.classList.remove('on', 'run'); joyEl.style.left = joyEl.style.top = ''; knob.style.transform = 'translate(-50%,-50%)'; for (const [, b] of btns) b.b.classList.remove('on'); btns.clear(); src.t = {}; for (const k in toq) toq[k] = 0; };
 }
 /* ---- controle: API do navegador ou ponte nativa do Android ---- */
 // ordem padrão: 0 A,1 B,2 X,3 Y,4 LB,5 RB,6 LT,7 RT,8 Select,9 Start,10 L3,11 R3,12-15 direcional
@@ -83,7 +84,7 @@ export function pollInput(dt) {
     else { x = (kd.KeyD || kd.ArrowRight ? 1 : 0) - (kd.KeyA || kd.ArrowLeft ? 1 : 0); y = (kd.KeyS || kd.ArrowDown ? 1 : 0) - (kd.KeyW || kd.ArrowUp ? 1 : 0); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } run = !!(kd.ShiftLeft || kd.ShiftRight); lx = mlx * .0026; ly = mly * .0022; }
   }
   tlx = tly = mlx = mly = 0; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } I.mx = x; I.my = y; I.run = run; I.lx = lx * I.sens; I.ly = ly * I.sens * (I.invY ? -1 : 1);
-  for (const a of ACT) { const v = !!(src.t[a] || src.k[a] || src.p[a]); I.hit[a] = v && !prev[a]; I.up[a] = !v && prev[a]; I.down[a] = v; prev[a] = v; }
+  for (const a of ACT) { let v = !!(src.t[a] || src.k[a] || src.p[a]); if (toq[a]) { if (prev[a]) v = false; else { v = true; toq[a] = 0; } } I.hit[a] = v && !prev[a]; I.up[a] = !v && prev[a]; I.down[a] = v; prev[a] = v; }
 }
 export function clearInput() { for (const a of ACT) I.hit[a] = I.up[a] = false; I.nav = null; }
 const PB = { xbox: { jump: 'A', dodge: 'B', atk: 'X', heavy: 'Y', block: 'LB', lock: 'R3', use: '▼', pot: '▲', food: 'segure ◀', menu: '☰', map: '⧉', ok: 'A', back: 'B', tabL: 'LB', tabR: 'RB', hotR: '▶', hotL: '▼', mont: '◀' }, ps: { jump: '✕', dodge: '○', atk: '□', heavy: '△', block: 'L1', lock: 'R3', use: '▼', pot: '▲', food: 'segure ◀', menu: 'Options', map: 'Share', ok: '✕', back: '○', tabL: 'L1', tabR: 'R1', hotR: '▶', hotL: '▼', mont: '◀' }, nin: { jump: 'B', dodge: 'A', atk: 'Y', heavy: 'X', block: 'L', lock: 'R3', use: '▼', pot: '▲', food: 'segure ◀', menu: '+', map: '−', ok: 'B', back: 'A', tabL: 'L', tabR: 'R', hotR: '▶', hotL: '▼', mont: '◀' } };
