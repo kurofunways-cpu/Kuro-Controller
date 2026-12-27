@@ -4,7 +4,7 @@ import { inflateSync } from 'three/examples/jsm/libs/fflate.module.js';
 const lê = k => { try { if (window.AndroidSave) { const v = window.AndroidSave.get(k); if (v) return v; } } catch (e) { } try { return localStorage.getItem(k); } catch (e) { return null; } };
 let cfg = {}; try { cfg = JSON.parse(lê('brumal_cfg') || '{}') || {}; } catch (e) { }
 const dados = typeof document !== 'undefined' && document.getElementById ? id => document.getElementById(id) : () => null;
-export const NOVO = cfg.estilo === 1 && !!dados('pac');
+export const NOVO = !!dados('pac');
 export const ESTILOS = [{ n: 'Blocos', d: 'Claro e colorido, feito de blocos.' }, { n: 'Sombrio', d: 'Realista e escuro, com névoa dourada.' }];
 /* ---------- pacote de modelos ---------- */
 let BIN = null, IDX = null; const mem = new Map();
@@ -45,7 +45,12 @@ if (NOVO) {
 // escala da textura (1/m), relevo (m), brilho, metal
 const MP = [[2.6, .0016, .25, 0], [3.2, .003, .06, 0], [2.4, .005, .28, 0], [1.6, .003, 1, 1], [2.2, .006, .16, 0], [.42, .05, .14, 0], [.55, .014, .14, 0], [1.6, .006, .3, 0], [1.3, .012, .9, 1], [.9, .008, .8, 0], [.8, .02, 1, .15], [2.2, .006, 1, 1], [.4, .05, .05, 0], [.32, .04, .08, 0], [1, 0, .2, 0], [.36, .045, .12, 0], [.3, .03, .1, 0], [.35, .02, .4, 0], [.34, .012, .06, 0], [.34, .04, .1, 0], [1, 0, .1, 0], [1, 0, .25, 0], [.26, .015, .35, 0], [.9, .03, .06, 0]];
 while (MP.length < 32) MP.push([1, 0, 0, 0]); const f2 = v => (Number.isInteger(v) ? v + '.' : String(v));
-const TABELA = `const vec4 MP[32]=vec4[32](${MP.map(m => `vec4(${m.map(f2).join(',')})`).join(',')});`;
+const TABELA = `uniform vec4 uMP[32];
+#if DBG>=1&&DBG<=6
+const vec4 MPc[32]=vec4[32](${MP.map(m => `vec4(${m.map(f2).join(',')})`).join(',')});
+#endif
+vec3 dN=vec3(0.), dP=vec3(0.), dT=vec3(0.);
+`, uMP = { value: MP.map(m => new THREE.Vector4(...m)) }; // como uniforme: tabela constante com índice variável falha em alguns drivers
 const VTX = `attribute vec4 mx; attribute vec4 uvm; varying vec3 vRp; varying vec3 vRn; varying vec4 vUq; flat varying float vMid; flat varying float vAc; uniform float uT;\n#ifdef CHAO\nattribute vec4 pes; varying vec4 vPes;\n#endif\n`;
 const VBEG = `#include <begin_vertex>
  vRp=position; vRn=normal; vUq=uvm; vMid=mx.x; vAc=mx.w; if(uvm.w==1. && uvm.z==0.) vUq=vec4(0.);
@@ -76,7 +81,13 @@ const FCOR = `#include <color_fragment>
   vec4 h=w*(vec4(a.r,b.r,c.r,d.r)*.8+.25); float mxh=max(max(h.x,h.y),max(h.z,h.w)); h=max(h-mxh*.72,0.); h/=(h.x+h.y+h.z+h.w+1e-5); vec4 tx=a*h.x+b*h.y+c*h.z+d*h.w; float gr=textureGrad(uTex,vec3(q*.017,9.),gx*.017,gy*.017).r; float gr2=textureGrad(uTex,vec3(q*.06,9.),gx*.06,gy*.06).r;
   diffuseColor.rgb*=tx.g*2.*(.62+.76*gr)*(.8+.4*gr2); qAlt=(tx.r*.09+gr2*.12)*ma; qBr=tx.b*mix(.12,.3,h.w);
  #else
-  vec4 P=MP[M]; vec4 tx;
+  
+#if DBG>=1&&DBG<=6
+ vec4 P=MPc[M];
+#else
+ vec4 P=uMP[M];
+#endif
+ dP=vec3(P.x*.25,P.z,P.w); vec4 tx;
   if(vUq.z<0.){ tx=texture(uTex,vec3(vUq.xy,vMid)); if(tx.a<.42) discard; diffuseColor.rgb*=.35+tx.g*1.5; qBr=.12; }
   else if(M==31){ diffuseColor.rgb*=1.; qLuz=1.; }
   else { vec2 q,gx,gy; if(vUq.z>0.){ q=vUq.xy+vAc*.37; gx=dFdx(vUq.xy); gy=dFdy(vUq.xy); } else { vec3 a=abs(vRn); if(a.y>a.x&&a.y>a.z){q=vRp.xz;gx=rx.xz;gy=ry.xz;} else if(a.x>a.z){q=vRp.zy;gx=rx.zy;gy=ry.zy;} else {q=vRp.xy;gx=rx.xy;gy=ry.xy;} }
@@ -92,9 +103,13 @@ const FNOR = `#include <normal_fragment_maps>
   if(qLuz<.5&&vUq.z>=0.) normal=pertN(-vViewPosition,normal,vec2(dFdx(qAlt),dFdy(qAlt)),faceDirection);
  #endif
 `;
-const FFIM = ` { vec3 V=normalize(vViewPosition), up=viewMatrix[1].xyz, R=reflect(-V,normal), S=(viewMatrix*vec4(uSol,0.)).xyz; float r=dot(R,up), nv=max(dot(normal,V),0.); vec3 amb=mix(uChao,mix(uHor,uTopo,smoothstep(0.,.7,r)),smoothstep(-.25,.2,r)); amb+=uSolC*pow(max(dot(R,S),0.),14.)*.7; float gel=(vMid==9.||vMid==10.)?1.:0.; amb*=mix(vec3(1.),corM*1.5+.1,gel); vec3 F=mix(vec3(.05),corM*1.5,qMet); F+=(1.-F)*pow(1.-nv,5.)*.5; outgoingLight+=amb*F*qBr*2.2*(1.-qLuz); outgoingLight+=corM*(uHor*.7+uSolC*.55)*gel*(.3+.9*(1.-nv));
-  float rim=pow(1.-nv,3.); outgoingLight+=mix(uHor,uSolC,.35)*rim*.22*(.35+corM)*(1.-qLuz)*uRim; 
+const FFIM = ` dN=vec3(isnan(dot(outgoingLight,vec3(1.)))?1.:0.,isnan(dot(normal,vec3(1.)))?1.:0.,isnan(qBr+qMet+qAlt)?1.:0.); dT=texture(uTex,vec3(vRp.xz*.3,vMid)).rgb;
+#if DBG!=7
+ { vec3 V=normalize(vViewPosition), up=viewMatrix[1].xyz, R=reflect(-V,normal), S=(viewMatrix*vec4(uSol,0.)).xyz; float r=dot(R,up), nv=max(dot(normal,V),0.); vec3 amb=mix(uChao,mix(uHor,uTopo,smoothstep(0.,.7,r)),smoothstep(-.25,.2,r)); amb+=uSolC*pow(max(dot(R,S),0.),14.)*.7; float gel=(vMid==9.||vMid==10.)?1.:0.; amb*=mix(vec3(1.),corM*1.5+.1,gel); vec3 F=mix(vec3(.05),corM*1.5,qMet); F+=(1.-F)*pow(max(1.-nv,0.),5.)*.5; outgoingLight+=amb*F*qBr*2.2*(1.-qLuz); outgoingLight+=corM*(uHor*.7+uSolC*.55)*gel*(.3+.9*(1.-nv));
+  float rim=pow(max(1.-nv,0.),3.); outgoingLight+=mix(uHor,uSolC,.35)*rim*.22*(.35+corM)*(1.-qLuz)*uRim; 
   if(vUq.z<0.) outgoingLight+=corM*uSolC*pow(max(dot(-V,S),0.),3.)*.55; }
+
+#endif
  #include <opaque_fragment>
 `;
 const FOG = `#ifdef USE_FOG
@@ -103,10 +118,24 @@ const FOG = `#ifdef USE_FOG
 `;
 export const leve = { v: cfg.gfx === 0 ? 1 : 0 }; const solG = { value: new THREE.Color() }; ar.solG = solG;
 export function pinta(m, o = {}) {
-  const area = { value: o.area ?? 16 }, rim = { value: o.rim ?? 1 }; m.defines = { ...(m.defines || {}), ...(o.chao ? { CHAO: 1 } : {}), ...(leve.v ? { LEVE: 1 } : {}) }; m.userData.novo = 1;
+  const area = { value: o.area ?? 16 }, rim = { value: o.rim ?? 1 }; m.defines = { ...(m.defines || {}), ...(o.chao ? { CHAO: 1 } : {}), ...(leve.v ? { LEVE: 1 } : {}), DBG: __TESTE__ }; m.userData.novo = 1;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uTex: ar.tex, uSol: ar.sol, uSolC: ar.solC, uSolG: solG, uTopo: ar.topo, uHor: ar.hor, uChao: ar.chao, uT: ar.t, uArea: area, uRim: rim });
-    s.vertexShader = VTX + s.vertexShader.replace('#include <begin_vertex>', VBEG); s.fragmentShader = 'uniform float uRim; uniform vec3 uSolG;\n' + FPAR + s.fragmentShader.replace('#include <color_fragment>', FCOR).replace('#include <normal_fragment_maps>', FNOR).replace('#include <opaque_fragment>', FFIM).replace('#include <fog_fragment>', FOG).replace('#include <lights_phong_fragment>', 'BlinnPhongMaterial material; material.diffuseColor=diffuseColor.rgb; material.specularColor=mix(vec3(.16),corM*1.6+.04,qMet); if(vMid==9.||vMid==10.){ material.specularColor=vec3(.035)+corM*.05; qBr=1.2; } material.specularShininess=mix(10.,58.,clamp(qBr,0.,1.)); material.specularStrength=clamp(qBr,0.,1.2)*(1.-qLuz);');
+    Object.assign(s.uniforms, { uTex: ar.tex, uSol: ar.sol, uSolC: ar.solC, uSolG: solG, uTopo: ar.topo, uHor: ar.hor, uChao: ar.chao, uT: ar.t, uArea: area, uRim: rim, uMP });
+    s.vertexShader = VTX + s.vertexShader.replace('#include <begin_vertex>', VBEG); s.fragmentShader = 'uniform float uRim; uniform vec3 uSolG;\n' + FPAR + s.fragmentShader.replace('#include <color_fragment>', FCOR).replace('#include <normal_fragment_maps>', FNOR).replace('#include <opaque_fragment>', FFIM).replace('#include <fog_fragment>', FOG).replace('#include <dithering_fragment>', `
+#if DBG==1
+ gl_FragColor=vec4(vMid/24.,vAc,vUq.z<0.?1.:0.,1.);
+#elif DBG==2
+ gl_FragColor=vec4(corM,1.);
+#elif DBG==3
+ gl_FragColor=vec4(dP,1.);
+#elif DBG==4
+ gl_FragColor=vec4(qBr,qMet,qLuz,1.);
+#elif DBG==5
+ gl_FragColor=vec4(dN,1.);
+#elif DBG==6
+ gl_FragColor=vec4(dT,1.);
+#endif
+`).replace('#include <lights_phong_fragment>', 'BlinnPhongMaterial material; material.diffuseColor=diffuseColor.rgb; material.specularColor=mix(vec3(.16),corM*1.6+.04,qMet); if(vMid==9.||vMid==10.){ material.specularColor=vec3(.035)+corM*.05; qBr=1.2; } material.specularShininess=mix(10.,58.,clamp(qBr,0.,1.)); material.specularStrength=clamp(qBr,0.,1.2)*(1.-qLuz);');
   }; m.customProgramCacheKey = () => 'novo'; return m;
 }
 export const matN = (o = {}) => pinta(new THREE.MeshPhongMaterial({ vertexColors: true, emissive: '#000000', side: o.duplo ? THREE.DoubleSide : THREE.FrontSide }), o);

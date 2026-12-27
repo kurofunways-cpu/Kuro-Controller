@@ -14,7 +14,7 @@ import { I, press, pollInput, clearInput, bindTouch, bindMouse, setDev, readPad 
 import { NPCS, ENEMIES, ITEMS } from './data.js';
 import { ZONA, PASSAGENS, zonaDe, registrarFogueiras, povoarIlha, animarZona } from './zonas.js';
 import * as fx from './fx.js';
-import { NOVO, ESTILOS, molde, ar, CEU, castelos, pilar, tom } from './estilo.js';
+import { leve, NOVO, ESTILOS, molde, ar, CEU, castelos, pilar, tom } from './estilo.js';
 import { unlock, suspend, tickMusic, Snd, play, _S } from './audio.js';
 
 const cv = document.getElementById('c'); let renderer;
@@ -62,7 +62,7 @@ function blobs() { if (settings.gfx > 0) { blob.count = 0; return; } let n = 0; 
 const ui = new UI(G); G.ui = ui; const previa = ui.previa = new Previa(renderer);
 bindMouse(cv); bindTouch(document.body, document.getElementById('joy'), document.getElementById('knob'));
 /* qualidade */
-let prMax = 1.5, dyn = 1; G.gfx = q => { const s = [0, 1024, 2048][q]; renderer.shadowMap.enabled = q > 0; sun.castShadow = q > 0; if (s && sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } prMax = NOVO ? [.85, 1.2, 1.8][q] : [1, 1.4, 2][q]; setGrass([240, 700, 1400][q]); clouds.visible = q > 0 && !NOVO; scene.traverse(o => { if (o.material) { const m = o.material; m.needsUpdate = true; } }); dyn = 1; resize(); };
+let prMax = 1.5, dyn = 1, lento = 0; G.gfx = q => { const s = [0, 1024, 2048][q]; renderer.shadowMap.enabled = q > 0; sun.castShadow = q > 0; if (s && sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } prMax = NOVO ? [.85, 1.2, 1.8][q] : [1, 1.4, 2][q]; setGrass([240, 700, 1400][q]); clouds.visible = q > 0 && !NOVO; scene.traverse(o => { if (o.material) { const m = o.material; if (m.userData && m.userData.novo) { m.defines = m.defines || {}; if (q) delete m.defines.LEVE; else m.defines.LEVE = 1; } m.needsUpdate = true; } }); leve.v = q ? 0 : 1; dyn = 1; resize(); };
 function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, prMax) * dyn); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = cam.fovBase = w / h > 1.9 ? 54 : w / h < 1 ? 74 : 58; cam.updateProjectionMatrix(); ui.rs(); }
 addEventListener('resize', resize); setGrass(700); ui.apply(); resize();
 
@@ -133,7 +133,7 @@ addEventListener('pointerdown', unlock); addEventListener('touchend', unlock); a
 function frame(now) {
   if (!window.__stop) requestAnimationFrame(frame); if (paused) return; const raw = last ? (now - last) / 1000 : .016; last = now; const dt = Math.min(raw, .05); pollInput(dt); tick(dt); if (ui.scr) previa.quadro(dt); renderer.render(scene, cam); tickMusic();
   // resolução se ajusta sozinha se o aparelho engasgar
-  if (raw < .2) { fAcc += raw; if (++fN >= 90) { const f = fAcc / fN; fAcc = fN = 0; if (scr === 'jogo' && !ui.scr) { if (f > .027 && dyn > .55) { dyn = Math.max(.55, dyn - .12); resize(); } else if (f < .0175 && dyn < 1) { dyn = Math.min(1, dyn + .06); resize(); } } } }
+  if (raw < 1.5) { fAcc += raw; if (++fN >= 90 || (fAcc > 7 && fN >= 6)) { const f = fAcc / fN; fAcc = fN = 0; if (scr === 'jogo' && !ui.scr) { lento = f > .034 && dyn <= .55 ? lento + 1 : 0; if (lento >= 2 && settings.gfx > 0) { lento = 0; settings.gfx--; saveCfg(); G.gfx(settings.gfx); ui.toast(`Gráficos em ${settings.gfx ? 'Médio' : 'Leve'} para o jogo não travar. Dá para mudar nos Ajustes.`); } else if (f > .027 && dyn > .55) { dyn = Math.max(.55, dyn - .12); resize(); } else if (f < .0175 && dyn < 1) { dyn = Math.min(1, dyn + .06); resize(); } } } }
 }
 setDev(matchMedia('(pointer:coarse)').matches ? 'touch' : 'kb'); document.body.dataset.dev = I.dev;
 setTimeout(() => { setScr('titulo'); ui.toTitle(); let vol = null; try { vol = sessionStorage.getItem('brumal_volta'); sessionStorage.removeItem('brumal_volta'); } catch (e) { } if (vol === '1' && Game.has()) start(true); if (!__DEBUG__ || !window.__noloop) requestAnimationFrame(frame); }, 60);
