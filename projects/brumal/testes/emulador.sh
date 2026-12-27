@@ -19,8 +19,8 @@ adb shell dumpsys meminfo $P | grep -E "TOTAL|Graphics|Native Heap" > $O/memoria
 # ir para a tela inicial e voltar
 adb shell input keyevent 3; sleep 5; adb shell am start -W -n $P/.MainActivity; sleep 8; tela 8-voltou-do-inicio; adb shell pidof $P >> $O/vivo.txt
 # fechar de vez e abrir de novo: o save tem que estar lá
-adb shell am force-stop $P; sleep 4; adb shell am start -W -n $P/.MainActivity | tee -a $O/abrir.txt; sleep 30; tela 9-reabriu; adb shell pidof $P >> $O/vivo.txt
+adb shell am force-stop $P; sleep 12; adb shell am start -W -n $P/.MainActivity | tee -a $O/abrir.txt; sleep 6; adb shell pidof $P >> $O/vivo.txt; sleep 24; tela 9-reabriu; adb shell pidof $P >> $O/vivo.txt
 adb shell input tap $(pt 200 640); sleep 10; tela 10-continuou; adb shell pidof $P >> $O/vivo.txt
 adb logcat -d -s Brumal:V AndroidRuntime:E chromium:W cr_:W | tail -150 > $O/registro.txt
-adb logcat -d | grep -iE "brumal|lowmemory|lmkd|F DEBUG|libc +:|ActivityManager: (Kill|Process|Force)|ActivityTaskManager|WIN DEATH|crash" | tail -260 > $O/sistema.txt
+adb logcat -b all -d | grep -vE "NamespaceManager|Access denied finding|Can't format flag" | grep -E "kurofunways|lowmemorykiller|lmkd|am_kill|am_proc_died|am_low_memory|F DEBUG|Fatal signal|wm_finish|wm_destroy|wm_task_removed" | tail -200 > $O/sistema.txt
 ls -la $O

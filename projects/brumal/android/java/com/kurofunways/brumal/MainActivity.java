@@ -105,6 +105,7 @@ public class MainActivity extends Activity {
     /* ---------- controle ---------- */
     private final float[] eixo = new float[4];
     private final boolean[] tecla = new boolean[17];
+    private final boolean[] pulso = new boolean[17]; // toque rápido entre dois quadros também conta
     private final float[] ana = new float[17]; // gatilhos e direcional analógico
     private volatile int pad = -1;
     private volatile String nome = "";
@@ -139,13 +140,13 @@ public class MainActivity extends Activity {
     private void usar(InputDevice d) {
         if (d.getId() != pad) { pad = d.getId(); nome = String.format(Locale.US, "%s %04x:%04x", d.getName().replace('|', ' '), d.getVendorId(), d.getProductId()); }
     }
-    private synchronized void zerar() { for (int i = 0; i < 17; i++) { tecla[i] = false; ana[i] = 0; } for (int i = 0; i < 4; i++) eixo[i] = 0; }
+    private synchronized void zerar() { for (int i = 0; i < 17; i++) { tecla[i] = false; pulso[i] = false; ana[i] = 0; } for (int i = 0; i < 4; i++) eixo[i] = 0; }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         InputDevice d = e.getDevice();
         if (KeyEvent.isGamepadButton(e.getKeyCode()) || ehControle(d)) {
             int b = botao(e.getKeyCode());
-            if (b >= 0) { if (d != null) usar(d); else if (pad < 0) { pad = 0; nome = "Controle"; } synchronized (this) { tecla[b] = e.getAction() == KeyEvent.ACTION_DOWN; } return true; }
+            if (b >= 0) { if (d != null) usar(d); else if (pad < 0) { pad = 0; nome = "Controle"; } synchronized (this) { tecla[b] = e.getAction() == KeyEvent.ACTION_DOWN; if (tecla[b]) pulso[b] = true; } return true; }
         }
         return super.dispatchKeyEvent(e);
     }
@@ -179,7 +180,7 @@ public class MainActivity extends Activity {
                 sb.setLength(0); sb.append(nome).append('|');
                 for (int i = 0; i < 4; i++) { if (i > 0) sb.append(','); sb.append(Math.round(eixo[i] * 1000) / 1000f); }
                 sb.append('|');
-                for (int i = 0; i < 17; i++) { if (i > 0) sb.append(','); sb.append(tecla[i] ? 1f : ana[i]); }
+                for (int i = 0; i < 17; i++) { if (i > 0) sb.append(','); sb.append(tecla[i] || pulso[i] ? 1f : ana[i]); pulso[i] = false; }
                 return sb.toString();
             }
         }
