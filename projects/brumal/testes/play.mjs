@@ -1,0 +1,14 @@
+import { boot } from './run.mjs'; const p = await boot(); await p.start();
+const r = await p.evaluate(() => {
+  const { G, press, step, ui, W } = B, P = G.player, log = []; const key = (c, d) => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: c })); B.setDev('kb');
+  const walk = (pts, name) => { let t = 0; key('KeyW', 1); for (const [x, z] of pts) { let stuck = 0, bx = P.pos.x, bz = P.pos.z, side = 0; while (Math.hypot(P.pos.x - x, P.pos.z - z) > 2.2) { P.cam.yaw = Math.atan2(x - P.pos.x, z - P.pos.z) + side; P.hp = G.st.hp; P.st === 'morto' && (P.st = 'livre'); G.s.hp = null; step(1, 1 / 30); t += 1 / 30; if (((t * 30) | 0) % 45 === 0) { if (Math.hypot(P.pos.x - bx, P.pos.z - bz) < 1.2) { stuck++; side = (stuck % 2 ? 1 : -1) * .9; } else side = 0; bx = P.pos.x; bz = P.pos.z; } if (stuck > 14 || t > 240) { log.push(`PRESO em ${name}: ${P.pos.x.toFixed(1)},${P.pos.y.toFixed(1)},${P.pos.z.toFixed(1)} indo para ${x},${z}`); key('KeyW', 0); return false; } } } key('KeyW', 0); log.push(`${name} ok ${t.toFixed(0)}s`); return true; };
+  const tp = (x, z) => { P.pos.set(x, B.heightAt(x, z) + .3, z); P.vel.set(0, 0, 0); step(5); };
+  // paz para testar só os caminhos
+  const up = G.enemies.stream; G.enemies.stream = () => { };
+  walk([[0, 14], [-20, 6], [-44, 2], [-78, -2], [-92, -12], [-104, -22]], 'vila -> acampamento'); walk([[-118, -44], [-132, -70], [-139, -84]], 'acampamento -> porta do ninho');
+  W.gates.ninho.col.on = false; walk([[-148, -104]], 'entrar no ninho'); tp(0, 14); walk([[14, 5], [40, 12], [70, 16], [90, 14], [118, 8]], 'vila -> pedreira'); tp(4, 14); walk([[6, 44], [4, 80], [-2, 108], [-14, 132]], 'vila -> brejo'); walk([[-2, 108], [20, 126], [42, 146], [56, 162], [62, 166], [66.5, 175]], 'brejo -> pier'); tp(2, -14); walk([[6, -44], [2, -78], [2, -100], [6, -118], [24, -144], [44, -160]], 'vila -> trono'); W.gates.trono.col.on = false; walk([[62, -178]], 'entrar no trono');
+  for (const id of Object.keys(G.npcs)) { const n = G.npcs[id]; tp(n.x + Math.sin(n.ry) * 1.9, n.z + Math.cos(n.ry) * 1.9); if (n.id === 'ze') { P.pos.y = 2.2; step(6); } step(4); const q = G.findPrompt(); log.push(`${n.id}: ${q ? q.a + ' ' + q.n : 'SEM CONVERSA'} y=${P.pos.y.toFixed(1)}/${n.y.toFixed(1)}`); }
+  for (const c of W.chests) { P.pos.set(c.x + 1.2, c.y + .3, c.z); P.vel.set(0, 0, 0); step(6); const q = G.findPrompt(); log.push(`bau ${c.id}: ${q ? q.n : 'NAO ALCANCA'} (${c.x},${c.y.toFixed(1)},${c.z}) chao ${B.heightAt(c.x, c.z).toFixed(1)} reg ${B.regionBase(c.x, c.z)}`); }
+  for (const f of W.fires) if (f.id) { tp(f.x + 1.6, f.z + 1); step(4); const q = G.findPrompt(); log.push(`fogueira ${f.id}: ${q ? q.a : 'NADA'} y=${f.y.toFixed(1)}`); }
+  G.enemies.stream = up; const cnt = {}; for (const n of W.nodes) cnt[n.kind] = (cnt[n.kind] || 0) + 1; log.push(JSON.stringify(cnt)); return log;
+}); console.log(r.join('\n')); await p.done();

@@ -1,0 +1,5 @@
+node_modules/
+dist/
+saida-teste/
+shots/
+*.jks

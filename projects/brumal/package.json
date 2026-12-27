@@ -1,0 +1,19 @@
+{
+  "name": "brumal",
+  "version": "1.0.0",
+  "description": "RPG de ação 3D offline para celular",
+  "scripts": {
+    "build": "node build.mjs",
+    "apk": "node build.mjs && android/montar.sh dist/brumal.apk"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/grenze-gotisch": "^6.0.0",
+    "@fontsource/grenze": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  },
+  "private": true
+}
