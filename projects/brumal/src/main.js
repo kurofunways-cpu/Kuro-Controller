@@ -7,6 +7,8 @@ import { Enemies, criar, posar, altura } from './enemies.js';
 import { Game, settings, saveCfg } from './game.js';
 import { UI } from './ui.js';
 import { Previa } from './previa.js';
+import { MOV } from './golpes.js';
+import { Juntos, SERVIDOR } from './juntos.js';
 import { I, press, pollInput, clearInput, bindTouch, bindMouse, setDev, readPad } from './input.js';
 import { NPCS, ENEMIES, ITEMS } from './data.js';
 import { ZONA, PASSAGENS, zonaDe, registrarFogueiras, povoarIlha, animarZona } from './zonas.js';
@@ -29,7 +31,7 @@ const clouds = (() => { const g = new GeoB(), R = rng(5); for (let i = 0; i < 22
 
 const G = new Game(); G.numsOn = v => { fx.FX.nums = v; };
 fx.initFx(scene, cam, document.getElementById('nums')); buildWorld(scene); registrarFogueiras(); G.scene = scene; for (const id in ZONA) REGIONS[id] = { nome: ZONA[id].nome, sub: ZONA[id].sub }; const semLugar = povoarIlha();
-G.calc(); G.player = new Player(scene, G); G.enemies = new Enemies(scene, G); G.enemies.novos();
+G.calc(); G.player = new Player(scene, G); G.enemies = new Enemies(scene, G); G.enemies.novos(); G.rede = new Juntos(G);
 /* vila viva */
 G.npcs = Object.keys(NPCS).map(id => { const s = W.npcSpots[id], y = s.y ?? heightAt(s.x, s.z), r = human({ ...NPCS[id].look, scale: NPCS[id].sc || 1 }); r.mesh.position.set(s.x, y, s.z); r.mesh.rotation.y = s.ry; scene.add(r.mesh); addCol({ x: s.x, z: s.z, r: .45, bottom: y - 1, top: y + 2, thin: 1, noStand: 1 }); return { id, x: s.x, y, z: s.z, ry: s.ry, yaw: s.ry, rig: r }; });
 /* baús */
@@ -97,12 +99,12 @@ function arDaZona(z, P, dt) { const [c, n, v, vy, s] = AR[z]; if (Math.random() 
 function tick(dt) { // um passo do jogo
   if (G.slowT > 0) { G.slowT -= dt; dt *= G.slowK; } time += dt; const P = G.player;
   if (scr === 'jogo') {
-    if (ui.scr) { ui.input(); if (ui.scr && ui.scr !== 'dlg') { ui.tick(0, cam); return; } }
+    if (ui.scr) { ui.input(); if (ui.scr && ui.scr !== 'dlg' && !G.rede.on) { ui.tick(0, cam); return; } }
     else if (!G.cine && P.st !== 'morto') { if (I.hit.menu) { ui.menu(ui.tab === 'mapa' ? 'mochila' : ui.tab || 'mochila'); play('ui'); } else if (I.hit.map) { ui.menu('mapa'); play('ui'); } }
     G.s.time += dt; G.s.day = (G.s.day + dt / 900) % 1; const p = ui.scr ? null : G.prompt; G.promptJump = I.dev === 'pad' && p && p.t !== 'fechado' ? 1 : 0;
     if (p && (I.hit.use || (G.promptJump && I.hit.jump))) { I.hit.jump = false; G.use(p); }
     if (ui.scr) { I.mx = I.my = I.lx = I.ly = 0; I.hit = {}; I.down = {}; }
-    P.update(dt); if (!ui.scr) { G.enemies.update(dt); G.bossTick(); } P.camera(cam, dt, time);
+    P.update(dt); if (!ui.scr || G.rede.on) { G.enemies.update(dt); G.bossTick(); } G.rede.passo(dt); P.camera(cam, dt, time);
     G.prompt = ui.scr ? null : G.findPrompt(); ui.prompt(G.prompt); if (G.prompt && G.prompt.t === 'npc') ui.tip('falar', I.dev === 'touch' ? 'Toque no botão que apareceu para falar.' : 'Aperte o botão indicado para falar.');
     if ((regT -= dt) < 0) { regT = .4; G.regrow(); G.reveal(); const r = regionAt(P.pos.x, P.pos.z); if (r !== regionK) { regionK = r; Snd.mode = ZONA[r] ? ZONA[r].musica : r; if (!G.boss && !G.cine && !G.enemies.threat(P.pos, 10)) { const first = !G.s.seen[r]; G.s.seen[r] = 1; if (first || time - (G.lastReg || -99) > 25) { ui.region(REGIONS[r].nome, REGIONS[r].sub); G.lastReg = time; } } } Snd.combat = G.boss || G.enemies.threat(P.pos, 16) ? 1 : 0; hints(P); ui.lvl(); }
     if ((saveT += dt) > 25) { saveT = 0; if (!Snd.combat) G.save(); } if (G.cine) ceremony(dt); ui.tick(dt, cam);
@@ -117,9 +119,9 @@ function ceremony(dt) { // acender a Candeia
   if (c.t > 2.4 && !c.lit) { c.lit = 1; G.s.candeia = c.n; play('candeia'); fx.burst(0, W.candeia.y, 0, 90, { c: c.n === 2 ? ['#9fe6ff', '#ffffff', '#ffc65a'] : ['#ffc65a', '#ff8a3c', '#fff3c4'], sp: 13, up: 9, g: 4, s: .3, life: 1.8 }); fx.FX.shake = .5; if (c.n === 2) G.s.day = .34; }
   if (c.t > 7.5) { document.body.classList.remove('cine'); G.cine = 0; G.ceremony = null; G.save(); ui.region(c.n === 1 ? 'A névoa recuou' : 'Brumal acordou', c.n === 1 ? 'Metade da Candeia voltou a arder' : 'Obrigado por jogar. A ilha continua aberta.'); }
 }
-function start(load) { unlock(); ui.fade(() => { ui.close(); G.start(load); setScr('jogo'); regionK = null; G.lastReg = -99; fogK = G.s.candeia; G.save(); }); }
-ui.toTitle = () => { ui.close(); ui.e.toasts.innerHTML = ''; setScr('titulo'); G.boss = null; ui.boss(null); for (const e of [...G.enemies.list]) G.enemies.remove(e); G.player.rig.mesh.visible = false; const s = Game.has(); G.s.candeia = s ? s.candeia : 0; G.s.day = s ? s.day : .37; ui.title(start); };
-let paused = false; const pause = v => { paused = v; suspend(v); if (v && scr === 'jogo') { G.save(); saveCfg(); if (!ui.scr && !G.cine && G.player.st !== 'morto') ui.menu('mochila'); } last = 0; };
+function start(load) { unlock(); ui.fade(() => { ui.close(); G.start(load); setScr('jogo'); regionK = null; G.lastReg = -99; fogK = G.s.candeia; G.save(); if (ui.depois) { const f = ui.depois; ui.depois = null; f(); } }); }
+ui.toTitle = () => { G.rede.sai(1); ui.sala(); ui.close(); ui.e.toasts.innerHTML = ''; setScr('titulo'); G.boss = null; ui.boss(null); for (const e of [...G.enemies.list]) G.enemies.remove(e); G.player.rig.mesh.visible = false; const s = Game.has(); G.s.candeia = s ? s.candeia : 0; G.s.day = s ? s.day : .37; ui.title(start); };
+let paused = false; const pause = v => { paused = v; if (v && G.rede.on) G.rede.manda({ t: 's', s: [G.player.pos.x, G.player.pos.y, G.player.pos.z, 0, 256, '', 0, 1] }); suspend(v); if (v && scr === 'jogo') { G.save(); saveCfg(); if (!ui.scr && !G.cine && G.player.st !== 'morto') ui.menu('mochila'); } last = 0; };
 document.addEventListener('visibilitychange', () => pause(document.hidden)); window.brumalPause = pause; window.brumalBack = () => { if (scr !== 'jogo') return ui.scr === 'menu' && ui.onBack ? (ui.onBack(), true) : false; if (ui.scr) { if (ui.onBack) ui.onBack(); } else if (!G.cine) ui.menu('mochila'); return true; };
 addEventListener('pointerdown', unlock); addEventListener('touchend', unlock); addEventListener('keydown', unlock); addEventListener('pagehide', () => { if (scr === 'jogo') G.save(); });
 function frame(now) {
@@ -129,4 +131,4 @@ function frame(now) {
 }
 setDev(matchMedia('(pointer:coarse)').matches ? 'touch' : 'kb'); document.body.dataset.dev = I.dev;
 setTimeout(() => { setScr('titulo'); ui.toTitle(); if (!__DEBUG__ || !window.__noloop) requestAnimationFrame(frame); }, 60);
-if (__DEBUG__) window.B = { pose: { poseHuman, CLIPS }, G, ui, I, press, setDev, W, cam, scene, renderer, fx, THREE, PLACES, step: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) { pollInput(dt); tick(dt); } }, draw: (dt = .033) => { if (ui.scr) previa.quadro(dt); renderer.render(scene, cam); }, previa, start, heightAt, setScr, regionBase, tick, ZONA, ENEMIES, semLugar, passM, criar, posar, altura, ITEMS, human, groundAt, colliders, Game, _S, unlock, tickMusic, env, info: () => renderer.info.render };
+if (__DEBUG__) window.B = { pose: { poseHuman, CLIPS }, G, ui, I, press, setDev, W, cam, scene, renderer, fx, THREE, PLACES, step: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) { pollInput(dt); tick(dt); } }, draw: (dt = .033) => { if (ui.scr) previa.quadro(dt); renderer.render(scene, cam); }, previa, start, heightAt, setScr, regionBase, tick, ZONA, ENEMIES, semLugar, passM, criar, posar, altura, ITEMS, MOV, SERVIDOR, Juntos, human, groundAt, colliders, Game, _S, unlock, tickMusic, env, info: () => renderer.info.render };

@@ -4,6 +4,8 @@ import { damp, rand } from './util.js';
 import { human, poseHuman, weaponMesh, CLIPS } from './rig.js';
 import { criar, posar, altura } from './enemies.js';
 import { ENEMIES, ITEMS } from './data.js';
+import { MOV } from './golpes.js';
+const L_ = p => (p.mov ? p.mov.combo.length : 0);
 export class Previa {
   constructor(renderer) {
     this.R = renderer; this.sc = new THREE.Scene(); this.sc.add(new THREE.HemisphereLight('#f4fbff', '#6d6a55', 2.3)); const d = new THREE.DirectionalLight('#fff0d0', 2.7); d.position.set(3, 6, 5); this.sc.add(d); const c = new THREE.DirectionalLight('#8fd0e0', 1.3); c.position.set(-4, 3, -5); this.sc.add(c);
@@ -14,13 +16,13 @@ export class Previa {
   // tela grande: criatura (id) ou herói vestido (look, arma)
   mostra(cv, o) {
     if (cv !== this.cv) { this.cv = cv; cv.onpointerdown = e => { this.drag = e.clientX; cv.setPointerCapture(e.pointerId); }; cv.onpointermove = e => { if (this.drag !== undefined) { this.yaw += (e.clientX - this.drag) * .012; this.drag = e.clientX; this.gi = 2.5; } }; cv.onpointerup = cv.onpointercancel = () => { this.drag = undefined; }; }
-    if (o.key === this.key) return; const mesmo = this.o && !o.id && !this.o.id && this.rig; this.key = o.key; this.o = o; const rt = this.rig ? this.rig.phase : 0; this.solta(); if (o.id) { this.rig = criar(o.id, 0, {}); this.pose = posar(o.id); this.fic = ENEMIES[o.id]; } else { this.rig = human(o.look); this.pose = poseHuman; this.fic = null; if (o.arma) { const w = ITEMS[o.arma]; this.rig.hold(weaponMesh(w.tipo, w.pal)); this.tipo = w.tipo; } }
+    if (o.key === this.key) return; const mesmo = this.o && !o.id && !this.o.id && this.rig; this.key = o.key; this.o = o; const rt = this.rig ? this.rig.phase : 0; this.solta(); if (o.id) { this.rig = criar(o.id, 0, {}); this.pose = posar(o.id); this.fic = ENEMIES[o.id]; } else { this.rig = human(o.look); this.pose = poseHuman; this.fic = null; if (o.arma) { const w = ITEMS[o.arma]; const m = weaponMesh(w.tipo, w.pal); this.rig.hold(m); if (/duplas|punho/.test(w.tipo) || o.arma === 'adaga_gemeas') this.rig.bones[this.rig.ix.hL].add(m.clone()); this.tipo = w.tipo; this.mov = MOV[o.arma]; } }
     this.sc.add(this.rig.mesh); this.t = 0; this.atk = null; this.prox = o.golpe ? .5 : 2.6; if (!mesmo) { this.yaw = .5; this.gi = 0; } this.mede(this.rig); for (let i = 0; i < 8; i++) this.passo(1 / 30);
   }
   mede(r) { const h = altura(r), g = r.mesh.geometry.boundingBox, s = r.scale; this.h = h; this.larg = Math.max(g.max.x, -g.min.x, g.max.z * .8, -g.min.z * .8) * s; }
   passo(dt) {
-    const r = this.rig; if (!r) return; this.t += dt; if (this.drag === undefined) { this.gi -= dt; if (this.gi < 0) this.yaw += dt * .35; } if (this.pose) this.pose(r, { fwd: 0, side: 0, ground: 1, vy: 0, yaw: 0, armed: 1, hop: 0, bur: 0, fidget: 1 }, dt);
-    if (!this.o.oculto) { this.prox -= dt; if (!this.atk && this.prox < 0) { let L; if (this.fic) L = this.fic.atk.map(a => a.c).filter(c => CLIPS[c]); else L = { arco: ['arco'], cajado: ['cajado'], pistola: ['tiro'], lanca: ['estocada', 'giro'], tridente: ['estocada', 'giro'], rapieira: ['estocada'], punho: ['soco1', 'chute'], berrante: ['tocar'], martelo: ['esmagar'], martelo2: ['esmagar'], machadao: ['esmagar', 'corte1'], espadao: ['corte1', 'esmagar'] }[this.tipo] || ['corte1', 'corte2']; if (L.length && (this.fic || this.o.golpe)) this.atk = { c: L[(Math.random() * L.length) | 0], p: 0 }; else this.prox = 3; } if (this.atk) { const a = this.atk; a.p += dt * (a.p < 1 ? 2 : a.p < 2 ? 5 : 2.2); if (a.p >= 3) { this.atk = null; this.prox = rand(1.6, 3.4); } else r.play(CLIPS[a.c], a.p); } }
+    const r = this.rig; if (!r) return; this.t += dt; if (this.drag === undefined) { this.gi -= dt; if (this.gi < 0) this.yaw += dt * .35; } if (this.pose) this.pose(r, { fwd: 0, side: 0, ground: 1, vy: 0, yaw: 0, armed: 1, hop: 0, bur: 0, fidget: 1, post: !this.fic && this.mov ? this.mov.p : null, guard: !this.fic && this.o.golpe }, dt);
+    if (!this.o.oculto) { this.prox -= dt; if (!this.atk && this.prox < 0) { let L; if (this.fic) L = this.fic.atk.map(a => a.c).filter(c => CLIPS[c]); else L = this.mov ? [...this.mov.combo.map(m => m.c), this.mov.esp.c] : ['corte1']; if (L.length && (this.fic || this.o.golpe)) { this.vez = ((this.vez ?? -1) + 1) % L.length; this.atk = { c: this.fic ? L[(Math.random() * L.length) | 0] : L[this.vez], p: 0 }; } else this.prox = 3; } if (this.atk) { const a = this.atk; a.p += dt * (a.p < 1 ? 2 : a.p < 2 ? 5 : 2.2); if (a.p >= 3) { this.atk = null; this.prox = this.fic ? rand(1.6, 3.4) : this.vez === L_(this) ? 1.4 : .04; } else r.play(CLIPS[a.c], a.p); } }
     r.finish(this.atk ? 26 : 14, dt);
   }
   olha(c, asp, h, l, yaw, fecho = 1) { const D = Math.max(h * 2.25, l * 2.1 / Math.min(1.3, asp) + l * .6, 1.5) * fecho + .4; c.aspect = asp; c.updateProjectionMatrix(); c.position.set(Math.sin(yaw) * D, h * .5 + D * .2, Math.cos(yaw) * D); c.lookAt(0, h * .47, 0); }

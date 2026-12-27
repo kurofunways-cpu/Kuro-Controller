@@ -2,6 +2,7 @@
 import { LINHAS, ficha, ZONAS } from './bestiario.js';
 import { ARMADURAS, ACESSORIOS, ARMAS, VIS_ANTIGO, LOJA_ROUPA, LOJA_ARMAS, FORJA_EXTRA } from './roupas.js';
 import { BAUS_ZONA } from './zonas.js';
+import { ESPADAS, QUEDA, equilibrar, ajustar } from './combate.js';
 export { LOJA_ROUPA, LOJA_ARMAS, ZONAS };
 export const ITEMS = {
   // materiais
@@ -46,14 +47,16 @@ export const ITEMS = {
   pena_negra: { n: 'Pena negra', t: 'acess', v: 40, cor: '#5b6670', ic: 'feather', dodge: .35, d: 'A esquiva volta 35% antes.' },
   dente_norte: { n: 'Dente do Norte', t: 'acess', v: 50, cor: '#cfeaf2', ic: 'fang', dmgp: .12, d: '+12% de dano.' },
   concha: { n: 'Concha que canta', t: 'acess', v: 50, cor: '#f0b9a0', ic: 'shell', xp: .25, d: '+25% de experiência.' },
+  panela: { n: 'Panela de ferro', t: 'acess', v: 2, cor: '#7a7266', ic: 'shell', def: 2, vis: { hat: 'panela', hatC: '#6f675c', hatD: '#565048', capuz: null, elmo: null }, d: 'Era para sopa. +2 de defesa e um eco engraçado.' },
   // ferramentas
   picareta: { n: 'Picareta velha', t: 'ferr', v: 1, cor: '#8b989c', ic: 'pick', tier: 1, d: 'Quebra pedra e cobre.' },
   picareta2: { n: 'Picareta reforçada', t: 'ferr', v: 1, cor: '#eba06a', ic: 'pick', tier: 2, d: 'Quebra ferro e cristal também.' },
   machado: { n: 'Machado de lenha', t: 'ferr', v: 1, cor: '#8b989c', ic: 'axe', tier: 1, d: 'Para árvores.' },
 };
 for (const k in VIS_ANTIGO) ITEMS[k].vis = VIS_ANTIGO[k];
-for (const T of [ARMADURAS, ACESSORIOS, ARMAS]) for (const k in T) ITEMS[k] = { ...T[k], cor: T[k].cor };
+for (const T of [ARMADURAS, ACESSORIOS, ARMAS, ESPADAS]) for (const k in T) ITEMS[k] = { ...T[k], cor: T[k].cor };
 for (const k in ITEMS) if (ITEMS[k].t === 'arma') ITEMS[k].pal = ITEMS[k].pal || {};
+equilibrar(ITEMS); for (const k in ESPADAS) { const o = ESPADAS[k].src; if (o && o.loja) LOJA_ARMAS.push({ out: k, p: o.loja }); if (o && o.forja) FORJA_EXTRA.push({ out: k, need: o.forja }); }
 export const RECIPES = [
   { out: 'espada_cobre', need: { cobre: 6, madeira: 4 } },
   { out: 'gibao', need: { couro: 4, pano: 3 } },
@@ -96,7 +99,7 @@ export function talk(id, G) {
   const q = k => G.quest(k); const has = (k) => G.has(QUESTS[k].bring);
   const give = (k, txt, yes) => ({ txt, opts: [{ t: yes || 'Pode contar comigo', a: 'aceitar', q: k }, { t: 'Agora não', a: 'sair' }] });
   if (id === 'candela') {
-    if (!q('m1')) return give('m1', ['Um errante! Chegou andando pela névoa e ainda tem todos os dedos. Bom sinal.', 'Está vendo a Candeia aí em cima? Era ela que mantinha a bruma longe. Uma noite apagou. No dia seguinte, os ladrões já estavam na estrada.', 'Tire cinco deles do caminho para o Bosque Âmbar, a oeste. Depois conversamos sobre fogo.'], 'Vou limpar a estrada');
+    if (!q('m1')) return give('m1', ['Um errante! Chegou andando pela névoa, de trapos e panela na cabeça. Já vi começo pior.', 'Passe no ateliê da Dona Alinhavo, ali atrás. Ela não deixa ninguém andar assim e dá uma túnica de presente.', 'Está vendo a Candeia aí em cima? Era ela que mantinha a bruma longe. Uma noite apagou. No dia seguinte, os ladrões já estavam na estrada.', 'Tire cinco deles do caminho para o Bosque Âmbar, a oeste. Depois conversamos sobre fogo.'], 'Vou limpar a estrada');
     if (q('m1') === 1) return { txt: ['A estrada do bosque fica a oeste, seguindo as placas. Cinco ladrões, errante.', 'Se a coisa apertar, lembre do Quindim: bloqueie bem na hora do golpe.'], opts: [{ t: 'Já volto', a: 'sair' }] };
     if (q('m1') === 2) return { txt: ['Ouvi daqui a gritaria. Era deles, espero.', 'Tome. É um apito de osso. A névoa que tranca o Ninho da Gralha abre quando ouve este som.'], opts: [{ t: 'Receber recompensa', a: 'entregar', q: 'm1' }] };
     if (!q('m2')) return give('m2', ['O Barão Gralha rouba tudo o que brilha. E o que brilhava mais nesta ilha?', 'Pois é. Ele arrancou metade da brasa da Candeia e botou no ninho, no meio das colheres.', 'O Ninho fica depois do acampamento, a noroeste. Durma perto do fogo antes de entrar.'], 'Vou buscar a brasa');
@@ -113,7 +116,7 @@ export function talk(id, G) {
     if (q('tiao') === 1) return has('tiao') ? { txt: ['Boa madeira. Pedra honesta. Passe para cá.'], opts: [{ t: 'Entregar material', a: 'entregar', q: 'tiao' }, forge] } : { txt: ['Seis madeiras, seis pedras. Encoste numa árvore ou numa rocha e bata.'], opts: [forge, armas, bye] };
     return { txt: ['O fogo está bom hoje. Aproveite.'], opts: [forge, armas, bye] };
   }
-  if (id === 'alinhavo') return { txt: [G.s.tips.alinhavo ? 'Vire para a luz. Hum. Dá para salvar.' : 'Credo, quem costurou essa túnica? Um urso?', 'Vendo roupa e enfeite. O resto você arranca de quem estiver usando. Todo inimigo veste alguma coisa que vale a pena.'].slice(0, G.s.tips.alinhavo ? 1 : 2), opts: [{ t: 'Ver roupas', a: 'roupas' }, { t: 'Ver acessórios', a: 'enfeites' }, { t: 'Até mais', a: 'sair' }] };
+  if (id === 'alinhavo') { const op = [{ t: 'Ver roupas', a: 'roupas' }, { t: 'Ver acessórios', a: 'enfeites' }, { t: 'Até mais', a: 'sair' }]; if (!G.count('tunica') && !G.s.tips.tunica) return { txt: ['Credo. Trapo, pé no chão e uma panela na cabeça. Quem fez isso com você?', 'Tome esta túnica. É presente. A próxima você compra, ou arranca de quem estiver usando.'], opts: [{ t: 'Vestir a túnica', a: 'presente' }, ...op] }; return { txt: ['Vendo roupa e enfeite. O resto você arranca de quem estiver usando. Todo inimigo veste alguma coisa que vale a pena.'], opts: op }; }
   if (id === 'mila') {
     const shop = { t: 'Ver a banca', a: 'loja' }, bye = { t: 'Até mais', a: 'sair' };
     if (!q('mila')) return { txt: ['Poção para corte, para tombo e para coragem! A de coragem é só água, mas funciona.', 'Preciso de gosma. Fresca. Tem de sobra no brejo, ao sul. Quatro já dão uma panela.'], opts: [{ t: 'Trago as gosmas', a: 'aceitar', q: 'mila' }, shop, bye] };
@@ -161,6 +164,8 @@ export const ENEMIES = {
 const B0 = { ladrao: ['campos', 2, 'ladino', 'Trabalha em bando e reclama do chefe.'], bruto: ['bosque', 4, 'bruto', 'Foi contratado pelo tamanho.'], atirador: ['bosque', 3, 'arqueiro', 'Pedra é de graça. Mira, nem tanto.'], gosma: ['brejo', 3, 'gosma', 'Mila jura que é remédio.'], pedregulho: ['pedreira', 5, 'bruto', 'Montanha pequena, raiva grande.'], lobo: ['neve', 6, 'fera', 'Abaixa antes de saltar. Preste atenção.'], barao: ['bosque', 6, 'chefe', 'O que coleciona brilho.'], colosso: ['neve', 12, 'chefe', 'O frio que aprendeu a andar.'], boneco: ['campos', 1, 'treino', 'Aguenta tudo calado.'], giratorio: ['campos', 1, 'treino', 'Gira, bate e não pede desculpa.'] };
 for (const k in B0) Object.assign(ENEMIES[k], { zona: B0[k][0], nv: B0[k][1], papel: B0[k][2], d: B0[k][3] }); for (const k of ['barao', 'colosso']) Object.assign(ENEMIES[k], { arena: 1, mini: 1 });
 for (const l of LINHAS) ENEMIES[l[0]] = ficha(l);
+for (const k in QUEDA) for (const [e, p] of QUEDA[k]) if (ENEMIES[e]) ENEMIES[e].drop.push([k, p, 1]); else console.warn('sem dono', k, e);
+ajustar(ENEMIES);
 export const ORDEM_B = Object.keys(ZONAS).flatMap(z => Object.keys(ENEMIES).filter(k => ENEMIES[k].zona === z && ENEMIES[k].papel !== 'treino').sort((a, b) => ENEMIES[a].nv - ENEMIES[b].nv));
 // onde conseguir cada peça
 export const ORIGEM = {}; for (const k in ENEMIES) for (const [it, p] of ENEMIES[k].drop) if (ITEMS[it] && /arma|corpo|acess/.test(ITEMS[it].t)) (ORIGEM[it] = ORIGEM[it] || []).push(k);

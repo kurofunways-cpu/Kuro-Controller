@@ -2,7 +2,7 @@ import { build } from 'esbuild'; import fs from 'fs'; import path from 'path';
 const dbg = process.argv.includes('--debug');
 const nm = p => { let d = path.resolve('.'); for (;;) { const f = path.join(d, 'node_modules', p); if (fs.existsSync(f)) return f; const u = path.dirname(d); if (u === d) throw new Error('faltou ' + p); d = u; } };
 const b64 = f => fs.readFileSync(f).toString('base64');
-const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: !dbg, format: 'iife', target: 'es2019', write: false, legalComments: 'none', define: { __DEBUG__: String(dbg) } });
+const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: !dbg, format: 'iife', target: 'es2019', write: false, legalComments: 'none', define: { __DEBUG__: String(dbg), __VERSAO__: JSON.stringify(JSON.parse(fs.readFileSync('package.json', 'utf8')).version) } });
 let css = fs.readFileSync('src/style.css', 'utf8');
 const ff = (fam, w, file) => `@font-face{font-family:'${fam}';font-weight:${w};src:url(data:font/woff2;base64,${b64(nm(file))}) format('woff2')}`;
 css = ff('Grenze', 400, '@fontsource/grenze/files/grenze-latin-400-normal.woff2') + ff('Grenze', 600, '@fontsource/grenze/files/grenze-latin-600-normal.woff2') + ff('Grenze Gotisch', '100 900', '@fontsource-variable/grenze-gotisch/files/grenze-gotisch-latin-wght-normal.woff2') + css;

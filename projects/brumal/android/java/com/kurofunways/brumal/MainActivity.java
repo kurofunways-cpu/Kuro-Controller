@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         web.addJavascriptInterface(new Controle(), "AndroidPad");
         web.addJavascriptInterface(new Memoria(), "AndroidSave");
+        web.addJavascriptInterface(new Atualizador(this), "AndroidUpdate");
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage m) {
                 android.util.Log.i("Brumal", m.messageLevel() + " " + m.message() + " @" + m.lineNumber());
@@ -61,6 +62,9 @@ public class MainActivity extends Activity {
         });
         // Se o Android derrubar a página para liberar memória, o jogo recarrega do último save em vez de fechar.
         web.setWebViewClient(new WebViewClient() {
+            // o jogo nunca abre outra página dentro dele
+            @SuppressWarnings("deprecation")
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String u) { return !u.startsWith("file:///android_asset/"); }
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
                 android.util.Log.w("Brumal", "a pagina caiu, recarregando");
                 h.post(new Runnable() { @Override public void run() { if (!isFinishing()) recreate(); } });
