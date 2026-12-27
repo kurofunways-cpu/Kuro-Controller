@@ -1,0 +1,12 @@
+{
+ "versao": "1.2.0",
+ "apk": "https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/306a177cc975f43bd3d1f0ff9e439bc52c59ebab/projects/brumal/Brumal.apk",
+ "html": "https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/306a177cc975f43bd3d1f0ff9e439bc52c59ebab/projects/brumal/Brumal.html",
+ "sha256": "d551aac33ea9c25e151de8362be44243332250883067c09c62e744b639a5ad3f",
+ "tamanho": 616138,
+ "novidades": [
+  "Jogue junto: crie uma sala e passe o código",
+  "57 armas, cada uma com combo e especial próprios",
+  "Inimigos com armadura que quebra"
+ ]
+}
