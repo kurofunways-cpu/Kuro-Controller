@@ -1,6 +1,0 @@
---------- beginning of main
-12-27 10:52:52.919  4805  4853 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
-12-27 10:55:15.238  4805  5900 W chromium: [WARNING:sync_reader.cc(175)] ASR: No room in socket buffer.: Broken pipe (32)
-12-27 10:55:41.707  6489  6531 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
-12-27 10:55:41.866  6489  6531 E chromium: [ERROR:simple_backend_impl.cc(749)] Simple Cache Backend: cache directory inaccessible right after creation; path: /data/user/0/com.kurofunways.brumal/cache/WebView/Default/HTTP Cache/Code Cache/js
-12-27 10:55:41.900  6489  6546 E chromium: [ERROR:disk_cache.cc(205)] Unable to create cache
