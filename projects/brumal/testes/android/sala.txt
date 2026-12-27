@@ -1,0 +1,2 @@
+sala NPCXX
+30 jogadores; 25 pacotes em 3817 ms; o jogador 2 vê 29 pessoas; frase true

@@ -2,13 +2,13 @@ Starting: Intent { cmp=com.kurofunways.brumal/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.kurofunways.brumal/.MainActivity
-TotalTime: 2522
-WaitTime: 2535
+TotalTime: 2257
+WaitTime: 2352
 Complete
 Starting: Intent { cmp=com.kurofunways.brumal/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.kurofunways.brumal/.MainActivity
-TotalTime: 1600
-WaitTime: 1603
+TotalTime: 1304
+WaitTime: 1308
 Complete
