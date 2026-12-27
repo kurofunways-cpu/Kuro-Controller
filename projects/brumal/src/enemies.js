@@ -109,7 +109,7 @@ export class Enemies {
   cue(e, a) { e.cue = true; const v = new THREE.Vector3(); const b = e.rig.ix.we !== undefined ? 'we' : e.rig.ix.he !== undefined ? 'he' : e.rig.ix.sp !== undefined ? 'sp' : 'tp'; e.rig.boneWorld(b, v); const ok = a.parry; fx.burst(v.x, v.y + .1, v.z, 7, { c: ok ? ['#fff3b0', '#ffc93c'] : ['#ff4a34', '#ff8a6b'], sp: 2.6, up: 1.6, s: .1 * Math.min(2, e.c.sc || 1), life: .32, g: 0 }); fx.part(v.x, v.y, v.z, { c: ok ? '#fff3b0' : '#ff4a34', s: .42 * Math.min(2.4, e.c.sc || 1), life: .3, g: 0, w: 14 }); snd(ok ? 'aviso' : 'perigo', e.pos.x, e.pos.z, this.G.player.pos); }
   strike(e, dt, d, to, P, pl) {
     const a = e.atk, rt = e.rate, w = a.w / rt, s = a.s / (a.jump || a.dash || a.leap ? 1 : rt), rc = a.e / rt, t = e.t; e.ph = t < w ? t / w : t < w + s ? 1 + (t - w) / s : 2 + (t - w - s) / rc; const ph = e.ph; let vx = 0, vz = 0, acc = 14; const f = () => [Math.sin(e.yaw), Math.cos(e.yaw)];
-    if (!e.cue && t > w + (a.area && !a.jump ? s * .6 : 0) - .34) this.cue(e, a);
+    if (!e.cue && t > w + (a.area && !a.jump ? s * .6 : 0) - .42) this.cue(e, a);
     if (ph < 1) {
       if (ph < .86) { e.yaw = dampA(e.yaw, to, (a.dash ? 7 : 9) * rt, dt); if (e.tele && a.area) { e.tele.m.position.x = e.pos.x + Math.sin(e.yaw) * (a.off || 0); e.tele.m.position.z = e.pos.z + Math.cos(e.yaw) * (a.off || 0); } if (e.tele && a.dash) { e.tele.m.position.x = e.pos.x; e.tele.m.position.z = e.pos.z; e.tele.m.rotation.y = e.yaw; } }
       if (a.leap) { e.squash = 1 - ph * .4; e.tx = P.x; e.tz = P.z; } if (a.lunge && ph > .7 && d > a.rg * .62 + e.r * .5) { const [x, z] = f(); vx = x * a.lunge; vz = z * a.lunge; } return [vx, vz, acc];

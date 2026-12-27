@@ -35,7 +35,7 @@ export function tickFx(dt, player, time) {
   for (let i = 0; i < MAX; i++) {
     const a = P[i]; if (a.life <= 0) { if (a.life > -1) { a.life = -2; im.setMatrixAt(i, m4.makeScale(0, 0, 0)); } continue; }
     a.life -= dt; a.vy -= a.g * dt; if (a.drag) { const k = Math.exp(-a.drag * dt); a.vx *= k; a.vz *= k; a.vy *= k; } a.x += a.vx * dt; a.y += a.vy * dt; a.z += a.vz * dt; if (a.floor !== undefined && a.y < a.floor) { a.y = a.floor; a.vy *= -.3; a.vx *= .6; a.vz *= .6; }
-    const k = clamp01(a.life / a.max), z = a.s * (k < .5 ? k * 2 : 1); a.r += a.w * dt; im.setMatrixAt(i, m4.compose(p.set(a.x, a.y, a.z), q.setFromEuler(e.set(a.r, a.r * .7, 0)), s.setScalar(Math.max(.0001, z))));
+    const k = clamp01(a.life / a.max), z = a.s * (k < .5 ? k * 2 : 1); a.r += a.w * dt; im.setMatrixAt(i, m4.compose(p.set(a.x, a.y, a.z), q.setFromEuler(e.set(a.r, a.r * .7, 0)), s.setScalar(Math.abs(a.x - cam.position.x) + Math.abs(a.y - cam.position.y) + Math.abs(a.z - cam.position.z) < 1.9 ? .0001 : Math.max(.0001, z))));
   }
   im.instanceMatrix.needsUpdate = true;
   for (const a of slashes) if (a.m.visible) { a.t += dt; a.m.material.uniforms.k.value = a.t / a.d; if (a.t >= a.d) a.m.visible = false; }

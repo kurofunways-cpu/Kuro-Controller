@@ -2,7 +2,7 @@
 # Abre o APK num Android de verdade (emulador do GitHub), joga um pouco e guarda telas e registros.
 set -x
 cd "$(dirname "$0")/.."; O=saida-teste; mkdir -p $O; P=com.kurofunways.brumal
-adb shell settings put global window_animation_scale 0; adb logcat -c
+adb shell settings put global window_animation_scale 0; adb shell settings put secure immersive_mode_confirmations confirmed; adb logcat -G 16M; adb logcat -c
 adb install -r dist/brumal.apk 2>&1 | tee $O/instalar.txt
 adb shell am start -W -n $P/.MainActivity | tee $O/abrir.txt; sleep 40
 tela() { adb exec-out screencap -p > $O/$1.png; }
@@ -15,7 +15,12 @@ adb shell input tap $(pt 905 800); sleep 1; tela 4-ataque
 adb shell input gamepad keyevent 108; sleep 4; tela 5-controle-start
 adb shell input gamepad keyevent 103; sleep 3; tela 6-controle-aba
 adb shell input gamepad keyevent 97; sleep 3; adb shell input gamepad keyevent 99; sleep 2; tela 7-controle-voltou
-adb shell input keyevent 3; sleep 4; adb shell am force-stop $P; sleep 2; adb logcat -c -b crash || true
-adb shell am start -W -n $P/.MainActivity; sleep 30; tela 8-reabriu
+adb shell dumpsys meminfo $P | grep -E "TOTAL|Graphics|Native Heap" > $O/memoria.txt; adb shell cat /proc/meminfo | head -3 >> $O/memoria.txt; adb shell pidof $P > $O/vivo.txt
+# ir para a tela inicial e voltar
+adb shell input keyevent 3; sleep 5; adb shell am start -W -n $P/.MainActivity; sleep 8; tela 8-voltou-do-inicio; adb shell pidof $P >> $O/vivo.txt
+# fechar de vez e abrir de novo: o save tem que estar lá
+adb shell am force-stop $P; sleep 4; adb shell am start -W -n $P/.MainActivity | tee -a $O/abrir.txt; sleep 30; tela 9-reabriu; adb shell pidof $P >> $O/vivo.txt
+adb shell input tap $(pt 200 640); sleep 10; tela 10-continuou; adb shell pidof $P >> $O/vivo.txt
 adb logcat -d -s Brumal:V AndroidRuntime:E chromium:W cr_:W | tail -150 > $O/registro.txt
-adb shell dumpsys webviewupdate | head -8 > $O/webview.txt; adb shell pidof $P > $O/vivo.txt; ls -la $O
+adb logcat -d | grep -iE "brumal|lowmemory|lmkd|F DEBUG|libc +:|ActivityManager: (Kill|Process|Force)|ActivityTaskManager|WIN DEATH|crash" | tail -260 > $O/sistema.txt
+ls -la $O

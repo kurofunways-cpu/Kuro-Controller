@@ -13,13 +13,16 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import java.util.Locale;
 
 /** Abre o jogo em tela cheia e liga o controle, a vibração e o save do aparelho ao código do jogo. */
@@ -56,6 +59,14 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        // Se o Android derrubar a página para liberar memória, o jogo recarrega do último save em vez de fechar.
+        web.setWebViewClient(new WebViewClient() {
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                android.util.Log.w("Brumal", "a pagina caiu, recarregando");
+                h.post(new Runnable() { @Override public void run() { if (!isFinishing()) recreate(); } });
+                return true;
+            }
+        });
         setContentView(web);
         web.setFocusableInTouchMode(true);
         web.requestFocus();
@@ -83,7 +94,7 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.brumalPause&&brumalPause(false)", null);
         telaCheia();
     }
-    @Override protected void onDestroy() { if (web != null) { web.destroy(); } super.onDestroy(); }
+    @Override protected void onDestroy() { if (web != null) { ViewGroup g = (ViewGroup) web.getParent(); if (g != null) g.removeView(web); web.destroy(); } super.onDestroy(); }
 
     @Override public void onBackPressed() {
         web.evaluateJavascript("window.brumalBack?brumalBack():false", new ValueCallback<String>() {

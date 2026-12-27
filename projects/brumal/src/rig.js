@@ -28,7 +28,7 @@ export class Rig {
   p(b, x, y, z) { const i = this.ix[b]; if (i === undefined) return; const t = this.tgt; t[i * 9 + 3] += x; t[i * 9 + 4] += y; t[i * 9 + 5] += z; }
   s(b, x, y, z) { const i = this.ix[b]; if (i === undefined) return; const t = this.tgt; t[i * 9 + 6] = x; t[i * 9 + 7] = y; t[i * 9 + 8] = z; }
   // fase do golpe: 0..1 preparo, 1..2 golpe, 2..3 recuperação
-  play(clip, phase) { this.clip = clip; this.clipP = phase; }
+  play(clip, phase) { this.clip = clip; this.clipP = phase > 0 ? phase : 0; }
   finish(k, dt) {
     const { cur, tgt } = this;
     if (this.prevClip && this.prevClip !== this.clip) for (let i = 0; i < this.n; i++) for (let q = 0; q < 3; q++) cur[i * 9 + q] = wrapA(cur[i * 9 + q]);
@@ -49,7 +49,7 @@ export class Rig {
     for (let i = 0; i < this.n; i++) {
       const o = i * 9; if (this._done && this._done[i]) { this._done[i] = 0; for (let q = 6; q < 9; q++) cur[o + q] += (tgt[o + q] - cur[o + q]) * e; }
       else for (let q = 0; q < 9; q++) cur[o + q] += (tgt[o + q] - cur[o + q]) * e;
-      const b = this.bones[i], r = this.rest[i]; b.rotation.set(cur[o], cur[o + 1], cur[o + 2]); b.position.set(r.x + cur[o + 3], r.y + cur[o + 4], r.z + cur[o + 5]); b.scale.set(cur[o + 6], cur[o + 7], cur[o + 8]);
+      if (cur[o] !== cur[o]) for (let q = 0; q < 9; q++) cur[o + q] = q > 5 ? 1 : 0; const b = this.bones[i], r = this.rest[i]; b.rotation.set(cur[o], cur[o + 1], cur[o + 2]); b.position.set(r.x + cur[o + 3], r.y + cur[o + 4], r.z + cur[o + 5]); b.scale.set(cur[o + 6], cur[o + 7], cur[o + 8]);
     }
     this.prevClip = this.clip; this.clip = null;
     if (this.flash > 0) { this.flash = Math.max(0, this.flash - dt * 6); this.mat.emissive.copy(this.flashC).multiplyScalar(this.flash * .85); if (this.held && this.held.material.emissive) this.held.material.emissive.copy(this.mat.emissive); }

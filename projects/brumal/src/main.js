@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clamp, clamp01, damp, lerp, smooth, C, dampA, wrapA, GeoB, rng, TAU } from './util.js';
-import { buildWorld, W, waterU, windU, setGrass, updateGrass, regionAt, regionBase, REGIONS, PLACES, heightAt, addCol, colliders } from './world.js';
+import { buildWorld, W, waterU, windU, setGrass, updateGrass, regionAt, regionBase, REGIONS, PLACES, heightAt, addCol, colliders, groundAt } from './world.js';
 import { human, poseHuman, CLIPS } from './rig.js';
 import { Player } from './player.js';
 import { Enemies } from './enemies.js';
@@ -9,7 +9,7 @@ import { UI } from './ui.js';
 import { I, press, pollInput, clearInput, bindTouch, bindMouse, setDev, readPad } from './input.js';
 import { NPCS } from './data.js';
 import * as fx from './fx.js';
-import { unlock, suspend, tickMusic, Snd, play } from './audio.js';
+import { unlock, suspend, tickMusic, Snd, play, _S } from './audio.js';
 
 const cv = document.getElementById('c'); let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { document.querySelector('#load p').textContent = 'Este aparelho não conseguiu abrir o 3D. Atualize o "Android System WebView" ou o navegador.'; throw e; }
@@ -36,6 +36,10 @@ const chestM = W.chests.map(c => { const g = new GeoB(); g.box(0, .3, 0, 1.1, .6
 const gateM = {}; for (const k in W.gates) { const g = W.gates[k]; const m = new THREE.Mesh(new THREE.PlaneGeometry(g.w + 1, 8), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: windU, o: { value: 1 }, c: { value: new THREE.Color(k === 'trono' ? '#c8ecf6' : '#dfeceb') } }, vertexShader: 'varying vec2 u; void main(){u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u; uniform float t,o; uniform vec3 c; float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);} float n(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);} void main(){ float a=n(vec2(u.x*6.,u.y*4.-t*.5))*.6+n(vec2(u.x*13.+t*.2,u.y*8.-t*.9))*.4; a=smoothstep(.2,.75,a)*.85*smoothstep(0.,.1,u.x)*smoothstep(1.,.9,u.x)*smoothstep(1.,.6,u.y); gl_FragColor=vec4(c,a*o); }' })); m.position.set(g.x, g.y + 3.4, g.z); m.rotation.y = g.ry; m.renderOrder = 4; scene.add(m); gateM[k] = m; }
 /* chama da Candeia */
 const ember = (() => { const g = new GeoB(); g.box(0, 0, 0, 1, 1.3, 1, '#ffffff', { bottom: true, grad: .9, ry: .78 }); g.box(0, .9, 0, .6, .8, .6, '#ffffff', { taper: .3, ry: .3 }); const m = new THREE.Mesh(g.build(), new THREE.MeshBasicMaterial({ color: '#3b4a4d', vertexColors: true, fog: false })); m.position.copy(W.candeia); scene.add(m); return m; })();
+
+/* sombra redonda para o modo leve */
+const blob = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#14282c', transparent: true, opacity: .3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 40); blob.frustumCulled = false; blob.count = 0; blob.renderOrder = 2; scene.add(blob); const bM = new THREE.Matrix4();
+function blobs() { if (settings.gfx > 0) { blob.count = 0; return; } let n = 0; const put = (x, y, z, r) => { if (n < 40) { bM.makeScale(r, 1, r); bM.setPosition(x, y + .06, z); blob.setMatrixAt(n++, bM); } }; const P = G.player.pos; if (scr === 'jogo') put(P.x, Math.min(P.y, groundAt(P.x, P.z, P.y)), P.z, .5); for (const e of G.enemies.list) if (!e.hidden) put(e.pos.x, e.air ? heightAt(e.pos.x, e.pos.z) : e.pos.y, e.pos.z, e.r * 1.15); for (const k of G.npcs) if (k.rig.mesh.visible) put(k.x, k.y, k.z, .5); blob.count = n; blob.instanceMatrix.needsUpdate = true; }
 
 const ui = new UI(G); G.ui = ui;
 bindMouse(cv); bindTouch(document.body, document.getElementById('joy'), document.getElementById('knob'));
@@ -69,7 +73,7 @@ function ambient(dt) {
   for (const c of chestM) { const o = G.s.chests[c.c.id]; c.a = damp(c.a, o ? 1 : 0, 6, dt); c.L.rotation.x = -c.a * 1.9; } for (const k in gateM) { const m = gateM[k]; m.material.uniforms.o.value = damp(m.material.uniforms.o.value, W.gates[k].col.on ? 1 : 0, 3, dt); m.visible = m.material.uniforms.o.value > .02; }
   for (const n of W.nodes) if (n.wob > 0) { n.wob = Math.max(0, n.wob - dt * 3.4); if (n.alive) W.setInst(n, 1, Math.sin(n.wob * 22) * .07 * n.wob); }
   for (const n of G.npcs) { const d = Math.hypot(n.x - P.x, n.z - P.z); n.rig.mesh.visible = d < 60; if (d > 60) continue; const near = scr === 'jogo' && d < 6; n.yaw = dampA(n.yaw, near ? Math.atan2(P.x - n.x, P.z - n.z) : n.ry, 4, dt); n.rig.mesh.rotation.y = n.yaw; poseHuman(n.rig, { fwd: 0, side: 0, ground: 1, vy: 0, talk: G.talking === n.id, sit: n.id === 'ze' }, dt); if (n.id === 'tiao' && !near) { const k = Math.sin(time * 3.2); n.rig.r('aR', -70 - k * 40); n.rig.r('fR', -40); } if (n.id === 'nilo') n.rig.r('to', Math.sin(time * 30) * 1.4); n.rig.finish(10, dt); }
-  updateGrass(P.x, P.z);
+  updateGrass(P.x, P.z); blobs();
 }
 function tick(dt) { // um passo do jogo
   if (G.slowT > 0) { G.slowT -= dt; dt *= G.slowK; } time += dt; const P = G.player;
@@ -81,7 +85,7 @@ function tick(dt) { // um passo do jogo
     if (ui.scr) { I.mx = I.my = I.lx = I.ly = 0; I.hit = {}; I.down = {}; }
     P.update(dt); if (!ui.scr) { G.enemies.update(dt); G.bossTick(); } P.camera(cam, dt, time);
     G.prompt = ui.scr ? null : G.findPrompt(); ui.prompt(G.prompt); if (G.prompt && G.prompt.t === 'npc') ui.tip('falar', I.dev === 'touch' ? 'Toque no botão que apareceu para falar.' : 'Aperte o botão indicado para falar.');
-    if ((regT -= dt) < 0) { regT = .4; G.regrow(); G.reveal(); const r = regionAt(P.pos.x, P.pos.z); if (r !== regionK) { regionK = r; Snd.mode = r; if (!G.boss && !G.cine) { const first = !G.s.seen[r]; G.s.seen[r] = 1; if (first || time - (G.lastReg || -99) > 25) { ui.region(REGIONS[r].nome, REGIONS[r].sub); G.lastReg = time; } } } Snd.combat = G.boss || G.enemies.threat(P.pos, 16) ? 1 : 0; hints(P); ui.lvl(); }
+    if ((regT -= dt) < 0) { regT = .4; G.regrow(); G.reveal(); const r = regionAt(P.pos.x, P.pos.z); if (r !== regionK) { regionK = r; Snd.mode = r; if (!G.boss && !G.cine && !G.enemies.threat(P.pos, 10)) { const first = !G.s.seen[r]; G.s.seen[r] = 1; if (first || time - (G.lastReg || -99) > 25) { ui.region(REGIONS[r].nome, REGIONS[r].sub); G.lastReg = time; } } } Snd.combat = G.boss || G.enemies.threat(P.pos, 16) ? 1 : 0; hints(P); ui.lvl(); }
     if ((saveT += dt) > 25) { saveT = 0; if (!Snd.combat) G.save(); } if (G.cine) ceremony(dt); ui.tick(dt, cam);
   } else if (scr === 'titulo') { ui.input(); if (!G.s.shot) { const a = time * .035 + 2.5; cam.position.set(Math.sin(a) * 19, 8.4 + Math.sin(time * .1) * .8, Math.cos(a) * 19); cam.lookAt(Math.cos(a) * -4, 6.3, Math.sin(a) * 4); } }
   ambient(dt); fx.tickFx(dt, P.pos, time); const q = scr === 'jogo' && !G.cine ? P.pos : cam.position; env(dt, scr === 'titulo' ? 0 : q.x, scr === 'titulo' ? 0 : q.z); sky.position.copy(cam.position); clouds.position.set(cam.position.x * .8, 0, cam.position.z * .8);
@@ -106,4 +110,4 @@ function frame(now) {
 }
 setDev(matchMedia('(pointer:coarse)').matches ? 'touch' : 'kb'); document.body.dataset.dev = I.dev;
 setTimeout(() => { setScr('titulo'); ui.toTitle(); if (!__DEBUG__ || !window.__noloop) requestAnimationFrame(frame); }, 60);
-if (__DEBUG__) window.B = { pose: { poseHuman, CLIPS }, G, ui, I, press, setDev, W, cam, scene, renderer, fx, THREE, PLACES, step: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) { pollInput(dt); tick(dt); } }, draw: () => renderer.render(scene, cam), start, heightAt, setScr, regionBase, tick, colliders, Game, env, info: () => renderer.info.render };
+if (__DEBUG__) window.B = { pose: { poseHuman, CLIPS }, G, ui, I, press, setDev, W, cam, scene, renderer, fx, THREE, PLACES, step: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) { pollInput(dt); tick(dt); } }, draw: () => renderer.render(scene, cam), start, heightAt, setScr, regionBase, tick, colliders, Game, _S, unlock, tickMusic, env, info: () => renderer.info.render };

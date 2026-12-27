@@ -39,13 +39,13 @@ export class Player {
     const w = this.w, W0 = WEAP[w ? w.tipo : 'espada']; const node = !heavy && !this.G.enemies.threat(this.pos, 9) ? this.nodeNear() : null;
     if (node) { this.gather(node); return; }
     if (this.sta < 4) { this.G.ui.lowSta(); return; }
-    this.wield(); const tgt = this.aim(); this.hitSet.clear(); this.st = 'golpe'; this.t = 0; this.did = false; this.snd = false;
+    this.wield(); const tgt = this.aim(); this.hitSet.clear(); this.st = 'golpe'; this.t = 0; this.ph = 0; this.did = false; this.snd = false;
     if (heavy) { this.atk = { c: W0.h, w: .36 / W0.v, s: .15 / W0.v, e: .46 / W0.v, m: 2.3, heavy: 1, full: W0.h === 'giro', dir: 1 }; this.spend(22); this.combo = 0; }
     else { const i = this.comboT > 0 ? this.combo : 0, c = COMBO[i]; const clip = W0.c ? W0.c[i] : c.c; this.atk = { ...c, c: clip, w: c.w / W0.v, s: c.s / W0.v, e: c.e / W0.v, full: clip === 'giro', stab: clip === 'estocada', over: clip === 'esmagar' }; this.combo = (i + 1) % 3; this.spend(6); }
     if (tgt) { this.yaw = Math.atan2(tgt.pos.x - this.pos.x, tgt.pos.z - this.pos.z); const d = Math.hypot(tgt.pos.x - this.pos.x, tgt.pos.z - this.pos.z) - tgt.r; this.lungeV = clamp((d - W0.rg * .55) / (this.atk.w + this.atk.s), 0, heavy ? 9 : 11); }
     else { if (Math.hypot(I.mx, I.my) > .3) this.yaw = this.moveYaw(); this.lungeV = 3.4; }
   }
-  gather(n) { this.st = 'coleta'; this.t = 0; this.did = false; this.node = n; this.yaw = Math.atan2(n.x - this.pos.x, n.z - this.pos.z); this.wield(n.type === 'arvore' ? 'machado' : 'picareta'); }
+  gather(n) { this.st = 'coleta'; this.t = 0; this.ph = 0; this.did = false; this.node = n; this.yaw = Math.atan2(n.x - this.pos.x, n.z - this.pos.z); this.wield(n.type === 'arvore' ? 'machado' : 'picareta'); }
   startDodge() {
     const cost = 18 * (1 - this.G.st.dodge); if (this.dodgeCd > 0 || this.sta < 6) { if (this.sta < 6) this.G.ui.lowSta(); return false; }
     this.spend(cost); this.st = 'esquiva'; this.t = 0; this.dodgeCd = .5; const mv = Math.hypot(I.mx, I.my) > .25; this.back = !mv; this.dy = mv ? this.moveYaw() : this.yaw + Math.PI; if (mv) this.yaw = this.dy; play('esquiva'); fx.dust(this.pos.x, this.pos.y, this.pos.z, 5); return true;
