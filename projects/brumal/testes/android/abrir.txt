@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.kurofunways.brumal/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.kurofunways.brumal/.MainActivity
+TotalTime: 4272
+WaitTime: 4275
+Complete

@@ -1,0 +1,8 @@
+Current WebView Update Service state
+  Multiprocess enabled: true
+  Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
+  Minimum targetSdkVersion: 33
+  Minimum WebView version code: 567263637
+  Number of relros started: 1
+  Number of relros finished: 1
+  WebView package dirty: false
