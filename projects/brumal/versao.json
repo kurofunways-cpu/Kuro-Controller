@@ -1,12 +1,13 @@
 {
- "versao": "1.2.0",
- "apk": "https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/306a177cc975f43bd3d1f0ff9e439bc52c59ebab/projects/brumal/Brumal.apk",
- "html": "https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/306a177cc975f43bd3d1f0ff9e439bc52c59ebab/projects/brumal/Brumal.html",
- "sha256": "d551aac33ea9c25e151de8362be44243332250883067c09c62e744b639a5ad3f",
- "tamanho": 616138,
+ "versao": "1.3.0",
+ "apk": "https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/58dfb5ae8b9e05433535a075b7e3b25d741f29e0/projects/brumal/Brumal.apk",
+ "html": "https://raw.githubusercontent.com/kurofunways-cpu/Kuro-Controller/58dfb5ae8b9e05433535a075b7e3b25d741f29e0/projects/brumal/Brumal.html",
+ "sha256": "ac538d71fa8448aa5358fb7638d83ddd7dbcf0217f2951a2ae23a1116c65b195",
+ "tamanho": 7653066,
  "novidades": [
-  "Jogue junto: crie uma sala e passe o código",
-  "57 armas, cada uma com combo e especial próprios",
-  "Inimigos com armadura que quebra"
+  "Estilo novo: Sombrio. Escolha na tela inicial ou nos Ajustes",
+  "Toda criatura com corpo, andar e golpes só dela",
+  "Cavalo: toque no botão com a cabeça de cavalo",
+  "Ruínas, castelos ao longe e céu novo no estilo Sombrio"
  ]
 }
