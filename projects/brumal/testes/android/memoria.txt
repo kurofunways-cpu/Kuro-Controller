@@ -1,8 +1,8 @@
-  Native Heap    12820    12768       28    14901    14012    38272    32297     1674
-        TOTAL    65234    24988     5804    17792   167768    43882    35118     4463
-         Native Heap:    12768                          14012
+  Native Heap    26274    26192       72     2789    27476    39552    33343     1892
+        TOTAL    61796    39400     2576     5595   172816    45085    36126     4642
+         Native Heap:    26192                          27476
             Graphics:        0                              0
-           TOTAL PSS:    65234            TOTAL RSS:   167768       TOTAL SWAP PSS:    17792
+           TOTAL PSS:    61796            TOTAL RSS:   172816       TOTAL SWAP PSS:     5595
 MemTotal:        2534552 kB
-MemFree:          152920 kB
-MemAvailable:     970556 kB
+MemFree:          210380 kB
+MemAvailable:     990552 kB

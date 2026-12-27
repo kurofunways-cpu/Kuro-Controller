@@ -1,0 +1,9 @@
+    14: Xbox Wireless Controller
+      Classes: KEYBOARD | GAMEPAD | JOYSTICK | EXTERNAL
+      Path: /dev/input/event13
+      Enabled: true
+--
+  Device 15: Xbox Wireless Controller
+    EventHub Devices: [ 14 ] 
+    Generation: 685
+    IsExternal: true

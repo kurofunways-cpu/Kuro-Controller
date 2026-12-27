@@ -1,7 +1,9 @@
 --------- beginning of main
-12-27 04:48:17.389  3329  3505 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
-12-27 04:50:22.971  6302  6342 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
-12-27 04:50:23.009  6302  6341 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kurofunways.brumal/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
-12-27 04:50:23.009  6302  6341 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
-12-27 04:50:23.010  6302  6341 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kurofunways.brumal/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
-12-27 04:50:23.010  6302  6341 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 04:54:19.667  1915  2611 W chromium: [1227/045419.666979:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-27 04:54:19.892  2290  2623 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-27 04:54:20.039  2290  2654 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kurofunways.brumal/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 04:54:20.041  2290  2654 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 04:54:20.041  2290  2623 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kurofunways.brumal/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-27 04:54:20.041  2290  2623 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 04:56:42.383  2290  4845 W chromium: [WARNING:sync_reader.cc(175)] ASR: No room in socket buffer.: Broken pipe (32)
+12-27 04:57:10.758  6364  6407 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
