@@ -1,1 +1,8 @@
-sombrio
+  Native Heap    16631    16472      136    15245    17852    42652    36082     1814
+        TOTAL    74032    30124     9004    19481   169892    48275    38894     4625
+         Native Heap:    16472                          17852
+            Graphics:        0                              0
+           TOTAL PSS:    74032            TOTAL RSS:   169892       TOTAL SWAP PSS:    19481
+MemTotal:        2534552 kB
+MemFree:          223520 kB
+MemAvailable:    1007388 kB

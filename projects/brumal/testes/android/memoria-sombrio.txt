@@ -1,0 +1,5 @@
+  Native Heap    21454    21412       32       21    22684    32196    26106     1653
+        TOTAL    75452    36844    12980      234   200792    37573    28795     4341
+         Native Heap:    21412                          22684
+            Graphics:        0                              0
+           TOTAL PSS:    75452            TOTAL RSS:   200792       TOTAL SWAP PSS:      234
