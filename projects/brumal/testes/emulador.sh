@@ -12,7 +12,7 @@ S=$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+'); A=${S%x*}; B=${S#*x
 pt() { echo $((W * $1 / 1000)) $((H * $2 / 1000)); }
 if [ $MODO = sombrio ]; then # escolher o estilo na tela inicial, jogar, montar no cavalo, fechar e voltar
   adb shell input tap $(pt 154 897); sleep 4; tela 14-estilos; adb shell input tap $(pt 519 578); sleep 40; tela 15-sombrio-titulo; adb shell input tap $(pt 276 640); sleep 20; tela 16-sombrio-jogo
-  adb shell input tap $(pt 808 487); sleep 6; tela 17-sombrio-cavalo; adb shell input swipe $(pt 110 740) $(pt 110 480) 4000; sleep 1; tela 18-sombrio-andou; adb shell input tap $(pt 896 80); sleep 6; tela 19-sombrio-mapa
+  adb shell input tap $(pt 808 487); sleep 6; tela 17-sombrio-cavalo; adb shell input swipe $(pt 110 740) $(pt 110 480) 4000; sleep 1; tela 18-sombrio-andou; adb shell input tap $(pt 896 80); sleep 6; tela 19-sombrio-mapa; adb shell input tap $(pt 145 103); sleep 12; tela 19b-sombrio-bestiario
   echo "sombrio $(adb shell pidof $P)" > $O/vivo-sombrio.txt; adb logcat -d -s Brumal:V AndroidRuntime:E chromium:W cr_:W | tail -80 > $O/registro-sombrio.txt
   adb shell am force-stop $P; sleep 6; adb shell am start -W -n $P/.MainActivity; sleep 40; tela 20-sombrio-reabriu; echo "reabriu $(adb shell pidof $P)" >> $O/vivo-sombrio.txt; timeout 60 adb shell dumpsys meminfo $P | grep -E "TOTAL|Graphics|Native Heap" > $O/memoria-sombrio.txt; exit 0
 fi
