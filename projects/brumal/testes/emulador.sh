@@ -2,7 +2,7 @@
 # Abre o APK num Android de verdade (emulador do GitHub), joga um pouco e guarda telas e registros.
 set -x
 cd "$(dirname "$0")/.."; O=saida-teste; mkdir -p $O; P=com.kurofunways.brumal
-adb shell settings put global window_animation_scale 0; adb shell settings put secure immersive_mode_confirmations confirmed; adb logcat -G 16M; adb logcat -c
+adb shell settings put global window_animation_scale 0; adb shell settings put global hide_error_dialogs 1; sleep 25; adb shell settings put secure immersive_mode_confirmations confirmed; adb logcat -G 16M; adb logcat -c
 adb install -r dist/brumal.apk 2>&1 | tee $O/instalar.txt
 adb shell am start -W -n $P/.MainActivity | tee $O/abrir.txt; sleep 40
 tela() { adb exec-out screencap -p > $O/$1.png; }
