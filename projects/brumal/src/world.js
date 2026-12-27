@@ -386,7 +386,7 @@ export function buildWorld(scene) {
   const sp = (type, x, z, o = {}) => W.spawns.push({ type, x, z, ...o });
   // estrada e acampamento
   sp('ladrao', -56, 6); sp('ladrao', -62, -4); sp('ladrao', -86, -12); sp('ladrao', -100, -14); sp('ladrao', -108, -26); sp('atirador', -98, -31); sp('ladrao', -96, -22); sp('bruto', -110, -16); sp('atirador', -112, -34); sp('ladrao', -122, -48); sp('ladrao', -126, -54); sp('bruto', -134, -64);
-  sp('ladrao', 34, 30); sp('ladrao', 44, 44); sp('gosma', -30, 60); sp('gosma', 24, 62);
+  sp('ladrao', 52, 34); sp('ladrao', 58, 46); sp('gosma', -30, 60); sp('gosma', 24, 62);
   sp('ladrao', -140, 6); sp('ladrao', -146, 14); sp('atirador', -132, 28); sp('ladrao', -160, -24);
   // brejo
   for (const [x, z] of [[-14, 122], [-22, 134], [-4, 140], [-34, 128], [-44, 142], [-50, 150], [18, 130], [30, 142], [-26, 156], [6, 156]]) sp('gosma', x, z, { big: hash2(x, z) > .7 });

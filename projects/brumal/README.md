@@ -2,6 +2,10 @@
 
 RPG de ação 3D offline para celular, com toque na tela e controle. Mundo, personagens, nomes e músicas são originais.
 
+![Combate no Bosque Âmbar](tela.png)
+
+Para jogar, baixe `Brumal.apk` nesta pasta e instale no Android 7 ou mais novo.
+
 - `src/` é o jogo (JavaScript e Three.js). `node build.mjs` gera `dist/brumal.html`, um arquivo só, sem internet.
 - `android/` é o aplicativo: tela cheia, ponte do controle, vibração e save. `android/montar.sh` gera o APK.
 - `testes/` joga sozinho para conferir combate, caminhos, missões, toque e controle (`node build.mjs --debug` antes).

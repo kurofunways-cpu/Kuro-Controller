@@ -65,7 +65,7 @@ function pollPad(dt) {
   const g = readPad(); I.padSeen = !!g; const s = src.p = {}; if (!g) { lastPad = null; return null; } lastPad = g;
   const b = i => (g.bt[i] || 0) > .4; let x = dz(g.ax[0] || 0), y = dz(g.ax[1] || 0), rx = dz(g.ax[2] || 0), ry = dz(g.ax[3] || 0);
   const any = g.bt.some(v => v > .4) || Math.abs(x) + Math.abs(y) + Math.abs(rx) + Math.abs(ry) > .3;
-  if (any) { I.brand = /054c|sony|dualsense|dualshock|wireless controller|playstation/i.test(g.id) ? 'ps' : /nintendo|pro controller|joy-con|057e/i.test(g.id) ? 'nin' : 'xbox'; setDev('pad'); }
+  if (any) { I.brand = /xbox|045e/i.test(g.id) ? 'xbox' : /054c|sony|dualsense|dualshock|^wireless controller|playstation/i.test(g.id) ? 'ps' : /nintendo|pro controller|joy-con|057e/i.test(g.id) ? 'nin' : 'xbox'; setDev('pad'); }
   s.jump = b(0); s.dodge = b(1); s.atk = b(2) || b(5); s.heavy = b(3) || b(7); s.block = b(4) || b(6); s.lock = b(11); s.menu = b(9); s.map = b(8); s.pot = b(12); s.use = b(13); s.food = b(14); s.hotR = b(15); s.ok = b(0); s.back = b(1); s.tabL = b(4); s.tabR = b(5);
   if (b(10) && !l3p) padRun = !padRun; l3p = b(10); if (Math.hypot(x, y) < .3) padRun = false;
   let d = null; if (b(12) || y < -.6) d = 'up'; else if (b(13) || y > .6) d = 'down'; else if (b(14) || x < -.6) d = 'left'; else if (b(15) || x > .6) d = 'right';
